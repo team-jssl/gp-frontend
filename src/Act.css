@@ -204,7 +204,7 @@
   flex-direction: column;
   gap: 10px;
   height: 85%;
-  width: 99%;
+  width: 95%;
   overflow: auto;
 }
 
@@ -220,18 +220,25 @@
 
 .questionBubbleRec {
   width: 100%;
+  /*필요함*/
   display: flex;
   flex-direction: row-reverse;
   justify-content: flex-start;
   align-items: flex-start;
-  gap: 10px;
+}
 
+.questionBubbleInnerRec {
+  width: 80%;
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+  align-items: flex-start;
 }
 
 .questionBubble {
-  width: 80%;
-  border-radius: 3%;
+  border-radius: 5%;
   background-color: #ccc;
+  overflow: auto;
 }
 
 .answerRec {
@@ -255,6 +262,10 @@
 .chatInput {
   height: 75%;
   width: 88%;
+  line-height: 1.5;
+  resize: vertical;
+  overflow: auto;
+  resize: none;
 }
 
 .sendChatInputRec {
@@ -451,15 +462,44 @@
 
 
 
+/*********************************************graphView*********************************************/
+
+.graphRec{
+  flex: 40;
+  background-color: transparent;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.graphView{
+  width: 100%;
+  height: 99%;
+  background-color: white;
+  border-radius: 3%;
+
+  /*emptyBox - chatViewRec - QuestionInput 나열을 위한 flex기능*/
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-front;
+  align-items: center;
+  gap: 10px;
+}
 
 
 
 
+/*********************************************의사클래스?*********************************************/
 
+input:focus {
+  outline: none;
+}
 
-
-
-
+textarea:focus {
+  outline: none;
+}
 
 
 
@@ -540,3 +580,6 @@
 
 
 }
+
+
+

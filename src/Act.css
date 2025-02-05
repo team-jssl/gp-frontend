@@ -1,0 +1,594 @@
+.background {
+  background-color: #f0f0f0;
+}
+
+
+.layout {
+  display: flex;
+  width: 100vw;
+  height: 95vh;
+}
+
+/****************header****************/
+
+.headerTabContainer {
+  height: 50px;
+  background-color: #f0f0f0;
+  height: 5vh;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+.headerTab {
+  padding: 0;
+  height: 90%;
+  width: 15%;
+  background-color: #ccc;
+}
+
+/****************sideBar****************/
+
+.sideBarRec {
+  flex: 20%;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  background-color: #f0f0f0;
+}
+
+.sideBar {
+  width: 97%;
+  height: 99%;
+  background-color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+/*closeBar*/
+
+.closeSideBar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  height: 5%;
+}
+
+/****************spaceRec****************/
+
+.sideSpaceRec {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  align-items: center;
+  width: 100%;
+  height: 5%;
+  overflow: hidden;
+}
+
+.sideSpaceName {
+  color: black;
+  width: 80%;
+}
+
+.sideSpaceSetting {
+  width: 15%;
+  height: 100%;
+  padding: 0;
+}
+
+/****************findRec****************/
+
+.findTextRec {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 7%;
+}
+
+.findTextTab {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  align-items: center;
+  width: 95%;
+  height: 90%;
+  background-color: white;
+  border: 2px solid black;
+  border-radius: 10px;
+}
+
+.emptyBoxForFindTab{
+  width:2%;
+}
+
+.inputText_f {
+  border: 0;
+  height: 80%;
+  width: 77%;
+  background-color: transparent;
+}
+
+.findTextButton {
+  width: 20%;
+  height: 100%;
+  padding: 0;
+}
+
+/****************threadRec****************/
+
+.threadRec {
+  display: flex;
+  flex-direction: row;
+}
+
+.threadLists {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+
+  gap: 10px;
+}
+
+.threadList {
+  width: 100%;
+}
+
+
+/****************threadView(이름을 조금은 바꿔야할듯 스레드뷰에서 그래프도 보니까.?)****************/
+
+.threadViewRec {
+  /*threadView일 때 우측 두 화면*/
+  flex: 70%;
+
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: flex-end;
+
+}
+
+/*adjustBar*/
+
+.adjustBar {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  height: 99%;
+}
+
+
+/********************************AIchat********************************/
+
+/****************threadRec****************/
+
+.chatRec {
+  flex: 40;
+  background-color: transparent;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.chatView {
+  width: 100%;
+  height: 99%;
+  background-color: white;
+  border-radius: 3%;
+
+  /*emptyBox - chatViewRec - QuestionInput 나열을 위한 flex기능*/
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-front;
+  align-items: center;
+  gap: 10px;
+}
+
+.emptyBoxOnChatViewRec {
+  height: 1.5%;
+}
+
+.chatViewRec {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 85%;
+  width: 95%;
+  overflow: auto;
+}
+
+.questionAnswerRec {
+  width: 100%;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.questionBubbleRec {
+  width: 100%;
+  /*필요함*/
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+  align-items: flex-start;
+}
+
+.questionBubbleInnerRec {
+  width: 80%;
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+  align-items: flex-start;
+}
+
+.questionBubble {
+  border-radius: 5%;
+  background-color: #ccc;
+  overflow: auto;
+
+  word-wrap: break-word; /* 긴 단어가 자동으로 줄바꿈됨 */
+  overflow-wrap: break-word;
+}
+
+.answerRec {
+  width: 100%;
+  word-wrap: break-word; /* 긴 단어가 자동으로 줄바꿈됨 */
+  overflow-wrap: break-word;
+}
+
+/****************chatInput****************/
+
+.chatInputRec {
+  height: 10%;
+  width: 100%;
+
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+
+}
+
+.chatInput {
+  height: 75%;
+  width: 88%;
+  line-height: 1.5;
+  resize: vertical;
+  overflow: auto;
+  resize: none;
+}
+
+.sendChatInputRec {
+  height: 80%;
+  width: 10%;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 10px;
+}
+
+.emptyOnChatInputButton {
+  height: 0%;
+}
+
+.chatInputButton {
+
+  padding: 0;
+  box-sizing: content-box;
+
+  background-color: darkgrey;
+  height: 25px;
+  width: 25px;
+  border-radius: 50%;
+}
+
+
+
+
+.hiLinkOrGraphRec {
+  flex: 40;
+  background-color: transparent;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  /* 오른쪽 색상 */
+}
+
+.hiLinkOrGraphView {
+  width: 100%;
+  height: 99%;
+  background-color: white;
+  border-radius: 3%;
+
+  /*emptyBox - chatViewRec - QuestionInput 나열을 위한 flex기능*/
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-front;
+  align-items: center;
+  gap: 1%;
+}
+
+.selectHiLinkOrGraphRec {
+  height: 5%;
+  width: 100%;
+
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 1.5%;
+}
+
+.selectOneOnHiLinkAndGraphView {}
+
+.hiLinkView {
+  width: 90%;
+  height: 83%;
+  border: 2px solid black;
+  overflow: auto;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 1%;
+
+}
+
+
+.oneHiLinkRec {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+
+}
+
+.hiLinkTitleRec {
+  width: 90%;
+
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 2%;
+
+}
+
+.hiLinkTitleName {
+  width: 76%;
+}
+
+.hiLinkContents{
+  width: 90%;
+  border-top: 2px solid black;
+  border-bottom: 2px solid black;
+}
+
+.hiLinkViewSettings {
+  width: 10%;
+}
+
+.hiLinkDropdownButton {
+  width: 10%;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.query-bar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 14px 18px;
+  gap: 10px;
+
+  background: #FFFFFF;
+  box-shadow: 0px 2px 10.3px rgba(0, 0, 0, 0.1);
+  border-radius: 16px;
+
+  width: 1100px;
+
+  position: relative;
+  left: 55px;
+}
+
+
+/* User */
+.user {
+  position: absolute;
+  width: 52px;
+  height: 52px;
+  left: 1410px;
+  top: 35px;
+}
+
+/* 스레드와 스페이스를 엮는 인라인컨테이너 */
+.threadsAndSpaces {
+  position: relative;
+  top: 50px;
+}
+
+
+/* spaces */
+
+/* Auto layout */
+.spaces {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 10px;
+  gap: 10px;
+
+  width: 1300px;
+
+}
+
+
+
+/*********************************************graphView*********************************************/
+
+.graphRec{
+  flex: 40;
+  background-color: transparent;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.graphView{
+  width: 100%;
+  height: 99%;
+  background-color: white;
+  border-radius: 3%;
+
+  /*emptyBox - chatViewRec - QuestionInput 나열을 위한 flex기능*/
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-front;
+  align-items: center;
+  gap: 10px;
+}
+
+
+
+
+/*********************************************의사클래스?*********************************************/
+
+input:focus {
+  outline: none;
+}
+
+textarea:focus {
+  outline: none;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* threads */
+
+/* Auto layout */
+.threads {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 10px;
+  gap: 10px;
+
+  width: 1300px;
+
+}
+
+/* cards */
+.cards {
+  /* Auto layout */
+  background-color: #33c3ff;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  padding: 12px 0px;
+  gap: 10px;
+
+
+
+  /* Inside auto layout */
+  flex: none;
+  order: 1;
+  align-self: stretch;
+  flex-grow: 0;
+
+}
+
+/*card*/
+.card {
+  /* Auto layout */
+  background-color: #28a745;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0px;
+
+  width: 400px;
+  height: 250px;
+
+  filter: drop-shadow(1px 1px 4px rgba(0, 0, 0, 0.25));
+
+  /* Inside auto layout */
+  flex: none;
+  order: 0;
+  flex-grow: 0;
+
+
+}
+
+
+

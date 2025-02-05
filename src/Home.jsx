@@ -16,7 +16,7 @@ import { useState } from 'react'
 
 function Home() {
     return (
-        <div className='App bg-body-tertiary'>
+        <div className='App bg-body-tertiary' style={{width:"100vw", height: "100vh"}}>
 
       <div className='heather'>
         <Navbar className="bg-body-tertiary">

@@ -568,7 +568,7 @@ textarea:focus {
 
 }
 
-/*card*/
+/*card 사용안함*/
 ._card {
   background-color: #28a745;
   display: flex;

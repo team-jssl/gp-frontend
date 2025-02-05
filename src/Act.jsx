@@ -1,3 +1,5 @@
+import { useNavigate } from "react-router-dom";
+
 import React from 'react';
 import { useState } from 'react'
 
@@ -186,6 +188,7 @@ function Act() {
 
             <div className="findTextRec">
               <div className="findTextTab">
+                <div classNAme="emptyBoxForFindTab"></div>
                 <input className="inputText_f"></input>
                 <button className="findTextButton">
                   <FontAwesomeIcon icon={faMagnifyingGlass} size="x" style={{ justify_content: 'center', align_items: 'center' }} />
@@ -200,6 +203,7 @@ function Act() {
                 <div className="threadList">첫 번째 항목</div>
                 <div className="threadList">두 번째 항목</div>
                 <div className="threadList">세 번째 항목</div>
+                
               </div>
             </div>
 

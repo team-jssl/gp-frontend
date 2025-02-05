@@ -107,10 +107,14 @@
   border-radius: 10px;
 }
 
+.emptyBoxForFindTab{
+  width:2%;
+}
+
 .inputText_f {
   border: 0;
   height: 80%;
-  width: 80%;
+  width: 77%;
   background-color: transparent;
 }
 
@@ -239,10 +243,15 @@
   border-radius: 5%;
   background-color: #ccc;
   overflow: auto;
+
+  word-wrap: break-word; /* 긴 단어가 자동으로 줄바꿈됨 */
+  overflow-wrap: break-word;
 }
 
 .answerRec {
   width: 100%;
+  word-wrap: break-word; /* 긴 단어가 자동으로 줄바꿈됨 */
+  overflow-wrap: break-word;
 }
 
 /****************chatInput****************/

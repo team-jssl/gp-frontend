@@ -569,8 +569,7 @@ textarea:focus {
 }
 
 /*card*/
-.card {
-  /* Auto layout */
+._card {
   background-color: #28a745;
   display: flex;
   flex-direction: column;
@@ -582,7 +581,6 @@ textarea:focus {
 
   filter: drop-shadow(1px 1px 4px rgba(0, 0, 0, 0.25));
 
-  /* Inside auto layout */
   flex: none;
   order: 0;
   flex-grow: 0;

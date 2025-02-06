@@ -8,12 +8,309 @@ import { faBold, faEllipsisV } from '@fortawesome/free-solid-svg-icons';
 import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons';
 import { faCaretDown } from '@fortawesome/free-solid-svg-icons';
 
-function ShowHiLinkView() {
+import 'bootstrap/dist/css/bootstrap.min.css';
+import 'bootstrap/dist/js/bootstrap.bundle.min.js';
+import { Container, Navbar, Row, Col, Button, Form, InputGroup, Card } from 'react-bootstrap';
+
+
+
+
+
+
+
+function Act() {
+  // Space들에 대해 필요한 변수 및 함수
+
+  const spaceNameNow = "Space1"
+  const [spaceArr, setSpaceArr] = useState(["Space1", "Space2", "Space3"]);
+
+  // 나중에 이거 두개 합쳐야할듯
+
+  const [hiLinks, setHiLinks] = useState(
+    [
+      {
+        id: 0,
+        name: 'hiLink1', highLights: ["hiLink1's highLight1", "hiLink1's highLight2", "hiLink1's highLight3"],
+        aiSummary: "hiLink1's AI summary", userSummary: "hiLink1's User summary", folded: true
+      },
+      {
+        id: 1,
+        name: 'hiLink2', highLights: ["hiLink2's highLight1", "hiLink2's highLight2", "hiLink2's highLight3"],
+        aiSummary: "hiLink2's AI summary", userSummary: "hiLink2's User summary", folded: false
+      },
+      {
+        id: 2,
+        name: 'hiLink3', highLights: ["hiLink3's highLight1", "hiLink3's highLight2", "hiLink3's highLight3"],
+        aiSummary: "hiLink3's AI summary", userSummary: "hiLink3's User summary", folded: true
+      },
+    ]
+  )
+
+
+  // 하이링크뷰, 그래프뷰 중 무엇을 선택할지의 결정을 위한 변수와 함수
+  const [hiLinkOrGraphView, sethiLinkOrGraphView] = useState("HiLink");
+
+  const colorEventOfSelectingThreadOrGraphView = (my, what) => {
+    if (my == what) {
+      return "#ccc";
+    }
+    else return "white";
+  };
+
+  const selectThreadOrGraphView = (name) => {
+    sethiLinkOrGraphView(name);
+  };
+
+
+  // questionInput에 대한 처리를 위한 변수와 함수
+  const [questionInputValue, setquestioninputValue] = useState("");
+  const [qnAPairArr, setqnAPairArr] = useState([]); // 나중에, 이전의 기록들을 []에 로드해와야 할듯.
+
+  const handleInputChange = (e) => {
+    setquestioninputValue(e.target.value);
+  };
+
+  const handleSendButtonClick = () => {
+    addQnAPair(questionInputValue);
+    setquestioninputValue("");
+  };
+
+  const addQnAPair = (input) => {
+    setqnAPairArr(prevItems => prevItems.concat(input));
+    console.log(input);
+  };
+
+
+
+
+
+
+  return (
+    <div className="background">
+      <nav className="headerTabContainer">
+
+        <div class="dropdown">
+          <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            {spaceNameNow}
+          </button>
+          <ul class="dropdown-menu">
+
+            {spaceArr.map(item => (
+              <li><a class="dropdown-item" href="#">{item}</a></li>
+            ))}
+          </ul>
+        </div>
+
+        <button type="button" class="btn btn-secondary">View Control</button>
+      </nav>
+
+      <div className="layout">
+        <div className="sideBarRec">
+
+          <div className="sideBar">
+            <div className='closeSideBar'>
+              <button style={{ height: "100%", width: "15%", padding: "0", backgroundColor: "transparent" }}>←</button>
+            </div>
+
+            <div className="sideSpaceRec">
+              <div className="sideSpaceName"> {spaceNameNow}
+              </div>
+
+              <div class="dropdown">
+                <button class="btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                  <FontAwesomeIcon icon={faEllipsisV} size="x" style={{ justify_content: 'center', align_items: 'center' }} />
+                </button>
+                <ul class="dropdown-menu">
+                  <li><a class="dropdown-item" href="#">Action</a></li>
+                  <li><a class="dropdown-item" href="#">Another action</a></li>
+                  <li><a class="dropdown-item" href="#">Something else here</a></li>
+                </ul>
+              </div>
+            </div>
+
+            <div className="findTextRec">
+              <div className="findTextTab">
+                <div classNAme="emptyBoxForFindTab"></div>
+                <input className="inputText_f"></input>
+                <button className="findTextButton">
+                  <FontAwesomeIcon icon={faMagnifyingGlass} size="x" style={{ justify_content: 'center', align_items: 'center' }} />
+                </button>
+              </div>
+            </div>
+
+
+            <div className="threadRec">
+              <div className="threadEmpt" style={{ width: '5%', height: '100%' }}></div>
+              <div className="threadLists">
+                <div className="threadList">첫 번째 항목</div>
+                <div className="threadList">두 번째 항목</div>
+                <div className="threadList">세 번째 항목</div>
+
+              </div>
+            </div>
+
+          </div>
+        </div>
+        <div className="threadViewRec">
+          <div className="chatRec">
+            <div className="chatView">
+              <div className="emptyBoxOnChatViewRec">
+
+              </div>
+              <div className="chatViewRec">
+
+                {qnAPairArr.map(item => (
+                  <div key={item} className="questionAnswerRec">
+                    <div className="questionBubbleRec">
+                      <div className="questionBubbleInnerRec">
+                        <div className="questionBubble">
+                          {item}
+                        </div>
+                      </div>
+
+                    </div>
+                    <div className="answerRec">
+                      {item}
+                    </div>
+                  </div>
+                ))}
+
+              </div>
+
+              <div className="chatInputRec">
+
+                <textarea className="chatInput" value={questionInputValue} onChange={handleInputChange} ></textarea>
+
+                <div className="sendChatInputRec">
+
+                  <button className="chatInputButton" onClick={handleSendButtonClick}>↑</button>
+                </div>
+
+
+              </div>
+
+            </div>
+
+
+
+
+
+          </div>
+          <div className="adjustBar">|</div>
+
+
+          <div className="hiLinkOrGraphRec">
+            <div className="hiLinkOrGraphView">
+              <div className="emptyBoxOnHiLinkOrGraph" style={{ width: '100%', height: '2%' }}></div>
+              <div className="selectHiLinkOrGraphRec">
+                <div className="emptyBoxOnLeft" style={{ width: '3%' }}></div>
+                <button className="selectOneOnHiLinkAndGraphView hiLinkButton"
+                  onClick={() => selectThreadOrGraphView("HiLink")}
+                  style={{ backgroundColor: colorEventOfSelectingThreadOrGraphView("HiLink", hiLinkOrGraphView) }}
+                > 하이링크</button>
+                <button className="selectOneOnHiLinkAndGraphView GraphButton"
+                  onClick={() => selectThreadOrGraphView("Graph")}
+                  style={{ backgroundColor: colorEventOfSelectingThreadOrGraphView("Graph", hiLinkOrGraphView) }}
+                >지식 그래프</button>
+              </div>
+              {hiLinkOrGraphView === "HiLink" && ShowHiLinkView(hiLinks, setHiLinks)}
+              {hiLinkOrGraphView === "Graph" && <ShowGraphView />}
+            </div>
+
+          </div>
+        </div>
+
+
+      </div>
+
+    </div >
+  );
+}
+
+function ShowHiLinkView(hiLinks, setHiLinks) {
+  // HiLink 관련 동작 구현
+
+  // 1) 페이지 접고 펴기 기능 구현을 위한 변수 및 함수
+
+  const FindFromIdAndGetValue = (hiLinks, id_, keystr) => {
+
+    
+    return hiLinks.find(item => item.id === id_)[keystr];
+  }
+
+  const FindFromIdAndChangeValue = (setHiLinks, hiLinks, id, keystr, othervalue) => {
+    let copiedhiLinks = [...hiLinks];
+
+    for (let i = 0; i < copiedhiLinks.length; i++) {
+      if (copiedhiLinks[i].id === id) {
+        copiedhiLinks[i][keystr] = othervalue;
+        break;
+      }
+    }
+    setHiLinks(copiedhiLinks);
+  }
+
+  const FoldOrOpenContents = (hiLinks, setHiLinks, id_) => {
+
+    console.log(FindFromIdAndGetValue (hiLinks, id_, "folded"));
+
+    FindFromIdAndChangeValue(setHiLinks, hiLinks, id_, "folded", !FindFromIdAndGetValue(hiLinks, id_, "folded"))
+  }
+
+
+  // 2) 수정하기 / 삭제하기 기능 구현을 위한 변수 및 함수
+
+
+
+
+
   return <>
     <div className="hiLinkView">
+      {
+
+
+        hiLinks.map(item => (
+          <div className="oneHiLinkRec">
+            <div className="hiLinkTitleRec">
+              <div class="dropdown">
+                <button class="btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                  <FontAwesomeIcon icon={faEllipsisV} size="x" style={{ justify_content: 'center', align_items: 'center' }} />
+                </button>
+                <ul class="dropdown-menu">
+                  <li><a class="dropdown-item" href="#">수정하기</a></li>
+                  <li><a class="dropdown-item" href="#">삭제하기</a></li>
+                </ul>
+              </div>
+              <div className="hiLinkTitleName">{item.name}</div>
+              <button className="hiLinkDropdownButton" onClick={() => FoldOrOpenContents(hiLinks, setHiLinks, item.id)}> <FontAwesomeIcon icon={faCaretDown} size="x" style={{ justify_content: 'center', align_items: 'center' }} /> </button>
+            </div>
+
+            {item.folded === true && <></>}
+            {item.folded === false && ShowHiLinkContents(item)}
+
+          </div>
+
+
+
+        ))
+      }
+
+
+
+      {/*
       <div className="oneHiLinkRec">
         <div className="hiLinkTitleRec">
-          <button className="hiLinkSettingButton"> <FontAwesomeIcon icon={faEllipsisV} size="x" style={{ justify_content: 'center', align_items: 'center' }} /> </button>
+
+
+          <div class="dropdown">
+            <button class="btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <FontAwesomeIcon icon={faEllipsisV} size="x" style={{ justify_content: 'center', align_items: 'center' }} />
+            </button>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="#">수정하기</a></li>
+              <li><a class="dropdown-item" href="#">삭제하기</a></li>
+            </ul>
+          </div>
           <div className="hiLinkTitleName">하이링크 이름1</div>
           <button className="hiLinkDropdownButton"> <FontAwesomeIcon icon={faCaretDown} size="x" style={{ justify_content: 'center', align_items: 'center' }} /> </button>
         </div>
@@ -111,6 +408,19 @@ function ShowHiLinkView() {
           </div>
         </div>
       </div>
+      */}
+
+
+
+
+
+
+
+
+
+
+
+
 
     </div>
     <div className="hiLinkViewSettings">
@@ -121,168 +431,39 @@ function ShowHiLinkView() {
   </>
 }
 
+function ShowHiLinkContents(item) {
+  return <div className="hiLinkContents">
+    <div className="hiLinkHighlightRec">
+      <div className="hiLinkHighlightMeta">
+        <p><span style={{ fontWeight: "bold", backgroundColor: "#FF66B2" }}>하이라이트</span></p>
+      </div>
+      <div className="hiLinkHighlightContents">
+
+        {item.highLights.map(oneHighlight => (
+          <div>{oneHighlight}</div>
+        ))}
+
+      </div>
+    </div>
+    <div className="hiLinkAiSummaryRec">
+      <div className="hiLinkAiSummaryMeta">
+        <p><span style={{ fontWeight: "bold", backgroundColor: "#FF66B2" }}>Ai 요약</span></p>
+      </div>
+      <div className="hiLinkAiSummaryContent">{item.aiSummary}</div>
+
+    </div>
+    <div className="hiLinkUserSummaryRec">
+      <div className="hiLinkUserSummaryMeta">
+        <p><span style={{ fontWeight: "bold", backgroundColor: "#FF66B2" }}>메모</span></p>
+      </div>
+      <div className="hiLinkUserSummaryContent">{item.userSummary}</div>
+    </div>
+  </div>
+}
+
 function ShowGraphView() {
   return <div>gdgd</div>
 }
 
-
-
-function Act() {
-  // 하이링크뷰, 그래프뷰 중 무엇을 선택할지의 결정을 위한 변수와 함수
-  const [hiLinkOrGraphView, sethiLinkOrGraphView] = useState("HiLink");
-
-  const colorEventOfSelectingThreadOrGraphView = (my, what) => {
-    if (my == what) {
-      return "#ccc";
-    }
-    else return "white";
-  };
-
-  const selectThreadOrGraphView = (name) => {
-    sethiLinkOrGraphView(name);
-  };
-
-
-  // questionInput에 대한 처리를 위한 변수와 함수
-  const [questionInputValue, setquestioninputValue] = useState("");
-  const [qnAPairArr, setqnAPairArr] = useState([]); // 나중에, 이전의 기록들을 []에 로드해와야 할듯.
-
-  const handleInputChange = (e) => {
-    setquestioninputValue(e.target.value);
-  };
-
-  const handleSendButtonClick = () => {
-    addQnAPair(questionInputValue);
-    setquestioninputValue("");
-  };
-
-  const addQnAPair = (input) => {
-    setqnAPairArr(prevItems => prevItems.concat(input));
-    console.log(input);
-  };
-
-
-  return (
-    <div className="background">
-      <nav className="headerTabContainer">
-        <button className="headerTab">Spaces</button>
-        <button className="headerTab">View Control</button>
-      </nav>
-
-      <div className="layout">
-        <div className="sideBarRec">
-
-          <div className="sideBar">
-            <div className='closeSideBar'>
-              <button style={{ height: "100%", width: "15%", padding: "0", backgroundColor: "transparent"}}>←</button>
-            </div>
-
-            <div className="sideSpaceRec">
-              <div className="sideSpaceName"> Space
-              </div>
-
-              <button className="sideSpaceSetting">
-                <FontAwesomeIcon icon={faEllipsisV} size="x" style={{ justify_content: 'center', align_items: 'center'}} />
-              </button>
-            </div>
-
-            <div className="findTextRec">
-              <div className="findTextTab">
-                <div classNAme="emptyBoxForFindTab"></div>
-                <input className="inputText_f"></input>
-                <button className="findTextButton">
-                  <FontAwesomeIcon icon={faMagnifyingGlass} size="x" style={{ justify_content: 'center', align_items: 'center' }} />
-                </button>
-              </div>
-            </div>
-
-
-            <div className="threadRec">
-              <div className="threadEmpt" style={{ width: '5%', height: '100%' }}></div>
-              <div className="threadLists">
-                <div className="threadList">첫 번째 항목</div>
-                <div className="threadList">두 번째 항목</div>
-                <div className="threadList">세 번째 항목</div>
-                
-              </div>
-            </div>
-
-          </div>
-        </div>
-        <div className="threadViewRec">
-          <div className="chatRec">
-            <div className="chatView">
-              <div className="emptyBoxOnChatViewRec">
-
-              </div>
-              <div className="chatViewRec">
-
-                {qnAPairArr.map(item => (
-                    <div key={item} className="questionAnswerRec">
-                      <div className="questionBubbleRec">
-                        <div className="questionBubbleInnerRec">
-                        <div className="questionBubble">
-                          {item}
-                        </div>
-                        </div>
-
-                      </div>
-                      <div className="answerRec">
-                        {item}
-                      </div>
-                    </div>
-                ))}
-
-              </div>
-
-              <div className="chatInputRec">
-
-                <textarea className="chatInput" value={questionInputValue} onChange={handleInputChange} ></textarea>
-
-                <div className="sendChatInputRec">
-
-                  <button className="chatInputButton" onClick={handleSendButtonClick}>↑</button>
-                </div>
-
-
-              </div>
-
-            </div>
-
-
-
-
-
-          </div>
-          <div className="adjustBar">|</div>
-
-
-          <div className="hiLinkOrGraphRec">
-            <div className="hiLinkOrGraphView">
-              <div className="emptyBoxOnHiLinkOrGraph" style={{ width: '100%', height: '2%' }}></div>
-              <div className="selectHiLinkOrGraphRec">
-                <div className="emptyBoxOnLeft" style={{ width: '3%' }}></div>
-                <button className="selectOneOnHiLinkAndGraphView hiLinkButton"
-                  onClick={() => selectThreadOrGraphView("HiLink")}
-                  style={{ backgroundColor: colorEventOfSelectingThreadOrGraphView("HiLink", hiLinkOrGraphView) }}
-                > 하이링크</button>
-                <button className="selectOneOnHiLinkAndGraphView GraphButton"
-                  onClick={() => selectThreadOrGraphView("Graph")}
-                  style={{ backgroundColor: colorEventOfSelectingThreadOrGraphView("Graph", hiLinkOrGraphView) }}
-                >지식 그래프</button>
-              </div>
-              {hiLinkOrGraphView === "HiLink" && <ShowHiLinkView />}
-              {hiLinkOrGraphView === "Graph" && <ShowGraphView />}
-            </div>
-
-          </div>
-        </div>
-
-
-      </div>
-
-    </div >
-  );
-}
 
 export default Act;

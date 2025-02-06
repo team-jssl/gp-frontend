@@ -174,7 +174,7 @@ function Act() {
 
           <div className="sideBar">
             <div className='closeSideBar'>
-              <button style={{ height: "100%", width: "15%", padding: "0" }}>←</button>
+              <button style={{ height: "100%", width: "15%", padding: "0", backgroundColor: "transparent"}}>←</button>
             </div>
 
             <div className="sideSpaceRec">
@@ -182,7 +182,7 @@ function Act() {
               </div>
 
               <button className="sideSpaceSetting">
-                <FontAwesomeIcon icon={faEllipsisV} size="x" style={{ justify_content: 'center', align_items: 'center' }} />
+                <FontAwesomeIcon icon={faEllipsisV} size="x" style={{ justify_content: 'center', align_items: 'center'}} />
               </button>
             </div>
 

@@ -83,6 +83,7 @@
   width: 15%;
   height: 100%;
   padding: 0;
+  background-color: transparent;
 }
 
 /****************findRec****************/
@@ -122,6 +123,7 @@
   width: 20%;
   height: 100%;
   padding: 0;
+  background-color: transparent;
 }
 
 /****************threadRec****************/

@@ -87,8 +87,12 @@ function Act() {
 
 
 
-  // Hilink의 modify를 위한 기능
 
+
+
+
+
+  
 
   return (
     <div className="background">
@@ -275,6 +279,27 @@ function ShowHiLinkView(hiLinks, setHiLinks) {
 
   // 2) 수정하기 / 삭제하기 기능 구현을 위한 변수 및 함수
 
+  // Hilink의 modify를 위한 기능
+
+  const [modifyHiLinkArr, SetModifyHiLinkArr] = useState(Array.from({ length: data.forHiLinkView.data.length }, (_,i) => ({hilink_id : hiLinks[i].hilinkId, modifyMode : false})));
+
+  const ChangeModifyHiLinkArr = (SetModifyHiLinkArr, hilink_id) =>{
+    let copiedmodifyHiLinkArr = [...modifyHiLinkArr];
+
+    for (let i = 0; i < copiedmodifyHiLinkArr.length; i++) {
+      if (copiedmodifyHiLinkArr[i].hilink_id === hilink_id) {
+        copiedmodifyHiLinkArr[i].modifyMode = !copiedmodifyHiLinkArr[i].modifyMode;
+        SetModifyHiLinkArr(copiedmodifyHiLinkArr);
+        console.log(copiedmodifyHiLinkArr[i].modifyMode);
+        break;
+      }
+    }
+
+  }
+
+
+
+
 
 
 
@@ -285,14 +310,14 @@ function ShowHiLinkView(hiLinks, setHiLinks) {
 
 
         hiLinks.map(item => (
-          <div className="oneHiLinkRec">
+          <div key={item.hilinkId} className="oneHiLinkRec">
             <div className="hiLinkTitleRec">
               <div class="dropdown">
                 <button class="btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                   <FontAwesomeIcon icon={faEllipsisV} size="x" style={{ justify_content: 'center', align_items: 'center' }} />
                 </button>
                 <ul class="dropdown-menu">
-                  <li><a class="dropdown-item" href="#">수정하기</a></li>
+                  <li><a class="dropdown-item" href="#" onClick={()=>{ChangeModifyHiLinkArr(SetModifyHiLinkArr, item.hilinkId)}}>수정하기</a></li>
                   <li><a class="dropdown-item" href="#">삭제하기</a></li>
                 </ul>
               </div>
@@ -301,153 +326,23 @@ function ShowHiLinkView(hiLinks, setHiLinks) {
             </div>
 
             {item.folded === true && <></>}
-            {item.folded === false && ShowHiLinkContents(item)}
+            {item.folded === false && ShowHiLinkContents(item, modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyMode)}
 
           </div>
-
-
 
         ))
       }
 
-
-
-      {/*
-      <div className="oneHiLinkRec">
-        <div className="hiLinkTitleRec">
-
-
-          <div class="dropdown">
-            <button class="btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-              <FontAwesomeIcon icon={faEllipsisV} size="x" style={{ justify_content: 'center', align_items: 'center' }} />
-            </button>
-            <ul class="dropdown-menu">
-              <li><a class="dropdown-item" href="#">수정하기</a></li>
-              <li><a class="dropdown-item" href="#">삭제하기</a></li>
-            </ul>
-          </div>
-          <div className="hiLinkTitleName">하이링크 이름1</div>
-          <button className="hiLinkDropdownButton"> <FontAwesomeIcon icon={faCaretDown} size="x" style={{ justify_content: 'center', align_items: 'center' }} /> </button>
-        </div>
-
-
-        <div className="hiLinkContents">
-          <div className="hiLinkHighlightRec">
-            <div className="hiLinkHighlightMeta">
-              <p><span style={{ fontWeight: "bold", backgroundColor: "#FF66B2" }}>하이라이트</span></p>
-            </div>
-            <div className="hiLinkHighlightContents">하이라이트 내용 들들들1</div>
-          </div>
-          <div className="hiLinkAiSummaryRec">
-            <div className="hiLinkAiSummaryMeta">
-              <p><span style={{ fontWeight: "bold", backgroundColor: "#FF66B2" }}>Ai 요약</span></p>
-            </div>
-            <div className="hiLinkAiSummaryContent">Ai 요약 내용1</div>
-
-          </div>
-          <div className="hiLinkUserSummaryRec">
-            <div className="hiLinkUserSummaryMeta">
-              <p><span style={{ fontWeight: "bold", backgroundColor: "#FF66B2" }}>메모</span></p>
-            </div>
-            <div className="hiLinkUserSummaryContent">User 요약 내용1</div>
-          </div>
-        </div>
-      </div>
-
-
-      <div className="oneHiLinkRec">
-        <div className="hiLinkTitleRec">
-          <button className="hiLinkSettingButton"> <FontAwesomeIcon icon={faEllipsisV} size="x" style={{ justify_content: 'center', align_items: 'center' }} /> </button>
-          <div className="hiLinkTitleName">하이링크 이름2</div>
-          <button className="hiLinkDropdownButton"> <FontAwesomeIcon icon={faCaretDown} size="x" style={{ justify_content: 'center', align_items: 'center' }} /> </button>
-
-        </div>
-
-
-
-
-        <div className="hiLinkContents">
-          <div className="hiLinkHighlightRec">
-            <div className="hiLinkHighlightMeta">
-              <p><span style={{ fontWeight: "bold", backgroundColor: "#FF66B2" }}>하이라이트</span></p>
-            </div>
-            <div className="hiLinkHighlightContents">하이라이트 내용 들들들2</div>
-          </div>
-          <div className="hiLinkAiSummaryRec">
-            <div className="hiLinkAiSummaryMeta">
-              <p><span style={{ fontWeight: "bold", backgroundColor: "#FF66B2" }}>Ai 요약</span></p>
-            </div>
-            <div className="hiLinkAiSummaryContent">Ai 요약 내용2</div>
-
-          </div>
-          <div className="hiLinkUserSummaryRec">
-            <div className="hiLinkUserSummaryMeta">
-              <p><span style={{ fontWeight: "bold", backgroundColor: "#FF66B2" }}>메모</span></p>
-            </div>
-            <div className="hiLinkUserSummaryContent">User 요약 내용2</div>
-          </div>
-        </div>
-      </div>
-
-
-      <div className="oneHiLinkRec">
-        <div className="hiLinkTitleRec">
-          <button className="hiLinkSettingButton"> <FontAwesomeIcon icon={faEllipsisV} size="x" style={{ justify_content: 'center', align_items: 'center' }} /> </button>
-          <div className="hiLinkTitleName">하이링크 이름3</div>
-          <button className="hiLinkDropdownButton"> <FontAwesomeIcon icon={faCaretDown} size="x" style={{ justify_content: 'center', align_items: 'center' }} /> </button>
-
-        </div>
-
-
-
-
-        <div className="hiLinkContents">
-          <div className="hiLinkHighlightRec">
-            <div className="hiLinkHighlightMeta">
-              <p><span style={{ fontWeight: "bold", backgroundColor: "#FF66B2" }}>하이라이트</span></p>
-            </div>
-            <div className="hiLinkHighlightContents">하이라이트 내용 들들들3</div>
-          </div>
-          <div className="hiLinkAiSummaryRec">
-            <div className="hiLinkAiSummaryMeta">
-              <p><span style={{ fontWeight: "bold", backgroundColor: "#FF66B2" }}>Ai 요약</span></p>
-            </div>
-            <div className="hiLinkAiSummaryContent">Ai 요약 내용3</div>
-
-          </div>
-          <div className="hiLinkUserSummaryRec">
-            <div className="hiLinkUserSummaryMeta">
-              <p><span style={{ fontWeight: "bold", backgroundColor: "#FF66B2" }}>메모</span></p>
-            </div>
-            <div className="hiLinkUserSummaryContent">User 요약 내용3</div>
-          </div>
-        </div>
-      </div>
-      */}
-
-
-
-
-
-
-
-
-
-
-
-
-
     </div>
+
     <div className="hiLinkViewSettings">
-
-
-
     </div>
   </>
 }
 
-function ShowHiLinkContents(item) {
-  return <div className="hiLinkContents">
+function ShowHiLinkContents(item, modifyMode) {
+  if(modifyMode) return <>mod</>
+  else return <div className="hiLinkContents">
     <div className="hiLinkHighlightRec">
       <div className="hiLinkHighlightMeta">
         <p><span style={{ fontWeight: "bold", backgroundColor: item.hilinkColor }}>하이라이트</span></p>

@@ -35,13 +35,18 @@ function Graph() {
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
       >
-        {/* 왼쪽 패널 */}
-        <div className="bg-blue-200 min-w-xl" style={{ width: `${leftWidth}%` }}>
-            leftpannel
-          <div className="bg-white border-md"></div>
+        {/* 그래프 섹션 */}
+        <div
+          className="bg-blue-200 min-w-xl p-2"
+          style={{ width: `${leftWidth}%`, height: "100%" }}
+        >
+          <div
+            className="bg-white rounded-md "
+            style={{ height: "100%" }}
+          ></div>
         </div>
 
-        {/* 드래그 가능한 분할선 */}
+        {/* 구분 섹션 */}
         <div
           className="w-2 bg-neutral-200 cursor-ew-resize flex items-center justify-center"
           onMouseDown={handleMouseDown}
@@ -49,8 +54,56 @@ function Graph() {
           <div className="w-1 h-72 bg-neutral-500 rounded-lg"></div>
         </div>
 
-        {/* 오른쪽 패널 */}
-        <div className="bg-green-200 flex-grow min-w-xl">Right Panel</div>
+        {/* 하이링크 섹션 */}
+        <div className="bg-green-200 flex-grow min-w-xl p-2">
+          <div
+            className="flex flex-col bg-white rounded-md"
+            style={{ height: "100%" }}
+          >
+            {/* 선택창 */}
+            <div className="px-5 py-4 bg-amber-200">
+              <select
+                className="block px-3 py-2 w-full text-gray-700 font-semibold bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500"
+                name="spaces"
+              >
+                <option value="">하이링크 선택</option>
+                <option value="Space1">하이링크1</option>
+                <option value="Space2">하이링크2</option>
+                <option value="Space3">하이링크3</option>
+              </select>
+            </div>
+
+            {/* 하이링크 내용 */}
+            <div className="bg-fuchsia-200 flex-grow flex flex-col">
+              {/* 하이링크 제목 */}
+              <div className="bg-lime-400 m-3 p-3 text-xl text-">하이링크 제목</div>
+
+              {/* 구분선 */}
+              <div className="border-t"></div>
+
+              {/* 하이링크 내용 */}
+              <div>
+                <div>
+                    <div>하이라이트 제목</div>
+                    <div>하이라이트 내용</div>
+                </div>
+
+                <div>
+                    <div>AI 요약 제목</div>
+                    <div>Ai 요약 내용</div>
+                </div>
+
+                <div>
+                    <div>메모 제목</div>
+                    <div>메모 내용</div>
+                </div>
+
+              </div>
+              
+            </div>
+          </div>
+        </div>
+
       </div>
     </div>
   );

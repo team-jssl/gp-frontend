@@ -1,5 +1,4 @@
 import React from "react";
-import "bootstrap/dist/css/bootstrap.min.css";
 import Home_navbar from "./components/Home_navbar.jsx";
 import Home_querybar from "./components/Home_querybar.jsx";
 import Home_card from "./components/Home_card.jsx";
@@ -63,6 +62,7 @@ function Home() {
           </div>
         </div>
       </div>
+      
     </div>
   );
 }

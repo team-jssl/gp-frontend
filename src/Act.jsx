@@ -12,8 +12,7 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import { Container, Navbar, Row, Col, Button, Form, InputGroup, Card } from 'react-bootstrap';
 
-
-
+import * as data from "./data";
 
 
 
@@ -27,23 +26,7 @@ function Act() {
   // 나중에 이거 두개 합쳐야할듯
 
   const [hiLinks, setHiLinks] = useState(
-    [
-      {
-        id: 0,
-        name: 'hiLink1', highLights: ["hiLink1's highLight1", "hiLink1's highLight2", "hiLink1's highLight3"],
-        aiSummary: "hiLink1's AI summary", userSummary: "hiLink1's User summary", folded: true
-      },
-      {
-        id: 1,
-        name: 'hiLink2', highLights: ["hiLink2's highLight1", "hiLink2's highLight2", "hiLink2's highLight3"],
-        aiSummary: "hiLink2's AI summary", userSummary: "hiLink2's User summary", folded: false
-      },
-      {
-        id: 2,
-        name: 'hiLink3', highLights: ["hiLink3's highLight1", "hiLink3's highLight2", "hiLink3's highLight3"],
-        aiSummary: "hiLink3's AI summary", userSummary: "hiLink3's User summary", folded: true
-      },
-    ]
+    data.forHiLinkView
   )
 
 
@@ -232,17 +215,17 @@ function ShowHiLinkView(hiLinks, setHiLinks) {
 
   // 1) 페이지 접고 펴기 기능 구현을 위한 변수 및 함수
 
-  const FindFromIdAndGetValue = (hiLinks, id_, keystr) => {
+  const FindFromIdAndGetValue = (hiLinks, hiLink_id_, keystr) => {
 
     
-    return hiLinks.find(item => item.id === id_)[keystr];
+    return hiLinks.find(item => item.hilinkId === hiLink_id_)[keystr];
   }
 
-  const FindFromIdAndChangeValue = (setHiLinks, hiLinks, id, keystr, othervalue) => {
+  const FindFromIdAndChangeValue = (setHiLinks, hiLinks, hiLink_id, keystr, othervalue) => {
     let copiedhiLinks = [...hiLinks];
 
     for (let i = 0; i < copiedhiLinks.length; i++) {
-      if (copiedhiLinks[i].id === id) {
+      if (copiedhiLinks[i].hilinkId === hiLink_id) {
         copiedhiLinks[i][keystr] = othervalue;
         break;
       }
@@ -250,11 +233,11 @@ function ShowHiLinkView(hiLinks, setHiLinks) {
     setHiLinks(copiedhiLinks);
   }
 
-  const FoldOrOpenContents = (hiLinks, setHiLinks, id_) => {
+  const FoldOrOpenContents = (hiLinks, setHiLinks, hiLink_id_) => {
 
-    console.log(FindFromIdAndGetValue (hiLinks, id_, "folded"));
+    console.log(FindFromIdAndGetValue (hiLinks, hiLink_id_, "folded"));
 
-    FindFromIdAndChangeValue(setHiLinks, hiLinks, id_, "folded", !FindFromIdAndGetValue(hiLinks, id_, "folded"))
+    FindFromIdAndChangeValue(setHiLinks, hiLinks, hiLink_id_, "folded", !FindFromIdAndGetValue(hiLinks, hiLink_id_, "folded"))
   }
 
 
@@ -281,8 +264,8 @@ function ShowHiLinkView(hiLinks, setHiLinks) {
                   <li><a class="dropdown-item" href="#">삭제하기</a></li>
                 </ul>
               </div>
-              <div className="hiLinkTitleName">{item.name}</div>
-              <button className="hiLinkDropdownButton" onClick={() => FoldOrOpenContents(hiLinks, setHiLinks, item.id)}> <FontAwesomeIcon icon={faCaretDown} size="x" style={{ justify_content: 'center', align_items: 'center' }} /> </button>
+              <div className="hiLinkTitleName">{item.hilinkName}</div>
+              <button className="hiLinkDropdownButton" onClick={() => FoldOrOpenContents(hiLinks, setHiLinks, item.hilinkId)}> <FontAwesomeIcon icon={faCaretDown} size="x" style={{ justify_content: 'center', align_items: 'center' }} /> </button>
             </div>
 
             {item.folded === true && <></>}
@@ -439,8 +422,8 @@ function ShowHiLinkContents(item) {
       </div>
       <div className="hiLinkHighlightContents">
 
-        {item.highLights.map(oneHighlight => (
-          <div>{oneHighlight}</div>
+        {item.highlights.map(oneHighlight => (
+          <div>{oneHighlight.content}</div>
         ))}
 
       </div>
@@ -449,14 +432,14 @@ function ShowHiLinkContents(item) {
       <div className="hiLinkAiSummaryMeta">
         <p><span style={{ fontWeight: "bold", backgroundColor: "#FF66B2" }}>Ai 요약</span></p>
       </div>
-      <div className="hiLinkAiSummaryContent">{item.aiSummary}</div>
+      <div className="hiLinkAiSummaryContent">{item.hilinkAiSummary}</div>
 
     </div>
     <div className="hiLinkUserSummaryRec">
       <div className="hiLinkUserSummaryMeta">
         <p><span style={{ fontWeight: "bold", backgroundColor: "#FF66B2" }}>메모</span></p>
       </div>
-      <div className="hiLinkUserSummaryContent">{item.userSummary}</div>
+      <div className="hiLinkUserSummaryContent">{item.hilinkUserSummary}</div>
     </div>
   </div>
 }

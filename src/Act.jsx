@@ -12,38 +12,34 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import { Container, Navbar, Row, Col, Button, Form, InputGroup, Card } from 'react-bootstrap';
 
-
-
+import * as data from "./data";
 
 
 
 
 function Act() {
+
+  ///// 너비 관련 컨트롤롤
+  // 사이드바 닫기 컨트롤
+
+  const [sideBarOpened, setSideBarOpened] = useState(true);
+
+  const ChangeSideBar = (opened) => setSideBarOpened(!opened);
+
+  const ChangeFlexPercentOfSideBar = (opened, percent) => {
+    if (opened) return percent
+    else return 0
+  }
+
   // Space들에 대해 필요한 변수 및 함수
 
-  const spaceNameNow = "Space1"
-  const [spaceArr, setSpaceArr] = useState(["Space1", "Space2", "Space3"]);
+  const spaceNameNow = data.forHiLinkView.spaceName;
+  const [spaceArr, setSpaceArr] = useState(data.forSpaceLists);
 
   // 나중에 이거 두개 합쳐야할듯
 
   const [hiLinks, setHiLinks] = useState(
-    [
-      {
-        id: 0,
-        name: 'hiLink1', highLights: ["hiLink1's highLight1", "hiLink1's highLight2", "hiLink1's highLight3"],
-        aiSummary: "hiLink1's AI summary", userSummary: "hiLink1's User summary", folded: true
-      },
-      {
-        id: 1,
-        name: 'hiLink2', highLights: ["hiLink2's highLight1", "hiLink2's highLight2", "hiLink2's highLight3"],
-        aiSummary: "hiLink2's AI summary", userSummary: "hiLink2's User summary", folded: false
-      },
-      {
-        id: 2,
-        name: 'hiLink3', highLights: ["hiLink3's highLight1", "hiLink3's highLight2", "hiLink3's highLight3"],
-        aiSummary: "hiLink3's AI summary", userSummary: "hiLink3's User summary", folded: true
-      },
-    ]
+    data.forHiLinkView.data
   )
 
 
@@ -64,7 +60,7 @@ function Act() {
 
   // questionInput에 대한 처리를 위한 변수와 함수
   const [questionInputValue, setquestioninputValue] = useState("");
-  const [qnAPairArr, setqnAPairArr] = useState([]); // 나중에, 이전의 기록들을 []에 로드해와야 할듯.
+  const [qnAPairArr, setqnAPairArr] = useState(data.forHiLinkView.chats); // 나중에, 이전의 기록들을 []에 로드해와야 할듯.
 
   const handleInputChange = (e) => {
     setquestioninputValue(e.target.value);
@@ -76,9 +72,22 @@ function Act() {
   };
 
   const addQnAPair = (input) => {
-    setqnAPairArr(prevItems => prevItems.concat(input));
+    if (input.trim() === '') return
+    setqnAPairArr(prevItems => prevItems.concat(
+      {
+        "chatId": 1,
+        "chatDate": Date(2025, 2, 1),
+        "chatContent": input,
+        "chatSource": ["repost.aws", "cabi.oopy"],
+        "aiChat": "~~~~~~~~~~~~"
+      }
+    ));
     console.log(input);
   };
+
+
+
+
 
 
 
@@ -90,13 +99,13 @@ function Act() {
       <nav className="headerTabContainer">
 
         <div class="dropdown">
-          <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+          <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" style={{ width: "11vw" }}>
             {spaceNameNow}
           </button>
           <ul class="dropdown-menu">
 
             {spaceArr.map(item => (
-              <li><a class="dropdown-item" href="#">{item}</a></li>
+              <li key={item.spaceID}><a class="dropdown-item" href="#">{item.spaceName}</a></li>
             ))}
           </ul>
         </div>
@@ -105,53 +114,63 @@ function Act() {
       </nav>
 
       <div className="layout">
-        <div className="sideBarRec">
 
-          <div className="sideBar">
-            <div className='closeSideBar'>
-              <button style={{ height: "100%", width: "15%", padding: "0", backgroundColor: "transparent" }}>←</button>
-            </div>
+        {
+          sideBarOpened === true &&
+          <div className="sideBarRec">
 
-            <div className="sideSpaceRec">
-              <div className="sideSpaceName"> {spaceNameNow}
+            <div className="sideBar">
+              <div className='closeSideBar'>
+                {/*<button type="button" class = "btn btn-secondary closeSideBarButton" onClick={() => ChangeSideBar(sideBarOpened)}>←</button>*/}
               </div>
 
-              <div class="dropdown">
-                <button class="btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                  <FontAwesomeIcon icon={faEllipsisV} size="x" style={{ justify_content: 'center', align_items: 'center' }} />
-                </button>
-                <ul class="dropdown-menu">
-                  <li><a class="dropdown-item" href="#">Action</a></li>
-                  <li><a class="dropdown-item" href="#">Another action</a></li>
-                  <li><a class="dropdown-item" href="#">Something else here</a></li>
-                </ul>
+              <div className="sideSpaceRec">
+                <div className="sideSpaceName"> {spaceNameNow}
+                </div>
+
+                <div class="dropdown">
+                  <button class="btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <FontAwesomeIcon icon={faEllipsisV} size="x" style={{ justify_content: 'center', align_items: 'center' }} />
+                  </button>
+                  <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="#">Action</a></li>
+                    <li><a class="dropdown-item" href="#">Another action</a></li>
+                    <li><a class="dropdown-item" href="#">Something else here</a></li>
+                  </ul>
+                </div>
               </div>
-            </div>
 
-            <div className="findTextRec">
-              <div className="findTextTab">
-                <div classNAme="emptyBoxForFindTab"></div>
-                <input className="inputText_f"></input>
-                <button className="findTextButton">
-                  <FontAwesomeIcon icon={faMagnifyingGlass} size="x" style={{ justify_content: 'center', align_items: 'center' }} />
-                </button>
+              <div className="findTextRec">
+                <div className="findTextTab">
+                  <div classNAme="emptyBoxForFindTab"></div>
+                  <input className="inputText_f"></input>
+                  <button className="findTextButton">
+                    <FontAwesomeIcon icon={faMagnifyingGlass} size="x" style={{ justify_content: 'center', align_items: 'center' }} />
+                  </button>
+                </div>
               </div>
-            </div>
 
 
-            <div className="threadRec">
-              <div className="threadEmpt" style={{ width: '5%', height: '100%' }}></div>
-              <div className="threadLists">
-                <div className="threadList">첫 번째 항목</div>
-                <div className="threadList">두 번째 항목</div>
-                <div className="threadList">세 번째 항목</div>
-
+              <div className="threadRec">
+                <div className="threadEmpt" style={{ width: '5%', height: '100%' }}></div>
+                <div className="threadLists">
+                  {
+                    data.forHiLinkView.threadNames.map(item => (<div key={item} className="threadList" >{item}</div>))
+                  }
+                </div>
               </div>
-            </div>
 
+            </div>
           </div>
-        </div>
+        }
+
+
+
         <div className="threadViewRec">
+          {
+            <button type="button" class="btn btn-secondary floating_" onClick={() => ChangeSideBar(sideBarOpened)}>
+              {sideBarOpened === true && "←"}{sideBarOpened === false && "→"}</button>
+          }
           <div className="chatRec">
             <div className="chatView">
               <div className="emptyBoxOnChatViewRec">
@@ -160,17 +179,17 @@ function Act() {
               <div className="chatViewRec">
 
                 {qnAPairArr.map(item => (
-                  <div key={item} className="questionAnswerRec">
+                  <div key={item.chatId} className="questionAnswerRec">
                     <div className="questionBubbleRec">
                       <div className="questionBubbleInnerRec">
                         <div className="questionBubble">
-                          {item}
+                          {item.chatContent}
                         </div>
                       </div>
 
                     </div>
                     <div className="answerRec">
-                      {item}
+                      {item.aiChat}
                     </div>
                   </div>
                 ))}
@@ -232,17 +251,17 @@ function ShowHiLinkView(hiLinks, setHiLinks) {
 
   // 1) 페이지 접고 펴기 기능 구현을 위한 변수 및 함수
 
-  const FindFromIdAndGetValue = (hiLinks, id_, keystr) => {
+  const FindFromIdAndGetValue = (hiLinks, hiLink_id_, keystr) => {
 
-    
-    return hiLinks.find(item => item.id === id_)[keystr];
+
+    return hiLinks.find(item => item.hilinkId === hiLink_id_)[keystr];
   }
 
-  const FindFromIdAndChangeValue = (setHiLinks, hiLinks, id, keystr, othervalue) => {
+  const FindFromIdAndChangeValue = (setHiLinks, hiLinks, hiLink_id, keystr, othervalue) => {
     let copiedhiLinks = [...hiLinks];
 
     for (let i = 0; i < copiedhiLinks.length; i++) {
-      if (copiedhiLinks[i].id === id) {
+      if (copiedhiLinks[i].hilinkId === hiLink_id) {
         copiedhiLinks[i][keystr] = othervalue;
         break;
       }
@@ -250,15 +269,36 @@ function ShowHiLinkView(hiLinks, setHiLinks) {
     setHiLinks(copiedhiLinks);
   }
 
-  const FoldOrOpenContents = (hiLinks, setHiLinks, id_) => {
+  const FoldOrOpenContents = (hiLinks, setHiLinks, hiLink_id_) => {
 
-    console.log(FindFromIdAndGetValue (hiLinks, id_, "folded"));
+    console.log(FindFromIdAndGetValue(hiLinks, hiLink_id_, "folded"));
 
-    FindFromIdAndChangeValue(setHiLinks, hiLinks, id_, "folded", !FindFromIdAndGetValue(hiLinks, id_, "folded"))
+    FindFromIdAndChangeValue(setHiLinks, hiLinks, hiLink_id_, "folded", !FindFromIdAndGetValue(hiLinks, hiLink_id_, "folded"))
   }
 
 
   // 2) 수정하기 / 삭제하기 기능 구현을 위한 변수 및 함수
+
+  // Hilink의 modify를 위한 기능
+
+  const [modifyHiLinkArr, SetModifyHiLinkArr] = useState(Array.from({ length: data.forHiLinkView.data.length }, (_, i) => ({ hilink_id: hiLinks[i].hilinkId, modifyMode: false })));
+
+  const ChangeModifyHiLinkArr = (SetModifyHiLinkArr, hilink_id) => {
+    let copiedmodifyHiLinkArr = [...modifyHiLinkArr];
+
+    for (let i = 0; i < copiedmodifyHiLinkArr.length; i++) {
+      if (copiedmodifyHiLinkArr[i].hilink_id === hilink_id) {
+        copiedmodifyHiLinkArr[i].modifyMode = !copiedmodifyHiLinkArr[i].modifyMode;
+        SetModifyHiLinkArr(copiedmodifyHiLinkArr);
+        // console.log(copiedmodifyHiLinkArr[i].modifyMode);
+        break;
+      }
+    }
+
+  }
+
+
+
 
 
 
@@ -270,163 +310,42 @@ function ShowHiLinkView(hiLinks, setHiLinks) {
 
 
         hiLinks.map(item => (
-          <div className="oneHiLinkRec">
+          <div key={item.hilinkId} className="oneHiLinkRec">
             <div className="hiLinkTitleRec">
               <div class="dropdown">
                 <button class="btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                   <FontAwesomeIcon icon={faEllipsisV} size="x" style={{ justify_content: 'center', align_items: 'center' }} />
                 </button>
                 <ul class="dropdown-menu">
-                  <li><a class="dropdown-item" href="#">수정하기</a></li>
+                  {
+                    modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyMode === false &&
+                    <li><a class="dropdown-item" href="#" onClick={() => { ChangeModifyHiLinkArr(SetModifyHiLinkArr, item.hilinkId) }}>수정</a></li>
+                  }
+                  {
+                    modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyMode === true &&
+                    <li><a class="dropdown-item" href="#" onClick={() => { ChangeModifyHiLinkArr(SetModifyHiLinkArr, item.hilinkId) }}>수정취소</a></li>
+                  }
                   <li><a class="dropdown-item" href="#">삭제하기</a></li>
                 </ul>
               </div>
-              <div className="hiLinkTitleName">{item.name}</div>
-              <button className="hiLinkDropdownButton" onClick={() => FoldOrOpenContents(hiLinks, setHiLinks, item.id)}> <FontAwesomeIcon icon={faCaretDown} size="x" style={{ justify_content: 'center', align_items: 'center' }} /> </button>
+              <div className="hiLinkTitleName">{item.hilinkName}</div>
+              <button className="hiLinkDropdownButton" onClick={() => FoldOrOpenContents(hiLinks, setHiLinks, item.hilinkId)}> <FontAwesomeIcon icon={faCaretDown} size="x" style={{ justify_content: 'center', align_items: 'center' }} /> </button>
             </div>
 
-            {item.folded === true && <></>}
-            {item.folded === false && ShowHiLinkContents(item)}
+
+            {modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyMode === true && ShowHiLinkModifyView(item)}
+
+            {item.folded === false && modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyMode === false &&
+            ShowHiLinkContents(item, modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyMode)}
 
           </div>
-
-
 
         ))
       }
 
-
-
-      {/*
-      <div className="oneHiLinkRec">
-        <div className="hiLinkTitleRec">
-
-
-          <div class="dropdown">
-            <button class="btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-              <FontAwesomeIcon icon={faEllipsisV} size="x" style={{ justify_content: 'center', align_items: 'center' }} />
-            </button>
-            <ul class="dropdown-menu">
-              <li><a class="dropdown-item" href="#">수정하기</a></li>
-              <li><a class="dropdown-item" href="#">삭제하기</a></li>
-            </ul>
-          </div>
-          <div className="hiLinkTitleName">하이링크 이름1</div>
-          <button className="hiLinkDropdownButton"> <FontAwesomeIcon icon={faCaretDown} size="x" style={{ justify_content: 'center', align_items: 'center' }} /> </button>
-        </div>
-
-
-        <div className="hiLinkContents">
-          <div className="hiLinkHighlightRec">
-            <div className="hiLinkHighlightMeta">
-              <p><span style={{ fontWeight: "bold", backgroundColor: "#FF66B2" }}>하이라이트</span></p>
-            </div>
-            <div className="hiLinkHighlightContents">하이라이트 내용 들들들1</div>
-          </div>
-          <div className="hiLinkAiSummaryRec">
-            <div className="hiLinkAiSummaryMeta">
-              <p><span style={{ fontWeight: "bold", backgroundColor: "#FF66B2" }}>Ai 요약</span></p>
-            </div>
-            <div className="hiLinkAiSummaryContent">Ai 요약 내용1</div>
-
-          </div>
-          <div className="hiLinkUserSummaryRec">
-            <div className="hiLinkUserSummaryMeta">
-              <p><span style={{ fontWeight: "bold", backgroundColor: "#FF66B2" }}>메모</span></p>
-            </div>
-            <div className="hiLinkUserSummaryContent">User 요약 내용1</div>
-          </div>
-        </div>
-      </div>
-
-
-      <div className="oneHiLinkRec">
-        <div className="hiLinkTitleRec">
-          <button className="hiLinkSettingButton"> <FontAwesomeIcon icon={faEllipsisV} size="x" style={{ justify_content: 'center', align_items: 'center' }} /> </button>
-          <div className="hiLinkTitleName">하이링크 이름2</div>
-          <button className="hiLinkDropdownButton"> <FontAwesomeIcon icon={faCaretDown} size="x" style={{ justify_content: 'center', align_items: 'center' }} /> </button>
-
-        </div>
-
-
-
-
-        <div className="hiLinkContents">
-          <div className="hiLinkHighlightRec">
-            <div className="hiLinkHighlightMeta">
-              <p><span style={{ fontWeight: "bold", backgroundColor: "#FF66B2" }}>하이라이트</span></p>
-            </div>
-            <div className="hiLinkHighlightContents">하이라이트 내용 들들들2</div>
-          </div>
-          <div className="hiLinkAiSummaryRec">
-            <div className="hiLinkAiSummaryMeta">
-              <p><span style={{ fontWeight: "bold", backgroundColor: "#FF66B2" }}>Ai 요약</span></p>
-            </div>
-            <div className="hiLinkAiSummaryContent">Ai 요약 내용2</div>
-
-          </div>
-          <div className="hiLinkUserSummaryRec">
-            <div className="hiLinkUserSummaryMeta">
-              <p><span style={{ fontWeight: "bold", backgroundColor: "#FF66B2" }}>메모</span></p>
-            </div>
-            <div className="hiLinkUserSummaryContent">User 요약 내용2</div>
-          </div>
-        </div>
-      </div>
-
-
-      <div className="oneHiLinkRec">
-        <div className="hiLinkTitleRec">
-          <button className="hiLinkSettingButton"> <FontAwesomeIcon icon={faEllipsisV} size="x" style={{ justify_content: 'center', align_items: 'center' }} /> </button>
-          <div className="hiLinkTitleName">하이링크 이름3</div>
-          <button className="hiLinkDropdownButton"> <FontAwesomeIcon icon={faCaretDown} size="x" style={{ justify_content: 'center', align_items: 'center' }} /> </button>
-
-        </div>
-
-
-
-
-        <div className="hiLinkContents">
-          <div className="hiLinkHighlightRec">
-            <div className="hiLinkHighlightMeta">
-              <p><span style={{ fontWeight: "bold", backgroundColor: "#FF66B2" }}>하이라이트</span></p>
-            </div>
-            <div className="hiLinkHighlightContents">하이라이트 내용 들들들3</div>
-          </div>
-          <div className="hiLinkAiSummaryRec">
-            <div className="hiLinkAiSummaryMeta">
-              <p><span style={{ fontWeight: "bold", backgroundColor: "#FF66B2" }}>Ai 요약</span></p>
-            </div>
-            <div className="hiLinkAiSummaryContent">Ai 요약 내용3</div>
-
-          </div>
-          <div className="hiLinkUserSummaryRec">
-            <div className="hiLinkUserSummaryMeta">
-              <p><span style={{ fontWeight: "bold", backgroundColor: "#FF66B2" }}>메모</span></p>
-            </div>
-            <div className="hiLinkUserSummaryContent">User 요약 내용3</div>
-          </div>
-        </div>
-      </div>
-      */}
-
-
-
-
-
-
-
-
-
-
-
-
-
     </div>
+
     <div className="hiLinkViewSettings">
-
-
-
     </div>
   </>
 }
@@ -435,30 +354,63 @@ function ShowHiLinkContents(item) {
   return <div className="hiLinkContents">
     <div className="hiLinkHighlightRec">
       <div className="hiLinkHighlightMeta">
-        <p><span style={{ fontWeight: "bold", backgroundColor: "#FF66B2" }}>하이라이트</span></p>
+        <p><span style={{ fontWeight: "bold", backgroundColor: item.hilinkColor }}>하이라이트</span></p>
       </div>
       <div className="hiLinkHighlightContents">
 
-        {item.highLights.map(oneHighlight => (
-          <div>{oneHighlight}</div>
+        {item.highlights.map(oneHighlight => (
+          <div>{oneHighlight.content}</div>
         ))}
 
       </div>
     </div>
     <div className="hiLinkAiSummaryRec">
       <div className="hiLinkAiSummaryMeta">
-        <p><span style={{ fontWeight: "bold", backgroundColor: "#FF66B2" }}>Ai 요약</span></p>
+        <p><span style={{ fontWeight: "bold", backgroundColor: item.hilinkColor }}>Ai 요약</span></p>
       </div>
-      <div className="hiLinkAiSummaryContent">{item.aiSummary}</div>
+      <div className="hiLinkAiSummaryContent">{item.hilinkAiSummary}</div>
 
     </div>
     <div className="hiLinkUserSummaryRec">
       <div className="hiLinkUserSummaryMeta">
-        <p><span style={{ fontWeight: "bold", backgroundColor: "#FF66B2" }}>메모</span></p>
+        <p><span style={{ fontWeight: "bold", backgroundColor: item.hilinkColor }}>메모</span></p>
       </div>
-      <div className="hiLinkUserSummaryContent">{item.userSummary}</div>
+      <div className="hiLinkUserSummaryContent">{item.hilinkUserSummary}</div>
     </div>
   </div>
+}
+
+function ShowHiLinkModifyView(item) {
+  return <div className="hiLinkContents">
+  <div className="hiLinkHighlightRec">
+    <div className="hiLinkHighlightMeta">
+      <p><span style={{ fontWeight: "bold", backgroundColor: item.hilinkColor }}>하이라이트</span></p>
+    </div>
+    <div className="hiLinkHighlightContents">
+
+      {item.highlights.map(oneHighlight => (
+        <>
+        <div>{oneHighlight.content}</div>
+        <button type="button" class="btn btn-secondary"> 삭제 </button>
+        </>
+      ))}
+
+    </div>
+  </div>
+  <div className="hiLinkAiSummaryRec">
+    <div className="hiLinkAiSummaryMeta">
+      <p><span style={{ fontWeight: "bold", backgroundColor: item.hilinkColor }}>Ai 요약</span></p>
+    </div>
+    <div className="hiLinkAiSummaryContent">{item.hilinkAiSummary}</div>
+
+  </div>
+  <div className="hiLinkUserSummaryRec">
+    <div className="hiLinkUserSummaryMeta">
+      <p><span style={{ fontWeight: "bold", backgroundColor: item.hilinkColor }}>메모</span></p>
+    </div>
+    <div className="hiLinkUserSummaryContent">{item.hilinkUserSummary}</div>
+  </div>
+</div>
 }
 
 function ShowGraphView() {

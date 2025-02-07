@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
 import Home from "./Home";
 import Act from "./Act";
+import Graph from "./Graph";
 import Act2ForTest from "./Act2ForTest";
 
 import { useState } from 'react'
@@ -16,6 +17,7 @@ function App() {
       <Route path="/" element={<Home />} />
       <Route path="/act" element={<Act />} />
       <Route path="/act2" element={<Act2ForTest />} />
+      <Route path="/graph" element={<Graph />} />
     </Routes>
   </BrowserRouter>
   )

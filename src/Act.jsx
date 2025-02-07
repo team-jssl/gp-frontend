@@ -72,7 +72,7 @@ function Act() {
   };
 
   const addQnAPair = (input) => {
-    if(input.trim() === '') return
+    if (input.trim() === '') return
     setqnAPairArr(prevItems => prevItems.concat(
       {
         "chatId": 1,
@@ -92,14 +92,14 @@ function Act() {
 
 
 
-  
+
 
   return (
     <div className="background">
       <nav className="headerTabContainer">
 
         <div class="dropdown">
-          <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" style={{width:"11vw"}}>
+          <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" style={{ width: "11vw" }}>
             {spaceNameNow}
           </button>
           <ul class="dropdown-menu">
@@ -281,16 +281,16 @@ function ShowHiLinkView(hiLinks, setHiLinks) {
 
   // Hilink의 modify를 위한 기능
 
-  const [modifyHiLinkArr, SetModifyHiLinkArr] = useState(Array.from({ length: data.forHiLinkView.data.length }, (_,i) => ({hilink_id : hiLinks[i].hilinkId, modifyMode : false})));
+  const [modifyHiLinkArr, SetModifyHiLinkArr] = useState(Array.from({ length: data.forHiLinkView.data.length }, (_, i) => ({ hilink_id: hiLinks[i].hilinkId, modifyMode: false })));
 
-  const ChangeModifyHiLinkArr = (SetModifyHiLinkArr, hilink_id) =>{
+  const ChangeModifyHiLinkArr = (SetModifyHiLinkArr, hilink_id) => {
     let copiedmodifyHiLinkArr = [...modifyHiLinkArr];
 
     for (let i = 0; i < copiedmodifyHiLinkArr.length; i++) {
       if (copiedmodifyHiLinkArr[i].hilink_id === hilink_id) {
         copiedmodifyHiLinkArr[i].modifyMode = !copiedmodifyHiLinkArr[i].modifyMode;
         SetModifyHiLinkArr(copiedmodifyHiLinkArr);
-        console.log(copiedmodifyHiLinkArr[i].modifyMode);
+        // console.log(copiedmodifyHiLinkArr[i].modifyMode);
         break;
       }
     }
@@ -317,7 +317,14 @@ function ShowHiLinkView(hiLinks, setHiLinks) {
                   <FontAwesomeIcon icon={faEllipsisV} size="x" style={{ justify_content: 'center', align_items: 'center' }} />
                 </button>
                 <ul class="dropdown-menu">
-                  <li><a class="dropdown-item" href="#" onClick={()=>{ChangeModifyHiLinkArr(SetModifyHiLinkArr, item.hilinkId)}}>수정하기</a></li>
+                  {
+                    modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyMode === false &&
+                    <li><a class="dropdown-item" href="#" onClick={() => { ChangeModifyHiLinkArr(SetModifyHiLinkArr, item.hilinkId) }}>수정</a></li>
+                  }
+                  {
+                    modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyMode === true &&
+                    <li><a class="dropdown-item" href="#" onClick={() => { ChangeModifyHiLinkArr(SetModifyHiLinkArr, item.hilinkId) }}>수정취소</a></li>
+                  }
                   <li><a class="dropdown-item" href="#">삭제하기</a></li>
                 </ul>
               </div>
@@ -325,8 +332,11 @@ function ShowHiLinkView(hiLinks, setHiLinks) {
               <button className="hiLinkDropdownButton" onClick={() => FoldOrOpenContents(hiLinks, setHiLinks, item.hilinkId)}> <FontAwesomeIcon icon={faCaretDown} size="x" style={{ justify_content: 'center', align_items: 'center' }} /> </button>
             </div>
 
-            {item.folded === true && <></>}
-            {item.folded === false && ShowHiLinkContents(item, modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyMode)}
+
+            {modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyMode === true && ShowHiLinkModifyView(item)}
+
+            {item.folded === false && modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyMode === false &&
+            ShowHiLinkContents(item, modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyMode)}
 
           </div>
 
@@ -340,9 +350,8 @@ function ShowHiLinkView(hiLinks, setHiLinks) {
   </>
 }
 
-function ShowHiLinkContents(item, modifyMode) {
-  if(modifyMode) return <>mod</>
-  else return <div className="hiLinkContents">
+function ShowHiLinkContents(item) {
+  return <div className="hiLinkContents">
     <div className="hiLinkHighlightRec">
       <div className="hiLinkHighlightMeta">
         <p><span style={{ fontWeight: "bold", backgroundColor: item.hilinkColor }}>하이라이트</span></p>
@@ -369,6 +378,39 @@ function ShowHiLinkContents(item, modifyMode) {
       <div className="hiLinkUserSummaryContent">{item.hilinkUserSummary}</div>
     </div>
   </div>
+}
+
+function ShowHiLinkModifyView(item) {
+  return <div className="hiLinkContents">
+  <div className="hiLinkHighlightRec">
+    <div className="hiLinkHighlightMeta">
+      <p><span style={{ fontWeight: "bold", backgroundColor: item.hilinkColor }}>하이라이트</span></p>
+    </div>
+    <div className="hiLinkHighlightContents">
+
+      {item.highlights.map(oneHighlight => (
+        <>
+        <div>{oneHighlight.content}</div>
+        <button type="button" class="btn btn-secondary"> 삭제 </button>
+        </>
+      ))}
+
+    </div>
+  </div>
+  <div className="hiLinkAiSummaryRec">
+    <div className="hiLinkAiSummaryMeta">
+      <p><span style={{ fontWeight: "bold", backgroundColor: item.hilinkColor }}>Ai 요약</span></p>
+    </div>
+    <div className="hiLinkAiSummaryContent">{item.hilinkAiSummary}</div>
+
+  </div>
+  <div className="hiLinkUserSummaryRec">
+    <div className="hiLinkUserSummaryMeta">
+      <p><span style={{ fontWeight: "bold", backgroundColor: item.hilinkColor }}>메모</span></p>
+    </div>
+    <div className="hiLinkUserSummaryContent">{item.hilinkUserSummary}</div>
+  </div>
+</div>
 }
 
 function ShowGraphView() {

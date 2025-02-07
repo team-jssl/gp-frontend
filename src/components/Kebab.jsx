@@ -1,9 +1,10 @@
 import React from "react";
 import { useState } from "react";
+import Home_delete_Modal from "./Home_delete_Modal";
 
 function Kebab() {
   let [dropdownOpen, setDropdownOpen] = useState(false);
-
+  let [isModalOpen, setIsModalOpen] = useState(false); // 모달 상태 추가
   return (
     <div className="flex justify-end">
       {/* Dropdown */}
@@ -50,7 +51,13 @@ function Kebab() {
               </svg>
               이름 바꾸기
             </p>
-            <p className="flex items-center px-3 py-2 m-0 text-sm text-gray-800 hover:bg-gray-200">
+            <p 
+              className="flex items-center px-3 py-2 m-0 text-sm text-gray-800 hover:bg-gray-200"
+              onClick={() => {
+                setIsModalOpen(true); // 모달 열기
+                setDropdownOpen(false); // 드롭다운 닫기
+              }}
+              >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"
@@ -68,6 +75,11 @@ function Kebab() {
           </div>
         )}
       </div>
+
+      {isModalOpen && (
+        <Home_delete_Modal closeModal={() => setIsModalOpen(false)} />
+      )}
+
     </div>
   );
 }

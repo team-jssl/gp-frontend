@@ -10,7 +10,7 @@ function Home_navbar() {
         {/* 버튼 클릭 시 dropdownOpen 상태 변경 */}
         <button
           onClick={() => setDropdownOpen(!dropdownOpen)}
-          className="relative block p-1 bg-transparent rounded z-5"
+          className="relative block bg-transparent rounded z-5"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"

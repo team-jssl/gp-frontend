@@ -1,6 +1,3 @@
-
-
-
 const forHiLinkView_before = [
     {
         "hiLink_id": 0,
@@ -19,13 +16,37 @@ const forHiLinkView_before = [
     }
 ]
 
-const forHiLinkView = [
-    {
+
+const forHiLinkView =
+
+{
+    "memberId": "dayoung3702@naver.com",
+    "threadId": 1,
+    "spaceId": 1,
+    "spaceName": "AWS",
+    "threadNames": ["Thread1", "Thread2", "Thread3"],
+    "chats": [
+        {
+            "chatId": 1,
+            "chatDate": Date(2025,2,1),
+            "chatContent": "s3의 비용 최적화 내용을 알려줘",
+            "chatSource": ["repost.aws", "cabi.oopy"],
+            "aiChat": "~~~~~~~~~~~~"
+        },
+        {
+            "chatId": 2,
+            "chatDate": Date(2025,2,1),
+            "chatContent": "s3의 비용 최적화 내용을 더 자세히 알려줘",
+            "chatSource": ["repost.aws", "cabi.oopy"],
+            "aiChat": "~~~~~~~~~~~~"
+        }
+    ],
+    "data": [{
         "threadId": 1,
         "hilinkId": 1,
         "hilinkName": "Amazon S3 비용 최적화 방법",
         "hilinkDate": Date(2024, 1, 7),
-        "hilinkColor": "#000000",
+        "hilinkColor": "#FF66B2",
         "hilinkAiSummary": "~~~~~~~~",
         "hilinkUserSummary": "~~~~~~~~",
         "highlights": [
@@ -41,14 +62,14 @@ const forHiLinkView = [
                 "content": "수명 주기 관련"
             }
         ],
-        "folded" : true
+        "folded": true
     },
     {
         "threadId": 2,
         "hilinkId": 2,
         "hilinkName": "Amazon S3 스토리지 클래스의 종류",
         "hilinkDate": Date(2025, 2, 2),
-        "hilinkColor": "#000001",
+        "hilinkColor": "#28a745",
         "hilinkAiSummary": "~~~~~~~~",
         "hilinkUserSummary": "~~~~~~~~",
         "highlights": [
@@ -63,14 +84,14 @@ const forHiLinkView = [
                 "content": "수명 주기 관련"
             }
         ],
-        "folded" : false
+        "folded": false
     },
     {
         "threadId": 3,
         "hilinkId": 3,
         "hilinkName": "S3 Intelligent-Tiering의 비용",
         "hilinkDate": Date(2025, 2, 3),
-        "hilinkColor": "#000002",
+        "hilinkColor": "#33c3ff",
         "hilinkAiSummary": "~~~~~~~~",
         "hilinkUserSummary": "~~~~~~~~",
         "highlights": [
@@ -85,8 +106,31 @@ const forHiLinkView = [
                 "content": "수명 주기 관련"
             }
         ],
-        "folded" : true
+        "folded": true
     }
-]
+    ]
+}
 
-export { forHiLinkView ,  };
+const forSpaceLists = [
+        {
+            "spaceID": 1,
+            "spaceName": "AWS",
+            "spaceComment": "인터넷 통신망",
+            "spaceClickDate": "2025-01-10"
+        },
+        {
+            "spaceID": 2,
+            "spaceName": "선형대수학",
+            "spaceComment": "공간과 관련된 수학",
+            "spaceClickDate": "2025-01-22"
+        },
+        {
+            "spaceID": 3,
+            "spaceName": "React",
+            "spaceComment": "프론트 개발 툴",
+            "spaceClickDate": "2025-01-18"
+        }
+    ]				
+
+
+export { forHiLinkView, forSpaceLists };

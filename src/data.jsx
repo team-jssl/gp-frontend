@@ -1,4 +1,4 @@
-const forHiLinkView_before = [
+const forHilinkView_before = [
     {
         "hiLink_id": 0,
         name: 'hiLink1', highLights: ["hiLink1's highLight1", "hiLink1's highLight2", "hiLink1's highLight3"],
@@ -62,7 +62,7 @@ const forHiLinkView =
                 "content": "수명 주기 관련"
             }
         ],
-        "folded": true
+        "expanded": true
     },
     {
         "threadId": 2,
@@ -84,7 +84,7 @@ const forHiLinkView =
                 "content": "수명 주기 관련"
             }
         ],
-        "folded": false
+        "expanded": false
     },
     {
         "threadId": 3,
@@ -106,7 +106,7 @@ const forHiLinkView =
                 "content": "수명 주기 관련"
             }
         ],
-        "folded": true
+        "expanded": true
     }
     ]
 }

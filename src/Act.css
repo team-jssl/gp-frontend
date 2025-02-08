@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+.collapse.show {
+  visibility: visible;
+}
+
 .background {
   background-color: #f0f0f0;
 }
@@ -33,41 +37,70 @@
 
 /****************sideBar****************/
 
-.closeSideBarButton{
-  width: 5vh;          /* 버튼 너비 */
-  height: 5vh;         /* 버튼 높이 */
-  background-color: #ccc;  /* 버튼 배경색 */
-  color: black;         /* 버튼 글자 색 */
-  border: none;         /* 버튼 테두리 없애기 */
-  border-radius: 25%;   /* 원형 버튼 만들기 */
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);  /* 그림자 효과 */
-  font-size: 24px;      /* 버튼 글자 크기 */
-  display: flex;        /* 가운데 정렬을 위해 Flexbox 사용 */
-  justify-content: center;  /* 가로 방향으로 중앙 정렬 */
-  align-items: center;  /* 세로 방향으로 중앙 정렬 */
-  cursor: pointer;     /* 마우스 커서가 버튼 위에 올 때 포인터로 변경 */
-  transition: background-color 0.3s;  /* 마우스를 올렸을 때 배경색 변화를 부드럽게 */
+.closeSideBarButton {
+  width: 5vh;
+  /* 버튼 너비 */
+  height: 5vh;
+  /* 버튼 높이 */
+  background-color: #ccc;
+  /* 버튼 배경색 */
+  color: black;
+  /* 버튼 글자 색 */
+  border: none;
+  /* 버튼 테두리 없애기 */
+  border-radius: 25%;
+  /* 원형 버튼 만들기 */
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  /* 그림자 효과 */
+  font-size: 24px;
+  /* 버튼 글자 크기 */
+  display: flex;
+  /* 가운데 정렬을 위해 Flexbox 사용 */
+  justify-content: center;
+  /* 가로 방향으로 중앙 정렬 */
+  align-items: center;
+  /* 세로 방향으로 중앙 정렬 */
+  cursor: pointer;
+  /* 마우스 커서가 버튼 위에 올 때 포인터로 변경 */
+  transition: background-color 0.3s;
+  /* 마우스를 올렸을 때 배경색 변화를 부드럽게 */
 }
 
 
 
-.floating_{
-  position: fixed;      /* 화면에 고정 */
-  top: 8%;         /* 화면 하단에서 20px */
-  left: 1%;          /* 화면 오른쪽에서 20px */
-  width: 5vh;          /* 버튼 너비 */
-  height: 5vh;         /* 버튼 높이 */
-  background-color: #ccc;  /* 버튼 배경색 */
-  color: black;         /* 버튼 글자 색 */
-  border: none;         /* 버튼 테두리 없애기 */
-  border-radius: 25%;   /* 원형 버튼 만들기 */
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);  /* 그림자 효과 */
-  font-size: 24px;      /* 버튼 글자 크기 */
-  display: flex;        /* 가운데 정렬을 위해 Flexbox 사용 */
-  justify-content: center;  /* 가로 방향으로 중앙 정렬 */
-  align-items: center;  /* 세로 방향으로 중앙 정렬 */
-  cursor: pointer;     /* 마우스 커서가 버튼 위에 올 때 포인터로 변경 */
-  transition: background-color 0.3s;  /* 마우스를 올렸을 때 배경색 변화를 부드럽게 */
+.floating_ {
+  position: fixed;
+  /* 화면에 고정 */
+  top: 8%;
+  /* 화면 하단에서 20px */
+  left: 1%;
+  /* 화면 오른쪽에서 20px */
+  width: 5vh;
+  /* 버튼 너비 */
+  height: 5vh;
+  /* 버튼 높이 */
+  background-color: #ccc;
+  /* 버튼 배경색 */
+  color: black;
+  /* 버튼 글자 색 */
+  border: none;
+  /* 버튼 테두리 없애기 */
+  border-radius: 25%;
+  /* 원형 버튼 만들기 */
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  /* 그림자 효과 */
+  font-size: 24px;
+  /* 버튼 글자 크기 */
+  display: flex;
+  /* 가운데 정렬을 위해 Flexbox 사용 */
+  justify-content: center;
+  /* 가로 방향으로 중앙 정렬 */
+  align-items: center;
+  /* 세로 방향으로 중앙 정렬 */
+  cursor: pointer;
+  /* 마우스 커서가 버튼 위에 올 때 포인터로 변경 */
+  transition: background-color 0.3s;
+  /* 마우스를 올렸을 때 배경색 변화를 부드럽게 */
 }
 
 .sideBarRec {
@@ -148,8 +181,8 @@
   border-radius: 10px;
 }
 
-.emptyBoxForFindTab{
-  width:2%;
+.emptyBoxForFindTab {
+  width: 2%;
 }
 
 .inputText_f {
@@ -286,13 +319,15 @@
   background-color: #ccc;
   overflow: auto;
 
-  word-wrap: break-word; /* 긴 단어가 자동으로 줄바꿈됨 */
+  word-wrap: break-word;
+  /* 긴 단어가 자동으로 줄바꿈됨 */
   overflow-wrap: break-word;
 }
 
 .answerRec {
   width: 100%;
-  word-wrap: break-word; /* 긴 단어가 자동으로 줄바꿈됨 */
+  word-wrap: break-word;
+  /* 긴 단어가 자동으로 줄바꿈됨 */
   overflow-wrap: break-word;
 }
 
@@ -425,11 +460,40 @@
   width: 76%;
 }
 
-.hiLinkContents{
-  width: 90%;
-  border-top: 2px solid black;
-  border-bottom: 2px solid black;
+.hiLinkThreeDot {
+  position: absolute;
+  top: 15px;
+  left: 5px;
+  width: 1%;
+  z-index: 10;
+  background-color: transparent;
+  padding: 0;
+  padding-left: 2%;
+  padding-right: 2%;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
 }
+
+.hiLinkContents {
+  padding-top: 1%;
+  margin-top: 1%;
+  width: 100%;
+
+}
+
+.hiLinkHighlightMeta {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 10px;
+
+}
+
 
 .hiLinkViewSettings {
   width: 10%;
@@ -440,7 +504,16 @@
 }
 
 
-
+.btn-circle {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  padding: 0;
+  font-size: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
 
 
@@ -515,7 +588,7 @@
 
 /*********************************************graphView*********************************************/
 
-.graphRec{
+.graphRec {
   flex: 40;
   background-color: transparent;
   height: 100%;
@@ -525,7 +598,7 @@
   align-items: center;
 }
 
-.graphView{
+.graphView {
   width: 100%;
   height: 99%;
   background-color: white;
@@ -629,6 +702,3 @@ textarea:focus {
 
 
 }
-
-
-

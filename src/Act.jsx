@@ -231,7 +231,7 @@ const [modifyHiLinkArr, SetModifyHiLinkArr] = useState(Array.from({ length: data
                   style={{ backgroundColor: colorEventOfSelectingThreadOrGraphView("Graph", hiLinkOrGraphView) }}
                 >지식 그래프</button>
               </div>
-              {hiLinkOrGraphView === "HiLink" && ShowHiLinkView(hiLinks, setHiLinks, ShowHiLinkView)}
+              {hiLinkOrGraphView === "HiLink" && ShowHiLinkView(hiLinks, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr)}
               {hiLinkOrGraphView === "Graph" && <ShowGraphView />}
             </div>
 
@@ -278,10 +278,6 @@ function ShowHiLinkView(hiLinks, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr
 
   // 2) 수정하기 / 삭제하기 기능 구현을 위한 변수 및 함수
 
-  // Hilink의 modify를 위한 기능
-
-  const [modifyHiLinkArr, SetModifyHiLinkArr] = useState(Array.from({ length: data.forHiLinkView.data.length }, (_, i) => ({ hilink_id: hiLinks[i].hilinkId, modifyMode: false })));
-
   const ChangeModifyHiLinkArr = (SetModifyHiLinkArr, hilink_id) => {
     let copiedmodifyHiLinkArr = [...modifyHiLinkArr];
 
@@ -295,12 +291,6 @@ function ShowHiLinkView(hiLinks, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr
     }
 
   }
-
-
-
-
-
-
 
 
   return <>

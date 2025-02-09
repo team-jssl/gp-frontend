@@ -460,6 +460,23 @@
   width: 76%;
 }
 
+.hiLinkThreeDotRec {
+  z-index: 10;
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 56px;
+  width: 7%;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  background-color: transparent;
+}
+
+
 .hiLinkThreeDot {
   position: absolute;
   top: 15px;

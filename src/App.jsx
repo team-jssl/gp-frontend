@@ -7,7 +7,7 @@ import Act2ForTest from "./Act2ForTest";
 import { useState } from 'react'
 import reactLogo from './assets/react.svg'
 import viteLogo from '/vite.svg'
-import './Act.css'
+import './components_ysh/Act.css'
 
 function App() {
 

@@ -16,7 +16,7 @@ import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import * as data from "./data";
 import { height, width } from "@fortawesome/free-solid-svg-icons/fa0";
 
-
+import ShowChatView from "./components_ysh/Thread_chatview"
 
 
 function Act() {
@@ -64,28 +64,7 @@ function Act() {
   const [questionInputValue, setquestioninputValue] = useState("");
   const [qnAPairArr, setqnAPairArr] = useState(data.forHiLinkView.chats); // 나중에, 이전의 기록들을 []에 로드해와야 할듯.
 
-  const handleInputChange = (e) => {
-    setquestioninputValue(e.target.value);
-  };
 
-  const handleSendButtonClick = () => {
-    addQnAPair(questionInputValue);
-    setquestioninputValue("");
-  };
-
-  const addQnAPair = (input) => {
-    if (input.trim() === '') return
-    setqnAPairArr(prevItems => prevItems.concat(
-      {
-        "chatId": 1,
-        "chatDate": Date(2025, 2, 1),
-        "chatContent": input,
-        "chatSource": ["repost.aws", "cabi.oopy"],
-        "aiChat": "~~~~~~~~~~~~"
-      }
-    ));
-    console.log(input);
-  };
 
   // Hilink의 modify를 위한 변수 추가
 
@@ -173,50 +152,10 @@ function Act() {
             <button type="button" class="btn btn-secondary floating_" onClick={() => ChangeSideBar(sideBarOpened)}>
               {sideBarOpened === true && "←"}{sideBarOpened === false && "→"}</button>
           }
-          <div className="chatRec">
-            <div className="chatView">
-              <div className="emptyBoxOnChatViewRec">
 
-              </div>
-              <div className="chatViewRec">
+          {/*Chat View*/}
+          {ShowChatView(questionInputValue, setquestioninputValue, qnAPairArr, setqnAPairArr)}
 
-                {qnAPairArr.map(item => (
-                  <div key={item.chatId} className="questionAnswerRec">
-                    <div className="questionBubbleRec">
-                      <div className="questionBubbleInnerRec">
-                        <div className="questionBubble">
-                          {item.chatContent}
-                        </div>
-                      </div>
-
-                    </div>
-                    <div className="answerRec">
-                      {item.aiChat}
-                    </div>
-                  </div>
-                ))}
-
-              </div>
-
-              <div className="chatInputRec">
-
-                <textarea className="chatInput" value={questionInputValue} onChange={handleInputChange} ></textarea>
-
-                <div className="sendChatInputRec">
-
-                  <button className="chatInputButton" onClick={handleSendButtonClick}>↑</button>
-                </div>
-
-
-              </div>
-
-            </div>
-
-
-
-
-
-          </div>
           <div className="adjustBar">|</div>
 
 
@@ -247,6 +186,26 @@ function Act() {
     </div >
   );
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 function ShowHiLinkView(hiLinks, setHiLinks) {
   // HiLink 관련 동작 구현
@@ -371,10 +330,10 @@ function ShowExpanded(item, setHiLinks) {
   return <div class="accordion-item" style={{ position: "relative" }}>
 
     <h2 class="accordion-header">
-      <button className="hiLinkThreeDot" >
-        <FontAwesomeIcon icon={faEllipsisV} font-size="25px" style={{ justify_content: 'center', align_items: 'center' }} />
-      </button>
-      <button class="accordion-button" onClick={() => console.log(1)/*expanded값이 변경되었음을 서버에 보내야 함*/}
+<button className="hiLinkThreeDot" >
+            <FontAwesomeIcon icon={faEllipsisV} font-size="25px" style={{ justify_content: 'center', align_items: 'center' }} />
+          </button>
+                <button class="accordion-button" onClick={() => console.log(1)/*expanded값이 변경되었음을 서버에 보내야 함*/}
         type="button" data-bs-toggle="collapse" data-bs-target={"#" + item.hilinkId} aria-expanded="true" aria-controls={item.hilinkId}>
         <div style={{ width: "3%" }}></div> <div style={{ fontSize: "20px", fontWeight: "bold" }}>{item.hilinkName}</div>
       </button>
@@ -394,10 +353,10 @@ ShowHiLinkContents(item, modifyHiLinkArr.find(inneritem => inneritem.hilink_id =
 function ShowUnexpanded(item, setHiLinks) {
   return <div class="accordion-item" style={{ position: "relative" }} >
     <h2 class="accordion-header">
-      <button className="hiLinkThreeDot" >
-        <FontAwesomeIcon icon={faEllipsisV} font-size="25px" style={{ justify_content: 'center', align_items: 'center' }} />
-      </button>
-      <button class="accordion-button collapsed" onClick={() => console.log(1)/*expanded값이 변경되었음을 서버에 보내야 함*/}
+<button className="hiLinkThreeDot" >
+            <FontAwesomeIcon icon={faEllipsisV} font-size="25px" style={{ justify_content: 'center', align_items: 'center' }} />
+          </button>
+                <button class="accordion-button collapsed" onClick={() => console.log(1)/*expanded값이 변경되었음을 서버에 보내야 함*/}
         type="button" data-bs-toggle="collapse" data-bs-target={"#" + item.hilinkId} aria-expanded="false" aria-controls={item.hilinkId}>
         <div style={{ width: "3%" }}></div> <div style={{ fontSize: "20px", fontWeight: "bold" }}>{item.hilinkName}</div>
       </button>

@@ -376,8 +376,7 @@ function ShowExpanded(item, setHiLinks) {
       </button>
       <button class="accordion-button" onClick={() => console.log(1)/*expanded값이 변경되었음을 서버에 보내야 함*/}
         type="button" data-bs-toggle="collapse" data-bs-target={"#" + item.hilinkId} aria-expanded="true" aria-controls={item.hilinkId}>
-
-        <div style={{ width: "3%" }}></div>{item.hilinkName}
+        <div style={{ width: "3%" }}></div> <div style={{ fontSize: "20px", fontWeight: "bold" }}>{item.hilinkName}</div>
       </button>
     </h2>
     <div id={item.hilinkId} class="accordion-collapse collapse show">
@@ -395,12 +394,12 @@ ShowHiLinkContents(item, modifyHiLinkArr.find(inneritem => inneritem.hilink_id =
 function ShowUnexpanded(item, setHiLinks) {
   return <div class="accordion-item" style={{ position: "relative" }} >
     <h2 class="accordion-header">
-    <button className="hiLinkThreeDot" >
+      <button className="hiLinkThreeDot" >
         <FontAwesomeIcon icon={faEllipsisV} font-size="25px" style={{ justify_content: 'center', align_items: 'center' }} />
       </button>
       <button class="accordion-button collapsed" onClick={() => console.log(1)/*expanded값이 변경되었음을 서버에 보내야 함*/}
         type="button" data-bs-toggle="collapse" data-bs-target={"#" + item.hilinkId} aria-expanded="false" aria-controls={item.hilinkId}>
-        <div style={{ width: "3%" }}></div>{item.hilinkName}
+        <div style={{ width: "3%" }}></div> <div style={{ fontSize: "20px", fontWeight: "bold" }}>{item.hilinkName}</div>
       </button>
     </h2>
     <div id={item.hilinkId} class="accordion-collapse collapse">

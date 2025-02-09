@@ -17,7 +17,7 @@ import * as data from "./data";
 import { height, width } from "@fortawesome/free-solid-svg-icons/fa0";
 
 import ShowChatView from "./components_ysh/Thread_chatview"
-import ShowHiLinkView from "./components_ysh/Thread_hilinkview/ShowHilinkView"
+import ShowHiLinkView from "./components_ysh/Thread_hilinkview/Show_HilinkView"
 
 function Act() {
 

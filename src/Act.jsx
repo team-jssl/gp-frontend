@@ -1,5 +1,7 @@
 import { useNavigate } from "react-router-dom";
 
+import classNames from "classnames";
+
 import React from 'react';
 import { useState } from 'react'
 
@@ -8,16 +10,14 @@ import { faBold, faEllipsisV, faPlus } from '@fortawesome/free-solid-svg-icons';
 import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons';
 import { faCaretDown } from '@fortawesome/free-solid-svg-icons';
 
-<FontAwesomeIcon icon={faPlus} />
-
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 
 import * as data from "./data";
 import { height, width } from "@fortawesome/free-solid-svg-icons/fa0";
 
-
-
+import ShowChatView from "./components_ysh/Thread_chatview"
+import ShowHiLinkView from "./components_ysh/Thread_hilinkview/Show_HilinkView"
 
 function Act() {
 
@@ -64,28 +64,7 @@ function Act() {
   const [questionInputValue, setquestioninputValue] = useState("");
   const [qnAPairArr, setqnAPairArr] = useState(data.forHiLinkView.chats); // 나중에, 이전의 기록들을 []에 로드해와야 할듯.
 
-  const handleInputChange = (e) => {
-    setquestioninputValue(e.target.value);
-  };
 
-  const handleSendButtonClick = () => {
-    addQnAPair(questionInputValue);
-    setquestioninputValue("");
-  };
-
-  const addQnAPair = (input) => {
-    if (input.trim() === '') return
-    setqnAPairArr(prevItems => prevItems.concat(
-      {
-        "chatId": 1,
-        "chatDate": Date(2025, 2, 1),
-        "chatContent": input,
-        "chatSource": ["repost.aws", "cabi.oopy"],
-        "aiChat": "~~~~~~~~~~~~"
-      }
-    ));
-    console.log(input);
-  };
 
   // Hilink의 modify를 위한 변수 추가
 
@@ -173,50 +152,10 @@ function Act() {
             <button type="button" class="btn btn-secondary floating_" onClick={() => ChangeSideBar(sideBarOpened)}>
               {sideBarOpened === true && "←"}{sideBarOpened === false && "→"}</button>
           }
-          <div className="chatRec">
-            <div className="chatView">
-              <div className="emptyBoxOnChatViewRec">
 
-              </div>
-              <div className="chatViewRec">
+          {/*Chat View*/}
+          {ShowChatView(questionInputValue, setquestioninputValue, qnAPairArr, setqnAPairArr)}
 
-                {qnAPairArr.map(item => (
-                  <div key={item.chatId} className="questionAnswerRec">
-                    <div className="questionBubbleRec">
-                      <div className="questionBubbleInnerRec">
-                        <div className="questionBubble">
-                          {item.chatContent}
-                        </div>
-                      </div>
-
-                    </div>
-                    <div className="answerRec">
-                      {item.aiChat}
-                    </div>
-                  </div>
-                ))}
-
-              </div>
-
-              <div className="chatInputRec">
-
-                <textarea className="chatInput" value={questionInputValue} onChange={handleInputChange} ></textarea>
-
-                <div className="sendChatInputRec">
-
-                  <button className="chatInputButton" onClick={handleSendButtonClick}>↑</button>
-                </div>
-
-
-              </div>
-
-            </div>
-
-
-
-
-
-          </div>
           <div className="adjustBar">|</div>
 
 
@@ -248,63 +187,6 @@ function Act() {
   );
 }
 
-function ShowHiLinkView(hiLinks, setHiLinks) {
-  // HiLink 관련 동작 구현
-
-  // 1) 페이지 접고 펴기 기능 구현을 위한 변수 및 함수
-
-  const FindFromIdAndGetValue = (hiLinks, hiLink_id_, keystr) => {
-    return hiLinks.find(item => item.hilinkId === hiLink_id_)[keystr];
-  }
-
-  const FindFromIdAndChangeValue = (setHiLinks, hiLinks, hiLink_id, keystr, othervalue) => {
-    let copiedhiLinks = [...hiLinks];
-
-    for (let i = 0; i < copiedhiLinks.length; i++) {
-      if (copiedhiLinks[i].hilinkId === hiLink_id) {
-        copiedhiLinks[i][keystr] = othervalue;
-        break;
-      }
-    }
-    setHiLinks(copiedhiLinks);
-  }
-
-  const FoldOrExpandContents = (hiLinks, setHiLinks, hiLink_id_) => {
-    FindFromIdAndChangeValue(setHiLinks, hiLinks, hiLink_id_, "expanded", !FindFromIdAndGetValue(hiLinks, hiLink_id_, "expanded"))
-  }
-
-
-  // 2) 수정하기 / 삭제하기 기능 구현을 위한 변수 및 함수
-
-  const ChangeModifyHiLinkArr = (SetModifyHiLinkArr, hilink_id) => {
-    let copiedmodifyHiLinkArr = [...modifyHiLinkArr];
-
-    for (let i = 0; i < copiedmodifyHiLinkArr.length; i++) {
-      if (copiedmodifyHiLinkArr[i].hilink_id === hilink_id) {
-        copiedmodifyHiLinkArr[i].modifyMode = !copiedmodifyHiLinkArr[i].modifyMode;
-        SetModifyHiLinkArr(copiedmodifyHiLinkArr);
-        // console.log(copiedmodifyHiLinkArr[i].modifyMode);
-        break;
-      }
-    }
-
-  }
-
-
-
-  return <>
-    <div className="hiLinkView">
-
-      <div class="accordion accordion-flush" id="accordionPanelsStayOpenExample" style={{ width: "100%" }}>
-        {
-          hiLinks.map(item => (
-            <>
-              {item.expanded === true && ShowExpanded(item, setHiLinks)}
-              {item.expanded === false && ShowUnexpanded(item, setHiLinks)}
-            </>
-          ))
-        }
-      </div>
 
 
 
@@ -323,130 +205,6 @@ function ShowHiLinkView(hiLinks, setHiLinks) {
 
 
 
-
-
-      {/*
-        hiLinks.map(item => (
-          <div key={item.hilinkId} className="oneHiLinkRec">
-            <div className="hiLinkTitleRec">
-              <div class="dropdown">
-                <button class="btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                  <FontAwesomeIcon icon={faEllipsisV} size="x" style={{ justify_content: 'center', align_items: 'center' }} />
-                </button>
-                <ul class="dropdown-menu">
-                  {
-                    modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyMode === false &&
-                    <li><a class="dropdown-item" href="#" onClick={() => { ChangeModifyHiLinkArr(SetModifyHiLinkArr, item.hilinkId) }}>수정</a></li>
-                  }
-                  {
-                    modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyMode === true &&
-                    <li><a class="dropdown-item" href="#" onClick={() => { ChangeModifyHiLinkArr(SetModifyHiLinkArr, item.hilinkId) }}>수정취소</a></li>
-                  }
-                  <li><a class="dropdown-item" href="#">삭제</a></li>
-                </ul>
-              </div>
-              <div className="hiLinkTitleName">{item.hilinkName}</div>
-              <button className="hiLinkDropdownButton" onClick={() => FoldOrOpenContents(hiLinks, setHiLinks, item.hilinkId)}> <FontAwesomeIcon icon={faCaretDown} size="x" style={{ justify_content: 'center', align_items: 'center' }} /> </button>
-            </div>
-
-
-            {modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyMode === true && ShowHiLinkModifyView(item)}
-
-            {item.expanded === false && modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyMode === false &&
-              ShowHiLinkContents(item, modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyMode)}
-
-          </div>
-
-        ))*/
-      }
-
-    </div >
-
-    <div className="hiLinkViewSettings">
-    </div>
-  </>
-}
-
-function ShowExpanded(item, setHiLinks) {
-  return <div class="accordion-item" style={{ position: "relative" }}>
-
-    <h2 class="accordion-header">
-      <button className="hiLinkThreeDot" >
-        <FontAwesomeIcon icon={faEllipsisV} font-size="25px" style={{ justify_content: 'center', align_items: 'center' }} />
-      </button>
-      <button class="accordion-button" onClick={() => console.log(1)/*expanded값이 변경되었음을 서버에 보내야 함*/}
-        type="button" data-bs-toggle="collapse" data-bs-target={"#" + item.hilinkId} aria-expanded="true" aria-controls={item.hilinkId}>
-
-        <div style={{ width: "3%" }}></div>{item.hilinkName}
-      </button>
-    </h2>
-    <div id={item.hilinkId} class="accordion-collapse collapse show">
-      <div class="accordion-body">
-
-        {ShowHiLinkContents(item)}
-        {/*modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyMode === true && ShowHiLinkModifyView(item)*/}
-        {/*item.expanded === false && modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyMode === false &&
-ShowHiLinkContents(item, modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyMode)*/}
-      </div>
-    </div>
-  </div>
-}
-
-function ShowUnexpanded(item, setHiLinks) {
-  return <div class="accordion-item" style={{ position: "relative" }} >
-    <h2 class="accordion-header">
-    <button className="hiLinkThreeDot" >
-        <FontAwesomeIcon icon={faEllipsisV} font-size="25px" style={{ justify_content: 'center', align_items: 'center' }} />
-      </button>
-      <button class="accordion-button collapsed" onClick={() => console.log(1)/*expanded값이 변경되었음을 서버에 보내야 함*/}
-        type="button" data-bs-toggle="collapse" data-bs-target={"#" + item.hilinkId} aria-expanded="false" aria-controls={item.hilinkId}>
-        <div style={{ width: "3%" }}></div>{item.hilinkName}
-      </button>
-    </h2>
-    <div id={item.hilinkId} class="accordion-collapse collapse">
-      <div class="accordion-body" style={{ position: "relative" }}>
-        {/*<button style={{ position: "absolute", width: "1%", zIndex: 10 }}>m</button>*/}
-        {ShowHiLinkContents(item)}
-        {/*modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyMode === true && ShowHiLinkModifyView(item)*/}
-        {/*item.expanded === false && modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyMode === false &&
-ShowHiLinkContents(item, modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyMode)*/}
-      </div>
-    </div>
-  </div>
-
-}
-
-
-
-function ShowHiLinkContents(item) {
-  return <div className="hiLinkContents">
-    <div className="hiLinkHighlightRec">
-      <div className="hiLinkHighlightMeta">
-        <p><span style={{ fontWeight: "bold", backgroundColor: item.hilinkColor }}>하이라이트</span></p>
-      </div>
-      <div className="hiLinkHighlightContents">
-
-        {item.highlights.map(oneHighlight => (
-          <div>{oneHighlight.content}</div>
-        ))}
-
-      </div>
-    </div>
-    <div className="hiLinkAiSummaryRec">
-      <div className="hiLinkAiSummaryMeta">
-        <p><span style={{ fontWeight: "bold", backgroundColor: item.hilinkColor }}>Ai 요약</span></p>
-      </div>
-      <div className="hiLinkAiSummaryContent">{item.hilinkAiSummary}</div>
-
-    </div>
-    <div className="hiLinkUserSummaryRec">
-      <div className="hiLinkUserSummaryMeta">
-        <p><span style={{ fontWeight: "bold", backgroundColor: item.hilinkColor }}>메모</span></p>
-      </div>
-      <div className="hiLinkUserSummaryContent">{item.hilinkUserSummary}</div>
-    </div>
-  </div>
-}
 
 function ShowHiLinkModifyView(item) {
   return <div className="hiLinkContents">

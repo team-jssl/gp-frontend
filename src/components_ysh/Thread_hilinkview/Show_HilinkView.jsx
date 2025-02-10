@@ -11,7 +11,7 @@ import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 
 import ShowExpanded from "./Show_Expanded";
 
-function ShowHiLinkView(hiLinks, setHiLinks) {
+function ShowHiLinkView(hiLinks, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr) {
   // HiLink 관련 동작 구현
 
   // 1) 페이지 접고 펴기 기능 구현을 위한 변수 및 함수
@@ -62,7 +62,7 @@ function ShowHiLinkView(hiLinks, setHiLinks) {
         {
           hiLinks.map((item,i) => (
             <>
-              {ShowExpanded(item, setHiLinks,i)}
+              {ShowExpanded(item, setHiLinks,modifyHiLinkArr, SetModifyHiLinkArr, i)}
             </>
           ))
         }

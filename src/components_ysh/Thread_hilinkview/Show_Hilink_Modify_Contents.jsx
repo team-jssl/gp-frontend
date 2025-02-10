@@ -34,15 +34,18 @@ function ShowHiLinkModifyContents(item, setHiLinks) {
                     <p><span style={{ fontWeight: "bold", backgroundColor: item.hilinkColor }}>Ai 요약</span></p>
                 </div>
                 <div className="hiLinkAiSummaryContent">{item.hilinkAiSummary}</div>
-                <button style={{borderColor: "darkgrey", borderWidth:"2px", padding: "2px 10px 2px 10px", borderRadius:"5px"}}>생성하기</button>
-
+                <button style={{borderColor: "darkgrey", borderWidth:"2px", borderRadius:"5px",
+                    padding: "2px 10px 2px 10px", marginTop:"10px" }}>
+                        생성하기</button>
             </div>
             <div className="hiLinkUserSummaryRec">
                 <div className="hiLinkUserSummaryMeta">
                     <p><span style={{ fontWeight: "bold", backgroundColor: item.hilinkColor}}>메모</span></p>
                 </div>
                 <div className="hiLinkUserSummaryContent">{item.hilinkUserSummary}</div>
-                <button style={{borderColor: "darkgrey", borderWidth:"2px", padding: "2px 10px 2px 10px", borderRadius:"5px"}}>편집하기</button>
+                <button style={{borderColor: "darkgrey", borderWidth:"2px", borderRadius:"5px",
+                    padding: "2px 10px 2px 10px", marginTop:"10px" }}>
+                        편집하기</button>
             </div>
         </div>)
 }

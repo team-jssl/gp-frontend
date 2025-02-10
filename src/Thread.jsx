@@ -173,7 +173,7 @@ function Thread() {
                   style={{ backgroundColor: colorEventOfSelectingThreadOrGraphView("Graph", hiLinkOrGraphView) }}
                 >지식 그래프</button>
               </div>
-              {hiLinkOrGraphView === "HiLink" && ShowHiLinkView(hiLinks, setHiLinks)}
+              {hiLinkOrGraphView === "HiLink" && ShowHiLinkView(hiLinks, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr)}
               {hiLinkOrGraphView === "Graph" && <ShowGraphView />}
             </div>
 

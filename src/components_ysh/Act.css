@@ -512,7 +512,7 @@
 
 .hiLinkModifyButton {
   position: absolute;
-  bottom: 5px;
+  top: 5px;
   right: 7px;
 
   padding: 5px 5px 5px 5px;
@@ -533,6 +533,12 @@
 }
 
 .no-hover:hover {
+  outline: none !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+
+.no-focus:focus {
   outline: none !important;
   box-shadow: none !important;
   border-color: transparent !important;

@@ -23,7 +23,7 @@ function ShowExpanded(item, setHiLinks, i) {
 
 
                 <div class="dropdown">
-                    <button class="btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <button class="btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" >
                         <FontAwesomeIcon icon={faEllipsisV} font-size="25px" style={{justify_content: 'center', align_items: 'center'}} />
                     </button>
                     <ul class="dropdown-menu" style={{position:"absolute", zIndex:1000}}>
@@ -45,7 +45,7 @@ function ShowExpanded(item, setHiLinks, i) {
                 {HilinkContents.ShowHiLinkContents(item)}
 
                 <button className="hiLinkModifyButton">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="darkgrey" className="size-6">
                         <path strokeLinecap="round" strokeLinejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Zm0 0L19.5 7.125" />
                     </svg>
                 </button>

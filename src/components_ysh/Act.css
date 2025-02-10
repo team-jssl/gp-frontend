@@ -315,7 +315,8 @@
 }
 
 .questionBubble {
-  border-radius: 5%;
+  padding: 0px 10px 0px 10px;
+  border-radius: 10px;
   background-color: #ccc;
   overflow: auto;
 
@@ -460,7 +461,10 @@
   width: 76%;
 }
 
-
+.none_focus {
+  outline: none !important;
+  box-shadow: none !important;
+}
 
 .hiLinkThreeDotRec {
   z-index: 10;

@@ -304,6 +304,10 @@
   flex-direction: row-reverse;
   justify-content: flex-start;
   align-items: flex-start;
+
+  width: '200px';
+  word-wrap: 'break-word';
+  overflow-wrap: 'break-word';
 }
 
 .questionBubbleInnerRec {
@@ -323,6 +327,8 @@
   word-wrap: break-word;
   /* 긴 단어가 자동으로 줄바꿈됨 */
   overflow-wrap: break-word;
+  word-break: break-all; /* 긴 단어 강제 줄바꿈 */
+  white-space: normal; /* 기본 줄바꿈 활성화 */
 }
 
 .answerRec {
@@ -330,6 +336,8 @@
   word-wrap: break-word;
   /* 긴 단어가 자동으로 줄바꿈됨 */
   overflow-wrap: break-word;
+  word-break: break-all; /* 긴 단어 강제 줄바꿈 */
+  white-space: normal; /* 기본 줄바꿈 활성화 */
 }
 
 /****************chatInput****************/
@@ -513,13 +521,23 @@
   border-width: 2px;
 }
 
-
 .hiLinkContents {
   padding-top: 1%;
   margin-top: 1%;
   width: 100%;
 
 }
+
+.hiLinkHighlightRec{
+  padding-bottom: 20px;
+}
+
+.no-hover:hover {
+  outline: none !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+
 
 .hiLinkHighlightMeta {
   display: flex;
@@ -530,6 +548,27 @@
 
 }
 
+.hiLinkAiSummaryRec{
+  padding-bottom: 20px;
+
+  width: '200px';
+  word-wrap: break-word;
+  /* 긴 단어가 자동으로 줄바꿈됨 */
+  overflow-wrap: break-word;
+  word-break: break-all; /* 긴 단어 강제 줄바꿈 */
+  white-space: normal; /* 기본 줄바꿈 활성화 */
+}
+
+.hiLinkUserSummaryRec{
+  padding-bottom: 20px;
+
+  width: '200px';
+  word-wrap: break-word;
+  /* 긴 단어가 자동으로 줄바꿈됨 */
+  overflow-wrap: break-word;
+  word-break: break-all; /* 긴 단어 강제 줄바꿈 */
+  white-space: normal; /* 기본 줄바꿈 활성화 */
+}
 
 .hiLinkViewSettings {
   width: 10%;

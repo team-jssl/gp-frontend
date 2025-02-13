@@ -4,7 +4,7 @@ function Home_querybar() {
   return (
     <div class="relative max-w-5xl mx-auto mt-20 mb-20">
       <input
-        class="w-full py-2 px-4 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2"
+        class="w-full py-2 px-4 border bg-white border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2"
         type="search"
         placeholder="탐색할 키워드 혹은 질문을 입력하세요."
       />

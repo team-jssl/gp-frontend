@@ -5,19 +5,20 @@ import Home_card from "./components/Home_card.jsx";
 
 function Home() {
   return (
-    <div
-      className="App bg-body-tertiary"
-      style={{ width: "100vw", height: "100vh" }}
-    >
+    <div className=" bg-neutral-100 w-screen min-h-screen flex flex-col">
+      {/* navbar 영역 */}
       <Home_navbar></Home_navbar>
 
-      <div className="body ">
-        <div className="container p-2 ">
-          {/* 검색 입력 */}
-          <Home_querybar></Home_querybar>
+      {/* body 영역 */}
+      <div className="flex-1 grid grid-rows-[auto_auto_1fr] gap-1 container p-1 ">
+        {/* 쿼리바 영역 */}
+        <div className="container mx-auto ">
+          <Home_querybar />
+        </div>
 
-          {/* 최근 스레드 */}
-          <div className="px-5">
+        {/* 최근 스레드 */}
+        <div className="px-5 flex flex-col ">
+          <div className="bg-neutral-200 pt-3 pb-3 rounded-2xl">
             {/* title */}
             <div className="px-5">
               <h5 className="px-5 font-bold">최근 스레드</h5>
@@ -32,9 +33,11 @@ function Home() {
               </div>
             </div>
           </div>
+        </div>
 
-          {/* 스페이스 */}
-          <div className="px-5 pt-5 pb-5">
+        {/* 스페이스 */}
+        <div className="px-5 pt-5 pb-5 flex flex-col ">
+          <div className="bg-neutral-200 pt-3 pb-3 rounded-2xl">
             <div className="px-5">
               <h5 className="flex items-center px-5 font-bold">
                 스페이스{" "}
@@ -52,9 +55,10 @@ function Home() {
                 </svg>
               </h5>
             </div>
-            <div>
+
+            <div className=" flex-1 overflow-auto max-h-[300px]">
               <div className="grid grid-cols-1 gap-4 px-5 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4">
-                {Array.from({ length: 4 }).map((_, idx) => (
+                {Array.from({ length: 10 }).map((_, idx) => (
                   <Home_card idx={idx} txt="스페이스"></Home_card>
                 ))}
               </div>
@@ -62,7 +66,6 @@ function Home() {
           </div>
         </div>
       </div>
-      
     </div>
   );
 }

@@ -304,6 +304,10 @@
   flex-direction: row-reverse;
   justify-content: flex-start;
   align-items: flex-start;
+
+  width: '200px';
+  word-wrap: 'break-word';
+  overflow-wrap: 'break-word';
 }
 
 .questionBubbleInnerRec {
@@ -315,13 +319,16 @@
 }
 
 .questionBubble {
-  border-radius: 5%;
+  padding: 0px 10px 0px 10px;
+  border-radius: 10px;
   background-color: #ccc;
   overflow: auto;
 
   word-wrap: break-word;
   /* 긴 단어가 자동으로 줄바꿈됨 */
   overflow-wrap: break-word;
+  word-break: break-all; /* 긴 단어 강제 줄바꿈 */
+  white-space: normal; /* 기본 줄바꿈 활성화 */
 }
 
 .answerRec {
@@ -329,6 +336,8 @@
   word-wrap: break-word;
   /* 긴 단어가 자동으로 줄바꿈됨 */
   overflow-wrap: break-word;
+  word-break: break-all; /* 긴 단어 강제 줄바꿈 */
+  white-space: normal; /* 기본 줄바꿈 활성화 */
 }
 
 /****************chatInput****************/
@@ -460,7 +469,10 @@
   width: 76%;
 }
 
-
+.none_focus {
+  outline: none !important;
+  box-shadow: none !important;
+}
 
 .hiLinkThreeDotRec {
   z-index: 10;
@@ -500,7 +512,7 @@
 
 .hiLinkModifyButton {
   position: absolute;
-  bottom: 5px;
+  top: 5px;
   right: 7px;
 
   padding: 5px 5px 5px 5px;
@@ -509,13 +521,29 @@
   border-width: 2px;
 }
 
-
 .hiLinkContents {
   padding-top: 1%;
   margin-top: 1%;
   width: 100%;
 
 }
+
+.hiLinkHighlightRec{
+  padding-bottom: 20px;
+}
+
+.no-hover:hover {
+  outline: none !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+
+.no-focus:focus {
+  outline: none !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+
 
 .hiLinkHighlightMeta {
   display: flex;
@@ -526,6 +554,27 @@
 
 }
 
+.hiLinkAiSummaryRec{
+  padding-bottom: 20px;
+
+  width: '200px';
+  word-wrap: break-word;
+  /* 긴 단어가 자동으로 줄바꿈됨 */
+  overflow-wrap: break-word;
+  word-break: break-all; /* 긴 단어 강제 줄바꿈 */
+  white-space: normal; /* 기본 줄바꿈 활성화 */
+}
+
+.hiLinkUserSummaryRec{
+  padding-bottom: 20px;
+
+  width: '200px';
+  word-wrap: break-word;
+  /* 긴 단어가 자동으로 줄바꿈됨 */
+  overflow-wrap: break-word;
+  word-break: break-all; /* 긴 단어 강제 줄바꿈 */
+  white-space: normal; /* 기본 줄바꿈 활성화 */
+}
 
 .hiLinkViewSettings {
   width: 10%;

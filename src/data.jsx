@@ -31,14 +31,14 @@ const forHiLinkView =
             "chatDate": Date(2025,2,1),
             "chatContent": "s3의 비용 최적화 내용을 알려줘",
             "chatSource": ["repost.aws", "cabi.oopy"],
-            "aiChat": "~~~~~~~~~~~~"
+            "aiChat": "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
         },
         {
             "chatId": 2,
             "chatDate": Date(2025,2,1),
             "chatContent": "s3의 비용 최적화 내용을 더 자세히 알려줘",
             "chatSource": ["repost.aws", "cabi.oopy"],
-            "aiChat": "~~~~~~~~~~~~"
+            "aiChat": "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
         }
     ],
     "data": [{
@@ -47,8 +47,8 @@ const forHiLinkView =
         "hilinkName": "Amazon S3 비용 최적화 방법",
         "hilinkDate": Date(2024, 1, 7),
         "hilinkColor": "#FF66B2",
-        "hilinkAiSummary": "~~~~~~~~",
-        "hilinkUserSummary": "~~~~~~~~",
+        "hilinkAiSummary": "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+        "hilinkUserSummary": "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
         "highlights": [
             {
                 "startLength": 4,
@@ -70,8 +70,8 @@ const forHiLinkView =
         "hilinkName": "Amazon S3 스토리지 클래스의 종류",
         "hilinkDate": Date(2025, 2, 2),
         "hilinkColor": "#28a745",
-        "hilinkAiSummary": "~~~~~~~~",
-        "hilinkUserSummary": "~~~~~~~~",
+        "hilinkAiSummary": "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+        "hilinkUserSummary": "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
         "highlights": [
             {
                 "startLength": 4,
@@ -92,8 +92,8 @@ const forHiLinkView =
         "hilinkName": "S3 Intelligent-Tiering의 비용",
         "hilinkDate": Date(2025, 2, 3),
         "hilinkColor": "#33c3ff",
-        "hilinkAiSummary": "~~~~~~~~",
-        "hilinkUserSummary": "~~~~~~~~",
+        "hilinkAiSummary": "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+        "hilinkUserSummary": "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
         "highlights": [
             {
                 "startLength": 4,

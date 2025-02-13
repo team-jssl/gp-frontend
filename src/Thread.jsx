@@ -19,7 +19,7 @@ import { height, width } from "@fortawesome/free-solid-svg-icons/fa0";
 import ShowChatView from "./components_ysh/Thread_chatview"
 import ShowHiLinkView from "./components_ysh/Thread_hilinkview/Show_HilinkView"
 
-function Act() {
+function Thread() {
 
   ///// 너비 관련 컨트롤롤
   // 사이드바 닫기 컨트롤
@@ -173,7 +173,7 @@ function Act() {
                   style={{ backgroundColor: colorEventOfSelectingThreadOrGraphView("Graph", hiLinkOrGraphView) }}
                 >지식 그래프</button>
               </div>
-              {hiLinkOrGraphView === "HiLink" && ShowHiLinkView(hiLinks, setHiLinks)}
+              {hiLinkOrGraphView === "HiLink" && ShowHiLinkView(hiLinks, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr)}
               {hiLinkOrGraphView === "Graph" && <ShowGraphView />}
             </div>
 
@@ -252,4 +252,4 @@ function ShowGraphView() {
 }
 
 
-export default Act;
+export default Thread;

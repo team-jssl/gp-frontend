@@ -44,9 +44,9 @@ function ShowHiLinkView(hiLinks, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr
 
     for (let i = 0; i < copiedmodifyHiLinkArr.length; i++) {
       if (copiedmodifyHiLinkArr[i].hilink_id === hilink_id) {
-        copiedmodifyHiLinkArr[i].modifyMode = !copiedmodifyHiLinkArr[i].modifyMode;
+        copiedmodifyHiLinkArr[i].modifyContentMode = !copiedmodifyHiLinkArr[i].modifyContentMode;
         SetModifyHiLinkArr(copiedmodifyHiLinkArr);
-        // console.log(copiedmodifyHiLinkArr[i].modifyMode);
+        // console.log(copiedmodifyHiLinkArr[i].modifyContentMode);
         break;
       }
     }
@@ -96,11 +96,11 @@ function ShowHiLinkView(hiLinks, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr
                 </button>
                 <ul class="dropdown-menu">
                   {
-                    modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyMode === false &&
+                    modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyContentMode === false &&
                     <li><a class="dropdown-item" href="#" onClick={() => { ChangeModifyHiLinkArr(SetModifyHiLinkArr, item.hilinkId) }}>수정</a></li>
                   }
                   {
-                    modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyMode === true &&
+                    modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyContentMode === true &&
                     <li><a class="dropdown-item" href="#" onClick={() => { ChangeModifyHiLinkArr(SetModifyHiLinkArr, item.hilinkId) }}>수정취소</a></li>
                   }
                   <li><a class="dropdown-item" href="#">삭제</a></li>
@@ -111,10 +111,10 @@ function ShowHiLinkView(hiLinks, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr
             </div>
 
 
-            {modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyMode === true && ShowHiLinkModifyView(item)}
+            {modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyContentMode === true && ShowHiLinkModifyView(item)}
 
-            {item.expanded === false && modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyMode === false &&
-              ShowHiLinkContents(item, modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyMode)}
+            {item.expanded === false && modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyContentMode === false &&
+              ShowHiLinkContents(item, modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyContentMode)}
 
           </div>
 

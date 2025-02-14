@@ -68,7 +68,7 @@ function Thread() {
 
   // Hilink의 modify를 위한 변수 추가
 
-  const [modifyHiLinkArr, SetModifyHiLinkArr] = useState(Array.from({ length: data.forHiLinkView.data.length }, (_, i) => ({ hilink_id: hiLinks[i].hilinkId, modifyMode: false })));
+  const [modifyHiLinkArr, SetModifyHiLinkArr] = useState(Array.from({ length: data.forHiLinkView.data.length }, (_, i) => ({ hilink_id: hiLinks[i].hilinkId, modifyContentMode: false, modifyTitleMode: false })));
 
   // Hilink의 expand 효과를 위한 변수 추가
 

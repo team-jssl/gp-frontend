@@ -4,6 +4,7 @@ import Thread from "./Thread";
 import Graph from "./Graph";
 import Act2ForTest from "./Act2ForTest";
 
+import axios from 'axios';
 import { useState } from 'react'
 import reactLogo from './assets/react.svg'
 import viteLogo from '/vite.svg'

@@ -15,7 +15,7 @@ function Home() {
   return (
     <div className=" bg-neutral-100 w-screen min-h-screen flex flex-col">
       {/* navbar 영역 */}
-      <Home_navbar auth = {auth}></Home_navbar>
+      <Home_navbar></Home_navbar>
 
       {/* body 영역 */}
       <div className="flex-1 grid grid-rows-[auto_auto_1fr] gap-1 container p-1 ">

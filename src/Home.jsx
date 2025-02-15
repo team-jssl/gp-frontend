@@ -3,28 +3,14 @@ import Home_navbar from "./components/Home_navbar.jsx";
 import Home_querybar from "./components/Home_querybar.jsx";
 import Home_card from "./components/Home_card.jsx";
 import { useAuth } from "react-oidc-context";
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 
 function Home() {
   const auth = useAuth();
 
   useEffect(() => {
-    console.log("Auth state:", auth);
+    console.log("Auth state:", auth.isAuthenticated);
   }, [auth]); // auth 상태가 변경될 때마다 출력
-
-
-  if (auth.isAuthenticated) {
-    return (
-      <div>
-        <p> Hello: {auth.user?.profile.email} </p>
-        <p> ID Token: {auth.user?.id_token} </p>
-        <p> Access Token: {auth.user?.access_token} </p>
-        <p> Refresh Token: {auth.user?.refresh_token} </p>
-
-        <button onClick={() => auth.removeUser()}>Sign out</button>
-      </div>
-    );
-  }
 
   return (
     <div className=" bg-neutral-100 w-screen min-h-screen flex flex-col">

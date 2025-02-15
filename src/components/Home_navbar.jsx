@@ -1,8 +1,18 @@
 import React from "react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
-function Home_navbar() {
+function Home_navbar(props) {
   let [dropdownOpen, setDropdownOpen] = useState(false);
+
+  const signOutRedirect = () => {
+    const clientId = "52cd73hi67cb3a86kl0e6gqgov";
+    const logoutUri = "https://gp.jssl.kr/";
+    const cognitoDomain =
+      "https://auth-dev.gp.jssl.kr.auth.ap-northeast-2.amazoncognito.com";
+    window.location.href = `${cognitoDomain}/logout?client_id=${clientId}&logout_uri=${encodeURIComponent(
+      logoutUri
+    )}`;
+  };
 
   return (
     <nav className="p-1 shadow bg-neutral-200 dark:bg-gray-900">
@@ -35,12 +45,26 @@ function Home_navbar() {
         {/* 드롭다운 메뉴 */}
         {dropdownOpen && (
           <div className="absolute z-20 mt-5 overflow-hidden rounded-md shadow-xl w-36 right-5 bg-neutral-50">
-            <p className="block px-3 py-2 m-0 text-sm text-gray-800 hover:bg-gray-200">
-              임시1
-            </p>
-            <p className="block px-3 py-2 m-0 text-sm text-gray-800 hover:bg-gray-200">
-              임시2
-            </p>
+            {!props.auth.isAuthenticated ? (
+              <p
+                className="block px-3 py-2 m-0 text-sm text-gray-800 hover:bg-gray-200"
+                onClick={() => props.auth.signinRedirect()}
+              >
+                로그인
+              </p>
+            ) : (
+              <>
+                <p className="block px-3 py-2 m-0 text-sm text-gray-500">
+                  {props.auth.user?.profile.email}
+                </p>
+                <p
+                  className="block px-3 py-2 m-0 text-sm text-gray-800 hover:bg-gray-200"
+                  onClick={() => signOutRedirect()}
+                >
+                  로그아웃
+                </p>
+              </>
+            )}
           </div>
         )}
       </div>

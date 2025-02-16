@@ -9,6 +9,9 @@ import { faCaretDown } from '@fortawesome/free-solid-svg-icons';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 
+
+/*아코디언 내부의 한 컨텐츠(하이라이트, ai요약, user요약약)*/
+
 function ShowHiLinkContents(item) {
     return (
         <div className="hiLinkContents">

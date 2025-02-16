@@ -15,8 +15,13 @@ import * as HilinkModifyContents from "./Show_Hilink_Modify_Contents"
 
 import classNames from "classnames";
 
+
+/* 아코디언 구조 */
+
 function ShowExpanded(item, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr, i) {
     const zIndexValue = 1000 - i;
+
+    const modifyMode = modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyContentMode;
 
     return <div class="accordion-item" style={{ position: "relative" }}>
 
@@ -30,30 +35,30 @@ function ShowExpanded(item, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr, i) 
                         <FontAwesomeIcon icon={faEllipsisV} font-size="25px" style={{ justify_content: 'center', align_items: 'center' }} />
                     </button>
                     <ul class="dropdown-menu" style={{ position: "absolute", zIndex: 1000 }}>
-                        <li><a class="dropdown-item" href="#">이름 바꾸기</a></li>
+                        <li onClick={()=>{SetModifyHiLinkArr()}}><a class="dropdown-item" href="#">이름 바꾸기</a></li>
                         <li><a class="dropdown-item" href="#">삭제</a></li>
                     </ul>
                 </div>
             </div>
 
             <button class={classNames("accordion-button", { collapsed: !item.expanded })}
-                onClick={() => console.log(1)/*expanded값이 변경되었음을 서버에 보내야 함*/}
-                type="button" data-bs-toggle="collapse" data-bs-target={"#" + item.hilinkId} aria-expanded={item.expanded ? "true" : "false"} aria-controls={item.hilinkId}>
+                  onClick={() => {
+                  }}
+                type="button" data-bs-toggle="collapse" data-bs-target={modifyMode ? "unable to close" : "#" + item.hilinkId} aria-expanded={item.expanded ? "true" : "false"} aria-controls={item.hilinkId}>
                 <div style={{ width: "3%" }}></div> <div style={{ fontSize: "20px", fontWeight: "bold" }}>{item.hilinkName}</div>
             </button>
         </h2>
         <div id={item.hilinkId} class={classNames("accordion-collapse", "collapse", { show: item.expanded })}>
             <div class="accordion-body" style={{ position: "relative" }}>
-
-                {modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyMode === false && HilinkContents.ShowHiLinkContents(item)}
-                {modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyMode === true && HilinkModifyContents.ShowHiLinkModifyContents(item, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr)}
+                {modifyMode === false && HilinkContents.ShowHiLinkContents(item)}
+                {modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyContentMode === true && HilinkModifyContents.ShowHiLinkModifyContents(item, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr)}
                 <button className="hiLinkModifyButton" onClick={() => ChangeModifiableMode(modifyHiLinkArr, SetModifyHiLinkArr, item.hilinkId)}>
-                    {modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyMode === false &&
+                    {modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyContentMode === false &&
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="darkgrey" className="size-7">
                             <path d="M21.731 2.269a2.625 2.625 0 0 0-3.712 0l-1.157 1.157 3.712 3.712 1.157-1.157a2.625 2.625 0 0 0 0-3.712ZM19.513 8.199l-3.712-3.712-12.15 12.15a5.25 5.25 0 0 0-1.32 2.214l-.8 2.685a.75.75 0 0 0 .933.933l2.685-.8a5.25 5.25 0 0 0 2.214-1.32L19.513 8.2Z" />
                         </svg>
                     }
-                    {modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyMode === true &&
+                    {modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyContentMode === true &&
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="darkgrey" class="size-7">
                             <path fill-rule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25Zm-.53 14.03a.75.75 0 0 0 1.06 0l3-3a.75.75 0 1 0-1.06-1.06l-1.72 1.72V8.25a.75.75 0 0 0-1.5 0v5.69l-1.72-1.72a.75.75 0 0 0-1.06 1.06l3 3Z" clip-rule="evenodd" />
                         </svg>
@@ -62,9 +67,9 @@ function ShowExpanded(item, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr, i) 
 
 
 
-                {/*modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyMode === true && ShowHiLinkModifyView(item)*/}
-                {/*item.expanded === false && modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyMode === false &&
-ShowHiLinkContents(item, modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyMode)*/}
+                {/*modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyContentMode === true && ShowHiLinkModifyView(item)*/}
+                {/*item.expanded === false && modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyContentMode === false &&
+ShowHiLinkContents(item, modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyContentMode)*/}
             </div>
         </div>
     </div>
@@ -75,9 +80,9 @@ const ChangeModifiableMode = (modifyHiLinkArr, SetModifyHiLinkArr, hilinkId) => 
 
     for (let i = 0; i < copiedmodifyHiLinkArr.length; i++) {
         if (copiedmodifyHiLinkArr[i].hilink_id === hilinkId) {
-            copiedmodifyHiLinkArr[i].modifyMode = !copiedmodifyHiLinkArr[i].modifyMode;
+            copiedmodifyHiLinkArr[i].modifyContentMode = !copiedmodifyHiLinkArr[i].modifyContentMode;
             SetModifyHiLinkArr(copiedmodifyHiLinkArr);
-            // console.log(copiedmodifyHiLinkArr[i].modifyMode);
+            // console.log(copiedmodifyHiLinkArr[i].modifyContentMode);
             break;
         }
     }

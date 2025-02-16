@@ -44,6 +44,11 @@ function Thread() {
     data.forHiLinkView.data
   )
 
+  const [copiedHiLinks, setCopiedHiLinks] = useState(
+    data.forHiLinkView.data
+  )
+
+
 
   // 하이링크뷰, 그래프뷰 중 무엇을 선택할지의 결정을 위한 변수와 함수
   const [hiLinkOrGraphView, sethiLinkOrGraphView] = useState("HiLink");
@@ -173,7 +178,7 @@ function Thread() {
                   style={{ backgroundColor: colorEventOfSelectingThreadOrGraphView("Graph", hiLinkOrGraphView) }}
                 >지식 그래프</button>
               </div>
-              {hiLinkOrGraphView === "HiLink" && ShowHiLinkView(hiLinks, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr)}
+              {hiLinkOrGraphView === "HiLink" && ShowHiLinkView(hiLinks, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr, copiedHiLinks, setCopiedHiLinks)}
               {hiLinkOrGraphView === "Graph" && <ShowGraphView />}
             </div>
 

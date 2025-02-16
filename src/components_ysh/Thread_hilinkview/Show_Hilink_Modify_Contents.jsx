@@ -10,7 +10,10 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 
 /* 수정을 위한 화면 구현 */
-function ShowHiLinkModifyContents(item, setHiLinks) {
+function ShowHiLinkModifyContents(item, setHiLinks) { // item: hilink 한개.
+
+    let memoText = item.hilinkUserSummary
+
     return (
         <div className="hiLinkContents">
             <div className="hiLinkHighlightRec">
@@ -43,10 +46,10 @@ function ShowHiLinkModifyContents(item, setHiLinks) {
                 <div className="hiLinkUserSummaryMeta">
                     <p><span style={{ fontWeight: "bold", backgroundColor: item.hilinkColor}}>메모</span></p>
                 </div>
-                <div className="hiLinkUserSummaryContent">{item.hilinkUserSummary}</div>
-                <button style={{borderColor: "darkgrey", borderWidth:"2px", borderRadius:"5px",
-                    padding: "2px 10px 2px 10px", marginTop:"10px" }}>
-                        편집하기</button>
+                <textarea id= {"textarea" + item.hilinkId} rows="5"  defaultValue= {item.hilinkUserSummary}
+            style={{width:"100%", backgroundColor:"#fff7d1"}}>
+            </textarea>
+
             </div>
         </div>)
 }

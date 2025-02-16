@@ -9,6 +9,7 @@ import { faCaretDown } from '@fortawesome/free-solid-svg-icons';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 
+/* 수정을 위한 화면 구현 */
 function ShowHiLinkModifyContents(item, setHiLinks) {
     return (
         <div className="hiLinkContents">

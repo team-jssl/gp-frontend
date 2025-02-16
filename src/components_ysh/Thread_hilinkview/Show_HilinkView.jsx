@@ -11,6 +11,9 @@ import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 
 import ShowExpanded from "./Show_Expanded";
 
+
+/* 스레드뷰의 하이링크뷰 구현 */
+
 function ShowHiLinkView(hiLinks, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr) {
   // HiLink 관련 동작 구현
 
@@ -53,8 +56,6 @@ function ShowHiLinkView(hiLinks, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr
 
   }
 
-
-
   return <>
     <div className="hiLinkView">
 
@@ -67,59 +68,6 @@ function ShowHiLinkView(hiLinks, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr
           ))
         }
       </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      {/*
-        hiLinks.map(item => (
-          <div key={item.hilinkId} className="oneHiLinkRec">
-            <div className="hiLinkTitleRec">
-              <div class="dropdown">
-                <button class="btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                  <FontAwesomeIcon icon={faEllipsisV} size="x" style={{ justify_content: 'center', align_items: 'center' }} />
-                </button>
-                <ul class="dropdown-menu">
-                  {
-                    modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyContentMode === false &&
-                    <li><a class="dropdown-item" href="#" onClick={() => { ChangeModifyHiLinkArr(SetModifyHiLinkArr, item.hilinkId) }}>수정</a></li>
-                  }
-                  {
-                    modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyContentMode === true &&
-                    <li><a class="dropdown-item" href="#" onClick={() => { ChangeModifyHiLinkArr(SetModifyHiLinkArr, item.hilinkId) }}>수정취소</a></li>
-                  }
-                  <li><a class="dropdown-item" href="#">삭제</a></li>
-                </ul>
-              </div>
-              <div className="hiLinkTitleName">{item.hilinkName}</div>
-              <button className="hiLinkDropdownButton" onClick={() => FoldOrOpenContents(hiLinks, setHiLinks, item.hilinkId)}> <FontAwesomeIcon icon={faCaretDown} size="x" style={{ justify_content: 'center', align_items: 'center' }} /> </button>
-            </div>
-
-
-            {modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyContentMode === true && ShowHiLinkModifyView(item)}
-
-            {item.expanded === false && modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyContentMode === false &&
-              ShowHiLinkContents(item, modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyContentMode)}
-
-          </div>
-
-        ))*/
-      }
 
     </div >
 

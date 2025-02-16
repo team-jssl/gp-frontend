@@ -15,8 +15,13 @@ import * as HilinkModifyContents from "./Show_Hilink_Modify_Contents"
 
 import classNames from "classnames";
 
+
+/* 아코디언 구조 */
+
 function ShowExpanded(item, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr, i) {
     const zIndexValue = 1000 - i;
+
+    const modifyMode = modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyContentMode;
 
     return <div class="accordion-item" style={{ position: "relative" }}>
 
@@ -30,21 +35,22 @@ function ShowExpanded(item, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr, i) 
                         <FontAwesomeIcon icon={faEllipsisV} font-size="25px" style={{ justify_content: 'center', align_items: 'center' }} />
                     </button>
                     <ul class="dropdown-menu" style={{ position: "absolute", zIndex: 1000 }}>
-                        <li><a class="dropdown-item" href="#">이름 바꾸기</a></li>
+                        <li onClick={()=>{SetModifyHiLinkArr()}}><a class="dropdown-item" href="#">이름 바꾸기</a></li>
                         <li><a class="dropdown-item" href="#">삭제</a></li>
                     </ul>
                 </div>
             </div>
 
             <button class={classNames("accordion-button", { collapsed: !item.expanded })}
-                onClick={() => console.log(1)/*expanded값이 변경되었음을 서버에 보내야 함*/}
-                type="button" data-bs-toggle="collapse" data-bs-target={"#" + item.hilinkId} aria-expanded={item.expanded ? "true" : "false"} aria-controls={item.hilinkId}>
+                  onClick={() => {
+                  }}
+                type="button" data-bs-toggle="collapse" data-bs-target={modifyMode ? "unable to close" : "#" + item.hilinkId} aria-expanded={item.expanded ? "true" : "false"} aria-controls={item.hilinkId}>
                 <div style={{ width: "3%" }}></div> <div style={{ fontSize: "20px", fontWeight: "bold" }}>{item.hilinkName}</div>
             </button>
         </h2>
         <div id={item.hilinkId} class={classNames("accordion-collapse", "collapse", { show: item.expanded })}>
             <div class="accordion-body" style={{ position: "relative" }}>
-                {modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyContentMode === false && HilinkContents.ShowHiLinkContents(item)}
+                {modifyMode === false && HilinkContents.ShowHiLinkContents(item)}
                 {modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyContentMode === true && HilinkModifyContents.ShowHiLinkModifyContents(item, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr)}
                 <button className="hiLinkModifyButton" onClick={() => ChangeModifiableMode(modifyHiLinkArr, SetModifyHiLinkArr, item.hilinkId)}>
                     {modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyContentMode === false &&

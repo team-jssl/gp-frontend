@@ -1,0 +1,46 @@
+1. login
+
+    1) main.jsx
+    const cognitoAuthConfig = {
+    authority: "https://cognito-idp.ap-northeast-2.amazonaws.com/ap-northeast-2_hNEaaR4x3",
+    client_id: "52cd73hi67cb3a86kl0e6gqgov",
+    redirect_uri: "본인 작업환경으로 바꿔서 작업만 하고 업로드는 https://gp.jssl.kr/  으로 해야됨", 
+    response_type: "code",
+    scope: "email openid profile",
+    };
+
+    2) 로그인할 곳에서 useAuth 추가
+    const auth = useAuth();
+
+        2-1) auth.signinRedirect()  // 로그인
+        2-2) auth.removeUser()      // 로그아웃
+        2-3) signOutRedirect() 은 버그 있어서 나중에 수정해야됨
+
+
+2. api 요청 보내는 법
+
+    #example-----------------
+    useEffect 안에 내용 쓰면 됨.(useEffect는 테스트용으로 해둔거임)
+    axios 문법 참고해서 get, post, delete, patch API 명세서 노션 참고해서 쓰면됨
+    +) api 요청들 나중에 커스텀훅으로 해서 따로 빼야됨(코드 재사용성 때문)
+
+    
+    const auth = useAuth();
+
+    const body = { "_initialChat": "s3의 비용 최적화 내용을 알려줘" }   // body는 필요시만
+
+    useEffect(() => {
+        (async () => {
+        try {
+            const token = auth.user?.access_token;
+            const result = await axios.post("https://api-dev.gp.jssl.kr/threads", body, {
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+            
+            }, {withCredentials: true}).then((result) => {console.log(result.data)});
+        } catch (e) {
+            console.error(e);
+        }
+        })();
+    }, [auth]);

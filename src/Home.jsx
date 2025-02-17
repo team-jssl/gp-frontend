@@ -8,24 +8,18 @@ import axios from "axios";
 
 function Home() {
   const auth = useAuth();
-  useEffect(() => {
-    console.log("Auth state:", auth.isAuthenticated);
-  }, [auth]); // auth 상태가 변경될 때마다 출력
 
-  console.log("Access Token:", auth.user?.access_token);
-
-  const data = { "_initialChat": "s3의 비용 최적화 내용을 알려줘" }
-  
+  const body = { "_initialChat": "s3의 비용 최적화 내용을 알려줘" }
   useEffect(() => {
     (async () => {
       try {
         const token = auth.user?.access_token;
-        const result = await axios.post("https://api-dev.gp.jssl.kr/threads", data, {
+        const result = await axios.post("https://api-dev.gp.jssl.kr/threads", body, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        });
-        setPosts(result.data);
+          
+        }, {withCredentials: true}).then((result) => {console.log(result.data)});
       } catch (e) {
         console.error(e);
       }

@@ -4,13 +4,33 @@ import Home_querybar from "./components/Home_querybar.jsx";
 import Home_card from "./components/Home_card.jsx";
 import { useAuth } from "react-oidc-context";
 import { useEffect } from "react";
+import axios from "axios";
 
 function Home() {
   const auth = useAuth();
-
   useEffect(() => {
     console.log("Auth state:", auth.isAuthenticated);
   }, [auth]); // auth 상태가 변경될 때마다 출력
+
+  console.log("Access Token:", auth.user?.access_token);
+
+  const data = { "_initialChat": "s3의 비용 최적화 내용을 알려줘" }
+  
+  useEffect(() => {
+    (async () => {
+      try {
+        const token = auth.user?.access_token;
+        const result = await axios.post("https://api-dev.gp.jssl.kr/threads", data, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+        setPosts(result.data);
+      } catch (e) {
+        console.error(e);
+      }
+    })();
+  }, [auth]);
 
   return (
     <div className=" bg-neutral-100 w-screen min-h-screen flex flex-col">

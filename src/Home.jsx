@@ -3,33 +3,39 @@ import Home_navbar from "./components/Home_navbar.jsx";
 import Home_querybar from "./components/Home_querybar.jsx";
 import Home_card from "./components/Home_card.jsx";
 import { useAuth } from "react-oidc-context";
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import axios from "axios";
 
 function Home() {
   const auth = useAuth();
-
   useEffect(() => {
-    console.log("Auth state:", auth);
+    console.log("Auth state:", auth.isAuthenticated);
   }, [auth]); // auth 상태가 변경될 때마다 출력
 
+  console.log("Access Token:", auth.user?.access_token);
 
-  if (auth.isAuthenticated) {
-    return (
-      <div>
-        <p> Hello: {auth.user?.profile.email} </p>
-        <p> ID Token: {auth.user?.id_token} </p>
-        <p> Access Token: {auth.user?.access_token} </p>
-        <p> Refresh Token: {auth.user?.refresh_token} </p>
-
-        <button onClick={() => auth.removeUser()}>Sign out</button>
-      </div>
-    );
-  }
+  const data = { "_initialChat": "s3의 비용 최적화 내용을 알려줘" }
+  
+  useEffect(() => {
+    (async () => {
+      try {
+        const token = auth.user?.access_token;
+        const result = await axios.post("https://api-dev.gp.jssl.kr/threads", data, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+        setPosts(result.data);
+      } catch (e) {
+        console.error(e);
+      }
+    })();
+  }, [auth]);
 
   return (
     <div className=" bg-neutral-100 w-screen min-h-screen flex flex-col">
       {/* navbar 영역 */}
-      <Home_navbar auth = {auth}></Home_navbar>
+      <Home_navbar></Home_navbar>
 
       {/* body 영역 */}
       <div className="flex-1 grid grid-rows-[auto_auto_1fr] gap-1 container p-1 ">

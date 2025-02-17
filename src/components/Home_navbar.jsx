@@ -1,14 +1,16 @@
 import React from "react";
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useAuth } from "react-oidc-context";
 
-function Home_navbar(props) {
+function Home_navbar() {
   let [dropdownOpen, setDropdownOpen] = useState(false);
+  const auth = useAuth();
 
   const signOutRedirect = () => {
     const clientId = "52cd73hi67cb3a86kl0e6gqgov";
     const logoutUri = "https://gp.jssl.kr/";
     const cognitoDomain =
-      "https://auth-dev.gp.jssl.kr.auth.ap-northeast-2.amazoncognito.com";
+      "https://auth-dev.gp.jssl.kr.auth.ap-northeast-2.amazoncognito.com/";
     window.location.href = `${cognitoDomain}/logout?client_id=${clientId}&logout_uri=${encodeURIComponent(
       logoutUri
     )}`;
@@ -45,26 +47,32 @@ function Home_navbar(props) {
         {/* 드롭다운 메뉴 */}
         {dropdownOpen && (
           <div className="absolute z-20 mt-5 overflow-hidden rounded-md shadow-xl w-36 right-5 bg-neutral-50">
-            {!props.auth.isAuthenticated ? (
+            {!auth.isAuthenticated ? (
               <p
                 className="block px-3 py-2 m-0 text-sm text-gray-800 hover:bg-gray-200"
-                onClick={() => props.auth.signinRedirect()}
+                onClick={() => auth.signinRedirect()}
               >
                 로그인
               </p>
             ) : (
               <>
                 <p className="block px-3 py-2 m-0 text-sm text-gray-500">
-                  {props.auth.user?.profile.email}
+                  {auth.user?.profile.email}
                 </p>
                 <p
                   className="block px-3 py-2 m-0 text-sm text-gray-800 hover:bg-gray-200"
-                  onClick={() => signOutRedirect()}
+                  onClick={() => auth.removeUser()}
                 >
                   로그아웃
                 </p>
               </>
             )}
+            <p
+              className="block px-3 py-2 m-0 text-sm text-gray-800 hover:bg-gray-200"
+              onClick={() => signOutRedirect()}
+            >
+              완전히 로그아웃(버그)
+            </p>
           </div>
         )}
       </div>

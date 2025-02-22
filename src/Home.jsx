@@ -6,8 +6,27 @@ import { useAuth } from "react-oidc-context";
 import { useEffect } from "react";
 import axios from "axios";
 
+import { useNavigate } from "react-router-dom";
+
 function Home() {
   const auth = useAuth();
+
+
+  const navigate = useNavigate();
+
+  const goToThread = () => {
+    navigate("/thread");
+  };
+
+  const goToGraph = () => {
+    navigate("/graph");
+  };
+
+  const goToAct2 = () => {
+    navigate("/act2");
+  };
+
+
 
   const body = { "_initialChat": "s3의 비용 최적화 내용을 알려줘" }
   useEffect(() => {
@@ -36,6 +55,12 @@ function Home() {
         {/* 쿼리바 영역 */}
         <div className="container mx-auto ">
           <Home_querybar />
+        </div>
+
+        <div>
+        <button onClick={goToThread}>Go to Thread</button>
+        <button onClick={goToGraph}>Go to Graph</button>
+        <button onClick={goToAct2}>Go to Act2</button>
         </div>
 
         {/* 최근 스레드 */}

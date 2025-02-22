@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import classNames from "classnames";
 
 import React from 'react';
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBold, faEllipsisV, faPlus } from '@fortawesome/free-solid-svg-icons';
@@ -19,7 +19,12 @@ import { height, width } from "@fortawesome/free-solid-svg-icons/fa0";
 import ShowChatView from "./components_ysh/Thread_chatview"
 import ShowHiLinkView from "./components_ysh/Thread_hilinkview/Show_HilinkView"
 
+import vis from 'vis';
+
 function Thread() {
+
+
+
 
   ///// 너비 관련 컨트롤롤
   // 사이드바 닫기 컨트롤
@@ -188,22 +193,66 @@ function Thread() {
 }
 
 
+function ShowGraphView() {
+
+  var container = useRef(null);
+
+  var nodes = new vis.DataSet([
+    { id: 1, label: "Node 1" },
+    { id: 2, label: "Node 2" },
+    { id: 3, label: "Node 3" },
+    { id: 4, label: "Node 4" },
+    { id: 5, label: "Node 5" },
+  ]);
+
+  // create an array with edges
+  var edges = new vis.DataSet([
+    { from: 1, to: 3 },
+    { from: 1, to: 2 },
+    { from: 2, to: 4 },
+    { from: 2, to: 5 },
+    { from: 3, to: 3 },
+  ]);
+
+  // create a network
+  var data = {
+    nodes: nodes,
+    edges: edges,
+  };
+  var options = {
+    autoResize: true,
+    height: '549px',
+    width: '500px',
+    interaction: { hover: true },
+    manipulation: {
+      enabled: true,
+      initiallyActive: true,
+      addNode: true,
+      addEdge: true,
+      editNode: undefined,
+      editEdge: true,
+      deleteNode: true,
+      deleteEdge: true,
+    }
+  }
 
 
 
+  useEffect(() => {
+    if (container.current) {
+      // vis.Network 생성
+      new vis.Network(container.current, data, options);
+    }
+  }, []);
 
-
-
-
-
-
-
-
-
-
-
-
-
+  return (
+    <>
+      <div className="graphView">
+        <div ref={container}></div>
+      </div>
+    </>
+  );
+}
 
 
 function ShowHiLinkModifyView(item) {
@@ -247,9 +296,6 @@ function ShowHiLinkModifyView(item) {
 
 
 
-function ShowGraphView() {
-  return (<>gdgd</>)
-}
 
 
 export default Thread;

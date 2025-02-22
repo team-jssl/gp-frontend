@@ -41,6 +41,8 @@ function Act2ForTest() {
     edges: edges,
   };
   var options = {
+    width:'100px',
+    height:'100px',
     interaction: { hover: true },
     manipulation: {
       enabled: true,

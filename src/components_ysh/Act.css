@@ -400,7 +400,8 @@
   flex-direction: column;
   justify-content: flex-end;
   align-items: center;
-  /* 오른쪽 색상 */
+  
+  overflow: hidden; /*canvas 사이즈 고정에 대한 임시방편 방법임*/
 }
 
 .hiLinkOrGraphView {
@@ -415,6 +416,7 @@
   justify-content: flex-front;
   align-items: center;
   gap: 1%;
+
 }
 
 .selectHiLinkOrGraphRec {
@@ -430,7 +432,7 @@
 
 .selectOneOnHiLinkAndGraphView {}
 
-.hiLinkView {
+.hiLinkView{
   width: 90%;
   height: 83%;
   border: 2px solid black;
@@ -443,7 +445,6 @@
   gap: 1%;
 
 }
-
 
 .oneHiLinkRec {
   width: 100%;
@@ -680,17 +681,18 @@
 }
 
 .graphView {
-  width: 100%;
-  height: 99%;
   background-color: white;
-  border-radius: 3%;
 
-  /*emptyBox - chatViewRec - QuestionInput 나열을 위한 flex기능*/
+  width: 90%;
+  height: 83%;
+  border: 2px solid black;
+  overflow: auto;
+
   display: flex;
   flex-direction: column;
-  justify-content: flex-front;
+  justify-content: flex-start;
   align-items: center;
-  gap: 10px;
+  gap: 1%;
 }
 
 
@@ -781,5 +783,19 @@ textarea:focus {
   order: 0;
   flex-grow: 0;
 
+
+}
+
+.vis-manipulation{
+  position: absolute;
+  top:0px;
+  right: 0px;
+}
+
+/* vis 버튼 조작 */
+.vis-button {
+  background-color:#ccc !important;
+  color: black !important;
+  border-radius: 5px !important;
 
 }

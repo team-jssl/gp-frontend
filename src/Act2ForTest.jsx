@@ -1,60 +1,73 @@
-import React from 'react';
+import { React, useEffect, useRef, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBold, faEllipsisV } from '@fortawesome/free-solid-svg-icons';
 import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons';
 import { faCaretDown } from '@fortawesome/free-solid-svg-icons';
 import { useAuth } from "react-oidc-context";
-import { useEffect } from "react";
+
 import axios from "axios";
+
+import vis from 'vis';
+
+import { Network } from "vis-network";
+import { DataSet } from "vis-data";
+
+
 
 
 function Act2ForTest() {
+  // create an array with nodes
+  var nodes = new vis.DataSet([
+    { id: 1, label: "Node 1" },
+    { id: 2, label: "Node 2" },
+    { id: 3, label: "Node 3" },
+    { id: 4, label: "Node 4" },
+    { id: 5, label: "Node 5" },
+  ]);
 
-    const auth = useAuth();
+  // create an array with edges
+  var edges = new vis.DataSet([
+    { from: 1, to: 3 },
+    { from: 1, to: 2 },
+    { from: 2, to: 4 },
+    { from: 2, to: 5 },
+    { from: 3, to: 3 },
+  ]);
 
-    console.log(auth.user?.access_token  )
+  // create a network
+  var container = useRef(null);
+  var data = {
+    nodes: nodes,
+    edges: edges,
+  };
+  var options = {
+    interaction: { hover: true },
+    manipulation: {
+      enabled: true,
+      initiallyActive: false,
+      addNode: true,
+      addEdge: true,
+      editNode: undefined,
+      editEdge: true,
+      deleteNode: true,
+      deleteEdge: true,
+    }
+  }
 
 
-    const body = { "_initialChat": "s3의 비용 최적화 내용을 알려줘" }
-    useEffect(() => {
-      (async () => {
-        try {
-          const token = auth.user?.access_token;    // 토큰 값을 가져온 후후
-          const result = await axios.post("https://api-dev.gp.jssl.kr/threads", body, { // api, body에는 원하는 동작과 그 동작 입력값을 넣고
-            headers: {    // header에는 token을 담는다.
-              Authorization: `Bearer ${token}`,
-            },
-            
-          }, {withCredentials: true}).then((result) => {console.log(result.data)}); // 문제가 없었다면, result를 바탕으로 {함수}를 실행한다
-        } catch (e) {
-          console.error(e);
-        }
-      })();
-    }, [auth]);
 
+  useEffect(() => {
+    if (container.current) {
+      // vis.Network 생성
+      new vis.Network(container.current, data, options);
+    }
+  }, []);
 
-    useEffect(() => {
-      (async () => {
-        try {
-          const token = auth.user?.access_token;    // 토큰 값을 가져온 후
-          const result = await axios.get("https://api-dev.gp.jssl.kr/threads/e998975d-1a5f-4e11-bbba-26b57fc7f459", { // api, body에는 원하는 동작과 그 동작 입력값을 넣고
-            headers: {    // header에는 token을 담는다.
-              Authorization: `Bearer ${token}`,
-            },
-            
-          }, {withCredentials: true}).then((result) => {console.log(result)}); // 문제가 없었다면, result를 바탕으로 {함수}를 실행한다
-        } catch (e) {
-          console.error(e);
-        }
-      })();
-    }, [auth])
-
-    return (
-
-        <div>
-
-        </div>
-    )
+  return (
+    <>
+      <div ref={container}></div>
+    </>
+  );
 }
 
 export default Act2ForTest;

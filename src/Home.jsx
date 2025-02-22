@@ -26,6 +26,9 @@ function Home() {
     navigate("/act2");
   };
 
+  const goToTest = () => {
+    navigate("/test");
+  };
 
 
   const body = { "_initialChat": "s3의 비용 최적화 내용을 알려줘" }
@@ -61,6 +64,7 @@ function Home() {
         <button onClick={goToThread}>Go to Thread</button>
         <button onClick={goToGraph}>Go to Graph</button>
         <button onClick={goToAct2}>Go to Act2</button>
+        <button onClick={goToTest}>Go to Test</button>
         </div>
 
         {/* 최근 스레드 */}

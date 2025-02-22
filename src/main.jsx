@@ -8,7 +8,7 @@ import ReactDOM from "react-dom/client";
 const cognitoAuthConfig = {
   authority: "https://cognito-idp.ap-northeast-2.amazonaws.com/ap-northeast-2_hNEaaR4x3",
   client_id: "52cd73hi67cb3a86kl0e6gqgov",
-  redirect_uri: "http://localhost:5173/",
+  redirect_uri: "https://localhost:5173/",
   response_type: "code",
   scope: "email openid profile",
 };

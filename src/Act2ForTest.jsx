@@ -1,160 +1,75 @@
-import React from 'react';
+import { React, useEffect, useRef, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBold, faEllipsisV } from '@fortawesome/free-solid-svg-icons';
 import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons';
 import { faCaretDown } from '@fortawesome/free-solid-svg-icons';
+import { useAuth } from "react-oidc-context";
+
+import axios from "axios";
+
+import vis from 'vis';
+
+import { Network } from "vis-network";
+import { DataSet } from "vis-data";
+
+
+
 
 function Act2ForTest() {
-    return(
-      <div className="background">
-      <nav className="headerTabContainer">
-          <button className="headerTab">Spaces</button>
-          <button className="headerTab">View Control</button>
-      </nav>
+  // create an array with nodes
+  var nodes = new vis.DataSet([
+    { id: 1, label: "Node 1" },
+    { id: 2, label: "Node 2" },
+    { id: 3, label: "Node 3" },
+    { id: 4, label: "Node 4" },
+    { id: 5, label: "Node 5" },
+  ]);
 
-      <div className="layout">
+  // create an array with edges
+  var edges = new vis.DataSet([
+    { from: 1, to: 3 },
+    { from: 1, to: 2 },
+    { from: 2, to: 4 },
+    { from: 2, to: 5 },
+    { from: 3, to: 3 },
+  ]);
 
-
-          <div className="graphRec">
-              <div className="graphView">
-                  
-
-              </div>
-
-
-
-
-
-          </div>
-          <div className="adjustBar">|</div>
-
-
-          <div className="hiLinkOrGraphRec">
-              <div className="hiLinkOrGraphView">
-                  <div className="emptyBoxOnHiLinkOrGraph" style={{ width: '100%', height: '2%' }}></div>
-                  <div className="selectHiLinkOrGraphRec">
-                      <div className="emptyBoxOnLeft" style={{ width: '3%' }}></div>
-                      <button className="selectOneOnHiLinkAndGraphView hiLinkButton"> 하이링크</button>
-                      <button className="selectOneOnHiLinkAndGraphView GraphButton">지식 그래프</button>
-                  </div>
-                  <div className="hiLinkView">
-                      <div className="oneHiLinkRec">
-                          <div className="hiLinkTitleRec">
-                              <button className="hiLinkSettingButton"> <FontAwesomeIcon icon={faEllipsisV} size="x" style={{ justify_content: 'center', align_items: 'center' }} /> </button>
-                              <div className="hiLinkTitleName">하이링크 이름1</div>
-                              <button className="hiLinkDropdownButton"> <FontAwesomeIcon icon={faCaretDown} size="x" style={{ justify_content: 'center', align_items: 'center' }} /> </button>
-                          </div>
-
-
-                          <div className="hiLinkContents">
-                              <div className="hiLinkHighlightRec">
-                                  <div className="hiLinkHighlightMeta">
-                                      <p><span style={{ fontWeight: "bold", backgroundColor: "#FF66B2" }}>하이라이트</span></p>
-                                  </div>
-                                  <div className="hiLinkHighlightContents">하이라이트 내용 들들들1</div>
-                              </div>
-                              <div className="hiLinkAiSummaryRec">
-                                  <div className="hiLinkAiSummaryMeta">
-                                      <p><span style={{ fontWeight: "bold", backgroundColor: "#FF66B2" }}>Ai 요약</span></p>
-                                  </div>
-                                  <div className="hiLinkAiSummaryContent">Ai 요약 내용1</div>
-
-                              </div>
-                              <div className="hiLinkUserSummaryRec">
-                                  <div className="hiLinkUserSummaryMeta">
-                                      <p><span style={{ fontWeight: "bold", backgroundColor: "#FF66B2" }}>메모</span></p>
-                                  </div>
-                                  <div className="hiLinkUserSummaryContent">User 요약 내용1</div>
-                              </div>
-                          </div>
-                      </div>
-
-
-                      <div className="oneHiLinkRec">
-                          <div className="hiLinkTitleRec">
-                              <button className="hiLinkSettingButton"> <FontAwesomeIcon icon={faEllipsisV} size="x" style={{ justify_content: 'center', align_items: 'center' }} /> </button>
-                              <div className="hiLinkTitleName">하이링크 이름2</div>
-                              <button className="hiLinkDropdownButton"> <FontAwesomeIcon icon={faCaretDown} size="x" style={{ justify_content: 'center', align_items: 'center' }} /> </button>
-
-                          </div>
+  // create a network
+  var container = useRef(null);
+  var data = {
+    nodes: nodes,
+    edges: edges,
+  };
+  var options = {
+    width:'100px',
+    height:'100px',
+    interaction: { hover: true },
+    manipulation: {
+      enabled: true,
+      initiallyActive: false,
+      addNode: true,
+      addEdge: true,
+      editNode: undefined,
+      editEdge: true,
+      deleteNode: true,
+      deleteEdge: true,
+    }
+  }
 
 
 
+  useEffect(() => {
+    if (container.current) {
+      // vis.Network 생성
+      new vis.Network(container.current, data, options);
+    }
+  }, []);
 
-                          <div className="hiLinkContents">
-                              <div className="hiLinkHighlightRec">
-                                  <div className="hiLinkHighlightMeta">
-                                      <p><span style={{ fontWeight: "bold", backgroundColor: "#FF66B2" }}>하이라이트</span></p>
-                                  </div>
-                                  <div className="hiLinkHighlightContents">하이라이트 내용 들들들2</div>
-                              </div>
-                              <div className="hiLinkAiSummaryRec">
-                                  <div className="hiLinkAiSummaryMeta">
-                                      <p><span style={{ fontWeight: "bold", backgroundColor: "#FF66B2" }}>Ai 요약</span></p>
-                                  </div>
-                                  <div className="hiLinkAiSummaryContent">Ai 요약 내용2</div>
-
-                              </div>
-                              <div className="hiLinkUserSummaryRec">
-                                  <div className="hiLinkUserSummaryMeta">
-                                      <p><span style={{ fontWeight: "bold", backgroundColor: "#FF66B2" }}>메모</span></p>
-                                  </div>
-                                  <div className="hiLinkUserSummaryContent">User 요약 내용2</div>
-                              </div>
-                          </div>
-                      </div>
-
-
-                      <div className="oneHiLinkRec">
-                          <div className="hiLinkTitleRec">
-                              <button className="hiLinkSettingButton"> <FontAwesomeIcon icon={faEllipsisV} size="x" style={{ justify_content: 'center', align_items: 'center' }} /> </button>
-                              <div className="hiLinkTitleName">하이링크 이름3</div>
-                              <button className="hiLinkDropdownButton"> <FontAwesomeIcon icon={faCaretDown} size="x" style={{ justify_content: 'center', align_items: 'center' }} /> </button>
-
-                          </div>
-
-
-
-
-                          <div className="hiLinkContents">
-                              <div className="hiLinkHighlightRec">
-                                  <div className="hiLinkHighlightMeta">
-                                      <p><span style={{ fontWeight: "bold", backgroundColor: "#FF66B2" }}>하이라이트</span></p>
-                                  </div>
-                                  <div className="hiLinkHighlightContents">하이라이트 내용 들들들3</div>
-                              </div>
-                              <div className="hiLinkAiSummaryRec">
-                                  <div className="hiLinkAiSummaryMeta">
-                                      <p><span style={{ fontWeight: "bold", backgroundColor: "#FF66B2" }}>Ai 요약</span></p>
-                                  </div>
-                                  <div className="hiLinkAiSummaryContent">Ai 요약 내용3</div>
-
-                              </div>
-                              <div className="hiLinkUserSummaryRec">
-                                  <div className="hiLinkUserSummaryMeta">
-                                      <p><span style={{ fontWeight: "bold", backgroundColor: "#FF66B2" }}>메모</span></p>
-                                  </div>
-                                  <div className="hiLinkUserSummaryContent">User 요약 내용3</div>
-                              </div>
-                          </div>
-                      </div>
-
-                  </div>
-                  <div className="hiLinkViewSettings">
-
-
-
-                  </div>
-              </div>
-
-          </div>
-
-
-
-      </div>
-
-  </div >
-    )
+  return (
+    <>
+      <div ref={container}></div>
+    </>
+  );
 }
 
 export default Act2ForTest;

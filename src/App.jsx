@@ -3,6 +3,7 @@ import Home from "./Home";
 import Thread from "./Thread";
 import Graph from "./Graph";
 import Act2ForTest from "./Act2ForTest";
+import Test from "./Test";
 
 import axios from 'axios';
 import { useState } from 'react'
@@ -18,6 +19,7 @@ function App() {
       <Route path="/" element={<Home />} />
       <Route path="/thread" element={<Thread />} />
       <Route path="/act2" element={<Act2ForTest />} />
+      <Route path="/test" element={<Test />} />
       <Route path="/graph" element={<Graph />} />
     </Routes>
   </BrowserRouter>

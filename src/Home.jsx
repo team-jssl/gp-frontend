@@ -5,8 +5,9 @@ import Home_card from "./components/Home_card.jsx";
 import { useAuth } from "react-oidc-context";
 import { useEffect, useState } from "react";
 import axios from "axios";
-
 import createAxiosInstance from "./API/createAxiosInstance.jsx";
+import { useNavigate } from "react-router-dom";
+
 
 function Home() {
   const auth = useAuth();
@@ -14,13 +15,32 @@ function Home() {
   const testPost = { _initialChat: "킹콩캉콩" };
   const testPatch = { "title": "Patch Test" };
 
+
   useEffect(()=> {
     const axiosInstance = createAxiosInstance(auth);
     //axiosInstance.post("/threads", testPost).then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
     //axiosInstance.patch("/threads/5dd43dbb-b779-4405-ab75-75d2f89e64a6", testPatch).then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
     axiosInstance.get("/threads").then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
     //axiosInstance.delete("/threads/518dda3d-7e46-4ae9-8763-47de54661a69").then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
-  }, [auth]);
+
+
+  const navigate = useNavigate();
+
+  const goToThread = () => {
+    navigate("/thread");
+  };
+
+  const goToGraph = () => {
+    navigate("/graph");
+  };
+
+  const goToAct2 = () => {
+    navigate("/act2");
+  };
+
+  const goToTest = () => {
+    navigate("/test");
+  };
 
   return (
     <div className=" bg-neutral-100 w-screen min-h-screen flex flex-col">
@@ -32,6 +52,13 @@ function Home() {
         {/* 쿼리바 영역 */}
         <div className="container mx-auto ">
           <Home_querybar />
+        </div>
+
+        <div>
+        <button onClick={goToThread}>Go to Thread</button>
+        <button onClick={goToGraph}>Go to Graph</button>
+        <button onClick={goToAct2}>Go to Act2</button>
+        <button onClick={goToTest}>Go to Test</button>
         </div>
 
         {/* 최근 스레드 */}

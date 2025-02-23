@@ -8,7 +8,9 @@ import ReactDOM from "react-dom/client";
 const cognitoAuthConfig = {
   authority: "https://cognito-idp.ap-northeast-2.amazonaws.com/ap-northeast-2_hNEaaR4x3",
   client_id: "52cd73hi67cb3a86kl0e6gqgov",
-  redirect_uri: "https://gp.jssl.kr/",
+  /* merge할때 : 위 주석 제거 , test할때 : 아래 주석 제거 */
+  //redirect_uri: "https://gp.jssl.kr/", 
+  redirect_uri: "http://localhost:5173/",
   response_type: "code",
   scope: "email openid profile",
 };

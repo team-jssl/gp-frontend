@@ -16,12 +16,13 @@ function Home() {
   const testPatch = { "title": "Patch Test" };
 
 
-  useEffect(()=> {
+    useEffect(()=> {
     const axiosInstance = createAxiosInstance(auth);
     //axiosInstance.post("/threads", testPost).then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
     //axiosInstance.patch("/threads/5dd43dbb-b779-4405-ab75-75d2f89e64a6", testPatch).then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
     axiosInstance.get("/threads").then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
     //axiosInstance.delete("/threads/518dda3d-7e46-4ae9-8763-47de54661a69").then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
+  }, [auth]);
 
 
   const navigate = useNavigate();

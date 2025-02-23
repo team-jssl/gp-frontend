@@ -3,27 +3,23 @@ import Home_navbar from "./components/Home_navbar.jsx";
 import Home_querybar from "./components/Home_querybar.jsx";
 import Home_card from "./components/Home_card.jsx";
 import { useAuth } from "react-oidc-context";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import axios from "axios";
+
+import createAxiosInstance from "./API/createAxiosInstance.jsx";
 
 function Home() {
   const auth = useAuth();
+  
+  const testPost = { _initialChat: "킹콩캉콩" };
+  const testPatch = { "title": "Patch Test" };
 
-  const body = { "_initialChat": "s3의 비용 최적화 내용을 알려줘" }
-  useEffect(() => {
-    (async () => {
-      try {
-        const token = auth.user?.access_token;
-        const result = await axios.post("https://api-dev.gp.jssl.kr/threads", body, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-          
-        }, {withCredentials: true}).then((result) => {console.log(result.data)});
-      } catch (e) {
-        console.error(e);
-      }
-    })();
+  useEffect(()=> {
+    const axiosInstance = createAxiosInstance(auth);
+    //axiosInstance.post("/threads", testPost).then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
+    //axiosInstance.patch("/threads/5dd43dbb-b779-4405-ab75-75d2f89e64a6", testPatch).then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
+    axiosInstance.get("/threads").then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
+    //axiosInstance.delete("/threads/518dda3d-7e46-4ae9-8763-47de54661a69").then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
   }, [auth]);
 
   return (

@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
 import classNames from "classnames";
 
@@ -21,10 +21,17 @@ import ShowHiLinkView from "./components_ysh/Thread_hilinkview/Show_HilinkView"
 
 import vis from 'vis';
 
+import createAxiosInstance from "./API/createAxiosInstance.jsx";
+
+// spaceName : e998975d-1a5f-4e11-bbba-26b57fc7f459
+
+// ID: team.jssl.gp@gmail.com
+// PW: LqoTc&4zqgcJwcye9^wi
+
+
 function Thread() {
 
-
-
+  const {space_id} = useParams();
 
   ///// 너비 관련 컨트롤롤
   // 사이드바 닫기 컨트롤
@@ -40,8 +47,10 @@ function Thread() {
 
   // Space들에 대해 필요한 변수 및 함수
 
-  const spaceNameNow = data.forHiLinkView.spaceName;
+  const spaceNameNow = data.forHiLinkView.spaceName;  // 여기에서 space_id의 name을 얻어와서 대입하면 될듯
   const [spaceArr, setSpaceArr] = useState(data.forSpaceLists);
+
+
 
   // 나중에 이거 두개 합쳐야할듯
 

@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
 import Home from "./Home";
 import Thread from "./Thread";
+import ThreadBeta from "./Thread_beta";
 import Graph from "./Graph";
 import Act2ForTest from "./Act2ForTest";
 import Test from "./Test";
@@ -17,7 +18,8 @@ function App() {
     <BrowserRouter>
     <Routes>
       <Route path="/" element={<Home />} />
-      <Route path="/thread" element={<Thread />} />
+      <Route path="/threadview_beta" element={<ThreadBeta />} />
+      <Route path="/threadview/:space_id" element={<Thread />} />
       <Route path="/act2" element={<Act2ForTest />} />
       <Route path="/test" element={<Test />} />
       <Route path="/graph" element={<Graph />} />

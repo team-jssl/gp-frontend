@@ -4,8 +4,7 @@ function Home_card(props) {
   return (
     <div className="px-1 ml-6 " key={props.idx}>
       <div class="relative cursor-pointer dark:text-white">
-        <span class="absolute top-0 left-0 w-full h-full mt-2 ml-2 bg-indigo-200 rounded-lg dark:bg-gray-200"></span>
-        <div class="relative bg-white dark:bg-gray-800 border-2 border-indigo-300 dark:border-gray-300 rounded-lg hover:scale-105 transition duration-500">
+        <div class="relative bg-white dark:bg-gray-800 border-2 border-indigo-200 dark:border-gray-300 rounded-lg transition duration-300 ease-in-out hover:shadow-lg dark:hover:shadow-black/30">
           <div className="flex justify-end">
             <Kebab />
           </div>

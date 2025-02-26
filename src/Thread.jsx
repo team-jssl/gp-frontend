@@ -23,6 +23,11 @@ import vis from 'vis';
 
 import createAxiosInstance from "./API/createAxiosInstance.jsx";
 
+import { useAuth } from "react-oidc-context";
+
+import axios from "axios";
+
+
 // spaceName : e998975d-1a5f-4e11-bbba-26b57fc7f459
 
 // ID: team.jssl.gp@gmail.com
@@ -31,7 +36,12 @@ import createAxiosInstance from "./API/createAxiosInstance.jsx";
 
 function Thread() {
 
-  const {space_id} = useParams();
+  const auth = useAuth();
+  const navigate = useNavigate();
+
+  console.log(auth.user?.access_token);
+
+  const { space_id } = useParams();
 
   ///// 너비 관련 컨트롤롤
   // 사이드바 닫기 컨트롤
@@ -47,8 +57,25 @@ function Thread() {
 
   // Space들에 대해 필요한 변수 및 함수
 
-  const spaceNameNow = data.forHiLinkView.spaceName;  // 여기에서 space_id의 name을 얻어와서 대입하면 될듯
   const [spaceArr, setSpaceArr] = useState(data.forSpaceLists);
+  const [spaceNameNow, setSpaceNameNow] = useState();
+
+  useEffect(() => {
+    const axiosInstance = createAxiosInstance(auth);
+    axiosInstance.get("/spaces").then((result) => {
+
+      setSpaceArr(result.data); console.log(result.data);
+      // setSpaceArr의 결과가 바로 반영되지 않으므로, 일단result.data.find(...) 로 함     
+      console.log(result.data.find((element) => element.spaceId === space_id));
+      setSpaceNameNow((result.data.find((element) => element.spaceId === space_id)).title);
+
+    }).catch((e) => { console.log(e) });
+
+    //axiosInstance.post("/threads", testPost).then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
+    //axiosInstance.patch("/threads/5dd43dbb-b779-4405-ab75-75d2f89e64a6", testPatch).then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
+    //axiosInstance.get("/spaces").then((result)=>{setSpaceArr(result.data); console.log(result.data)}).catch((e)=>{console.log(e)});
+    //axiosInstance.delete("/threads/518dda3d-7e46-4ae9-8763-47de54661a69").then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
+  }, [auth]);
 
 
 
@@ -88,6 +115,12 @@ function Thread() {
 
 
 
+  const changeSpaceParam = (spaceId) => {
+    const newSpaceId = spaceId;
+    // 새로운 URL로 이동 (Params 변경)
+    navigate(`/threadview/${newSpaceId}`);
+  };
+
 
   return (
     <div className="background">
@@ -100,7 +133,7 @@ function Thread() {
           <ul class="dropdown-menu">
 
             {spaceArr.map(item => (
-              <li key={item.spaceID}><a class="dropdown-item" href="#">{item.spaceName}</a></li>
+              <li key={item.spaceId}><a class="dropdown-item" href="#" onClick={() => { changeSpaceParam(item.spaceId) }}>{item.title}</a></li>
             ))}
           </ul>
         </div>

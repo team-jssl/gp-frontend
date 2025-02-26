@@ -28,7 +28,11 @@ function Home() {
   const navigate = useNavigate();
 
   const goToThread = () => {
-    navigate("/thread");
+    navigate("/threadview/e998975d-1a5f-4e11-bbba-26b57fc7f459");
+  };
+
+  const goToThreadBeta = () => {
+    navigate("/threadview");
   };
 
   const goToGraph = () => {
@@ -57,6 +61,7 @@ function Home() {
 
         <div>
         <button onClick={goToThread}>Go to Thread</button>
+        <button onClick={goToThreadBeta}>Go to ThreadBeta</button>
         <button onClick={goToGraph}>Go to Graph</button>
         <button onClick={goToAct2}>Go to Act2</button>
         <button onClick={goToTest}>Go to Test</button>

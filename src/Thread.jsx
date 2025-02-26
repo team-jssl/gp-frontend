@@ -28,7 +28,7 @@ import { useAuth } from "react-oidc-context";
 import axios from "axios";
 
 
-// spaceName : e998975d-1a5f-4e11-bbba-26b57fc7f459
+// spaceId : b66aed52-9cb0-4e51-8587-1b295a026a44
 
 // ID: team.jssl.gp@gmail.com
 // PW: LqoTc&4zqgcJwcye9^wi
@@ -60,13 +60,18 @@ function Thread() {
   const [spaceArr, setSpaceArr] = useState(data.forSpaceLists);
   const [spaceNameNow, setSpaceNameNow] = useState();
 
+  //thread들에 대해 필요한 변수 및 함수
+  
+  const [threadArr, setThreadArr] = useState();
+
   useEffect(() => {
     const axiosInstance = createAxiosInstance(auth);
     axiosInstance.get("/spaces").then((result) => {
 
       setSpaceArr(result.data); console.log(result.data);
-      // setSpaceArr의 결과가 바로 반영되지 않으므로, 일단result.data.find(...) 로 함     
+      // setSpaceArr의 결과가 바로 반영되지 않으므로, 일단result.data.find(...) 로 함-
       console.log(result.data.find((element) => element.spaceId === space_id));
+      console.log(space_id);
       setSpaceNameNow((result.data.find((element) => element.spaceId === space_id)).title);
 
     }).catch((e) => { console.log(e) });
@@ -75,7 +80,7 @@ function Thread() {
     //axiosInstance.patch("/threads/5dd43dbb-b779-4405-ab75-75d2f89e64a6", testPatch).then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
     //axiosInstance.get("/spaces").then((result)=>{setSpaceArr(result.data); console.log(result.data)}).catch((e)=>{console.log(e)});
     //axiosInstance.delete("/threads/518dda3d-7e46-4ae9-8763-47de54661a69").then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
-  }, [auth]);
+  }, [auth, navigate]);
 
 
 

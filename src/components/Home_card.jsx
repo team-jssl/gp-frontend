@@ -10,7 +10,7 @@ function Home_card(props) {
           </div>
           <div className="p-2">
             <h5 className="p-1 mt-5 mb-0 truncate">
-              {props.txt} {props.idx + 1} 길이가 넘치면 ...으로 표시되지롱~
+              {props.txt}
             </h5>
           </div>
         </div>

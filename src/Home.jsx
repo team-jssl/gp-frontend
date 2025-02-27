@@ -8,22 +8,29 @@ import axios from "axios";
 import createAxiosInstance from "./API/createAxiosInstance.jsx";
 import { useNavigate } from "react-router-dom";
 
-
 function Home() {
   const auth = useAuth();
-  
+
   const testPost = { _initialChat: "킹콩캉콩" };
-  const testPatch = { "title": "Patch Test" };
+  const testPatch = { title: "Patch Test" };
+  let [threads, setThreads] = useState([]);
 
-
-    useEffect(()=> {
+  useEffect(() => {
     const axiosInstance = createAxiosInstance(auth);
     //axiosInstance.post("/threads", testPost).then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
     //axiosInstance.patch("/threads/5dd43dbb-b779-4405-ab75-75d2f89e64a6", testPatch).then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
-    axiosInstance.get("/threads").then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
+    axiosInstance
+      .get("/threads")
+      .then((result) => {
+        setThreads(result.data);
+      })
+      .catch((e) => {
+        console.log(e);
+      });
     //axiosInstance.delete("/threads/518dda3d-7e46-4ae9-8763-47de54661a69").then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
   }, [auth]);
 
+  console.log("스레드 조회 잘 왔나 볼까~~" + threads);
 
   const navigate = useNavigate();
 
@@ -56,10 +63,10 @@ function Home() {
         </div>
 
         <div>
-        <button onClick={goToThread}>Go to Thread</button>
-        <button onClick={goToGraph}>Go to Graph</button>
-        <button onClick={goToAct2}>Go to Act2</button>
-        <button onClick={goToTest}>Go to Test</button>
+          <button onClick={goToThread}>Go to Thread</button>
+          <button onClick={goToGraph}>Go to Graph</button>
+          <button onClick={goToAct2}>Go to Act2</button>
+          <button onClick={goToTest}>Go to Test</button>
         </div>
 
         {/* 최근 스레드 */}
@@ -72,9 +79,9 @@ function Home() {
             {/* grid */}
             <div>
               <div className="grid grid-cols-1 gap-4 px-5 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4">
-                {Array.from({ length: 4 }).map((_, idx) => (
+                {threads.map((thread, idx) => (
                   // card
-                  <Home_card idx={idx} txt="스레드"></Home_card>
+                  <Home_card key={thread.id} idx={idx} txt={thread.title}></Home_card>
                 ))}
               </div>
             </div>
@@ -105,7 +112,7 @@ function Home() {
             <div className=" flex-1 overflow-auto max-h-[300px]">
               <div className="grid grid-cols-1 gap-4 px-5 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4">
                 {Array.from({ length: 10 }).map((_, idx) => (
-                  <Home_card idx={idx} txt="스페이스"></Home_card>
+                  <Home_card idx={idx} txt="스페이스" ></Home_card>
                 ))}
               </div>
             </div>

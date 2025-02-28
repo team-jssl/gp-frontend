@@ -7,10 +7,20 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import createAxiosInstance from "./API/createAxiosInstance.jsx";
 import { useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { setAxiosInstance } from "./store.js";
 
 function After_Login() {
+  // 렌더링 후 axiosInstance 생성
   const auth = useAuth();
   const axiosInstance = createAxiosInstance(auth);
+
+  // 2025.02.28 (금) 업데이트 사항
+  // 생성한 axiosInstace를 dispatch(setAxiosInstace())를 통해 store.js에 저장
+  // 렌더링 될 때마다 하는 건 비효율적일 수 있으니 useEffect에 auth로 의존성 부여해서 하는게 나을지도
+  let dispatch = useDispatch();
+  dispatch(setAxiosInstance(axiosInstance));
+
   let [threads, setThreads] = useState([]);
 
   const testPost = { _initialChat: "킹콩캉콩" };

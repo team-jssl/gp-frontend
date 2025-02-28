@@ -46,7 +46,11 @@ function After_Login() {
   const navigate = useNavigate();
 
   const goToThread = () => {
-    navigate("/thread");
+    navigate("/threadview/123");
+  };
+
+  const goToThreadBeta = () => {
+    navigate("/threadview_beta");
   };
 
   const goToGraph = () => {
@@ -60,7 +64,7 @@ function After_Login() {
   const goToTest = () => {
     navigate("/test");
   };
-
+  
   return (
     <div className=" bg-neutral-100 w-screen min-h-screen flex flex-col">
       {/* navbar 영역 */}
@@ -75,11 +79,12 @@ function After_Login() {
 
         <div>
           <button onClick={goToThread}>Go to Thread</button>
+          <button onClick={goToThreadBeta}>Go to ThreadBeta</button>
           <button onClick={goToGraph}>Go to Graph</button>
           <button onClick={goToAct2}>Go to Act2</button>
           <button onClick={goToTest}>Go to Test</button>
         </div>
-
+        
         {/* 최근 스레드 */}
         <div className="px-5 flex flex-col ">
           <div className="bg-neutral-200 pt-3 pb-3 rounded-2xl">

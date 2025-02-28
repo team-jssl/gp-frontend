@@ -23,7 +23,13 @@ import vis from 'vis';
 
 import createAxiosInstance from "./API/createAxiosInstance.jsx";
 
-// spaceName : e998975d-1a5f-4e11-bbba-26b57fc7f459
+import { useAuth } from "react-oidc-context";
+
+import axios from "axios";
+
+import { motion } from "framer-motion";
+
+// spaceId : b66aed52-9cb0-4e51-8587-1b295a026a44
 
 // ID: team.jssl.gp@gmail.com
 // PW: LqoTc&4zqgcJwcye9^wi
@@ -31,12 +37,18 @@ import createAxiosInstance from "./API/createAxiosInstance.jsx";
 
 function Thread() {
 
-  const {space_id} = useParams();
+  const auth = useAuth();
+  const navigate = useNavigate();
+  console.log(auth);
+
+  console.log(auth.user?.access_token);
+
+  const { space_id } = useParams();
 
   ///// 너비 관련 컨트롤롤
   // 사이드바 닫기 컨트롤
 
-  const [sideBarOpened, setSideBarOpened] = useState(true);
+  const [isOpen, setIsOpen] = useState(true);
 
   const ChangeSideBar = (opened) => setSideBarOpened(!opened);
 
@@ -47,10 +59,47 @@ function Thread() {
 
   // Space들에 대해 필요한 변수 및 함수
 
-  const spaceNameNow = data.forHiLinkView.spaceName;  // 여기에서 space_id의 name을 얻어와서 대입하면 될듯
-  const [spaceArr, setSpaceArr] = useState(data.forSpaceLists);
+  //const [spaceArr, setSpaceArr] = useState(data.forSpaceLists);
+  const [spaceArr, setSpaceArr] = useState([]);
+  const [spaceNameNow, setSpaceNameNow] = useState();
+
+  //thread들에 대해 필요한 변수 및 함수
+  
+  const [threadArr, setThreadArr] = useState([]);
+
+  useEffect(() => {
+    const axiosInstance = createAxiosInstance(auth);
+    axiosInstance.get("/spaces").then((result) => {
+
+      setSpaceArr(result.data); console.log(result.data);
+      // setSpaceArr의 결과가 바로 반영되지 않으므로, 일단result.data.find(...) 로 함-
+      console.log(result.data.find((element) => element.spaceId === space_id));
+      console.log(space_id);
+      setSpaceNameNow((result.data.find((element) => element.spaceId === space_id)).title);
+
+    }).catch((e) => { console.log(e) });
+
+    //axiosInstance.post("/threads", testPost).then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
+    //axiosInstance.patch("/threads/5dd43dbb-b779-4405-ab75-75d2f89e64a6", testPatch).then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
+    //axiosInstance.get("/spaces").then((result)=>{setSpaceArr(result.data); console.log(result.data)}).catch((e)=>{console.log(e)});
+    //axiosInstance.delete("/threads/518dda3d-7e46-4ae9-8763-47de54661a69").then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
 
 
+
+  }, [auth, navigate]);
+
+useEffect(()=>{
+  const axiosInstance = createAxiosInstance(auth);
+  axiosInstance.get(`/threads?spaceId=${space_id}`).then((result) => {
+    console.log(space_id)
+    console.log(result.data);
+    setThreadArr(result.data);
+  }).catch((e) => { console.log(e) });
+
+},[space_id])
+
+
+  
 
   // 나중에 이거 두개 합쳐야할듯
 
@@ -88,6 +137,12 @@ function Thread() {
 
 
 
+  const changeSpaceParam = (spaceId) => {
+    const newSpaceId = spaceId;
+    // 새로운 URL로 이동 (Params 변경)
+    navigate(`/threadview/${newSpaceId}`);
+  };
+
 
   return (
     <div className="background">
@@ -100,7 +155,7 @@ function Thread() {
           <ul class="dropdown-menu">
 
             {spaceArr.map(item => (
-              <li key={item.spaceID}><a class="dropdown-item" href="#">{item.spaceName}</a></li>
+              <li key={item.spaceId}><a class="dropdown-item" href="#" onClick={() => { changeSpaceParam(item.spaceId) }}>{item.title}</a></li>
             ))}
           </ul>
         </div>
@@ -110,10 +165,12 @@ function Thread() {
 
       <div className="layout">
 
-        {
-          sideBarOpened === true &&
-          <div className="sideBarRec">
-
+      <motion.div
+          initial={false}
+          animate={{ maxWidth: isOpen ? "300px" : "0px", opacity: isOpen ? 1 : 0 }}
+          transition={{ duration: 0.3, ease: "easeInOut" }}
+          className="overflow-hidden sideBarRec"
+        >
             <div className="sideBar">
               <div className='closeSideBar'>
                 {/*<button type="button" class = "btn btn-secondary closeSideBarButton" onClick={() => ChangeSideBar(sideBarOpened)}>←</button>*/}
@@ -150,21 +207,20 @@ function Thread() {
                 <div className="threadEmpt" style={{ width: '5%', height: '100%' }}></div>
                 <div className="threadLists">
                   {
-                    data.forHiLinkView.threadNames.map(item => (<div key={item} className="threadList" >{item}</div>))
+                    threadArr.map(item => (<div key={item.threadId} className="threadList" >{item.title}</div>))
                   }
                 </div>
               </div>
 
             </div>
-          </div>
-        }
+            </motion.div>
 
 
 
-        <div className="threadViewRec">
+            <div className="threadViewRec">
           {
-            <button type="button" class="btn btn-secondary floating_" onClick={() => ChangeSideBar(sideBarOpened)}>
-              {sideBarOpened === true && "←"}{sideBarOpened === false && "→"}</button>
+            <button type="button" class="btn btn-secondary floating_" onClick={() => setIsOpen(!isOpen)}>
+              {isOpen === true && "←"}{isOpen === false && "→"}</button>
           }
 
           {/*Chat View*/}

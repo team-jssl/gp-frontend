@@ -1,10 +1,15 @@
 import React from "react";
 import { useState } from "react";
 import Home_delete_Modal from "./Home_delete_Modal";
+import { useSelector } from "react-redux";
 
 function Kebab() {
   let [dropdownOpen, setDropdownOpen] = useState(false);
   let [isModalOpen, setIsModalOpen] = useState(false); // 모달 상태 추가
+
+  // redux에서 axiosInstance 가져다가 쓰기
+  let axiosInstance = useSelector((state) => {return state.axiosInstance});
+
   return (
     <div className="flex justify-end">
       {/* Dropdown */}
@@ -39,7 +44,17 @@ function Kebab() {
         {/* 드롭다운 메뉴 */}
         {dropdownOpen && (
           <div className="absolute right-0 z-20 w-48 mt-2 overflow-hidden rounded-md shadow-xl bg-neutral-50">
-            <p className="flex items-center px-3 py-2 m-0 text-sm text-gray-800 hover:bg-gray-200">
+            <p className="flex items-center px-3 py-2 m-0 text-sm text-gray-800 hover:bg-gray-200"
+            // redux axiosInstance test code
+            onClick={()=>{axiosInstance
+              .get("/threads")
+              .then((result) => {
+                console.log(result.data);
+              })
+              .catch((e) => {
+                console.log(e);
+              });}}
+            >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"

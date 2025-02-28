@@ -1,5 +1,3 @@
-import { useNavigate } from "react-router-dom";
-
 import classNames from "classnames";
 
 import React from 'react';
@@ -21,15 +19,57 @@ import ShowHiLinkView from "./components_ysh/Thread_hilinkview/Show_HilinkView"
 
 import vis from 'vis';
 
+
+import createAxiosInstance from "./API/createAxiosInstance.jsx";
+
+import { useAuth } from "react-oidc-context";
+import { useNavigate, useParams } from "react-router-dom";
+
+
+import { motion } from "framer-motion";
+
+
+
 function ThreadBeta() {
 
 
-  
+  const auth = useAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const axiosInstance = createAxiosInstance(auth);
+
+
+    axiosInstance.post("/threads", { _initialChat: "뭐좀 물어볼게" }).then((result) => { console.log(result.data) }).catch((e) => { console.log(e) });
+    //axiosInstance.patch("/threads/5dd43dbb-b779-4405-ab75-75d2f89e64a6", testPatch).then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
+    //axiosInstance.get("/spaces").then((result)=>{setSpaceArr(result.data); console.log(result.data)}).catch((e)=>{console.log(e)});
+    //axiosInstance.delete("/threads/518dda3d-7e46-4ae9-8763-47de54661a69").then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
+
+  }, [auth, navigate]);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
   ///// 너비 관련 컨트롤롤
   // 사이드바 닫기 컨트롤
 
-  const [sideBarOpened, setSideBarOpened] = useState(true);
+  const [isOpen, setIsOpen] = useState(true);
 
   const ChangeSideBar = (opened) => setSideBarOpened(!opened);
 
@@ -101,61 +141,117 @@ function ThreadBeta() {
 
       <div className="layout">
 
-        {
-          sideBarOpened === true &&
-          <div className="sideBarRec">
 
-            <div className="sideBar">
-              <div className='closeSideBar'>
-                {/*<button type="button" class = "btn btn-secondary closeSideBarButton" onClick={() => ChangeSideBar(sideBarOpened)}>←</button>*/}
-              </div>
+        <motion.div
+          initial={false}
+          animate={{ maxWidth: isOpen ? "300px" : "0px", opacity: isOpen ? 1 : 0 }}
+          transition={{ duration: 0.3, ease: "easeInOut" }}
+          className="overflow-hidden sideBarRec"
+        >
 
-              <div className="sideSpaceRec">
-                <div className="sideSpaceName"> {spaceNameNow}
+
+            {/*<div className="sideBarRec">*/}
+
+              <div className="sideBar">
+                <div className='closeSideBar'>
+                  {/*<button type="button" class = "btn btn-secondary closeSideBarButton" onClick={() => ChangeSideBar(sideBarOpened)}>←</button>*/}
                 </div>
 
-                <div class="dropdown">
-                  <button class="btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                    <FontAwesomeIcon icon={faEllipsisV} size="x" style={{ justify_content: 'center', align_items: 'center' }} />
-                  </button>
-                  <ul class="dropdown-menu">
-                    <li><a class="dropdown-item" href="#">Action</a></li>
-                    <li><a class="dropdown-item" href="#">Another action</a></li>
-                    <li><a class="dropdown-item" href="#">Something else here</a></li>
-                  </ul>
+                <div className="sideSpaceRec">
+                  <div className="sideSpaceName"> {spaceNameNow}
+                  </div>
+
+                  <div class="dropdown">
+                    <button class="btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                      <FontAwesomeIcon icon={faEllipsisV} size="x" style={{ justify_content: 'center', align_items: 'center' }} />
+                    </button>
+                    <ul class="dropdown-menu">
+                      <li><a class="dropdown-item" href="#">Action</a></li>
+                      <li><a class="dropdown-item" href="#">Another action</a></li>
+                      <li><a class="dropdown-item" href="#">Something else here</a></li>
+                    </ul>
+                  </div>
                 </div>
-              </div>
 
-              <div className="findTextRec">
-                <div className="findTextTab">
-                  <div classNAme="emptyBoxForFindTab"></div>
-                  <input className="inputText_f"></input>
-                  <button className="findTextButton">
-                    <FontAwesomeIcon icon={faMagnifyingGlass} size="x" style={{ justify_content: 'center', align_items: 'center' }} />
-                  </button>
+                <div className="findTextRec">
+                  <div className="findTextTab">
+                    <div classNAme="emptyBoxForFindTab"></div>
+                    <input className="inputText_f"></input>
+                    <button className="findTextButton">
+                      <FontAwesomeIcon icon={faMagnifyingGlass} size="x" style={{ justify_content: 'center', align_items: 'center' }} />
+                    </button>
+                  </div>
                 </div>
-              </div>
 
 
-              <div className="threadRec">
-                <div className="threadEmpt" style={{ width: '5%', height: '100%' }}></div>
-                <div className="threadLists">
-                  {
-                    data.forHiLinkView.threadNames.map(item => (<div key={item} className="threadList" >{item}</div>))
-                  }
+                <div className="threadRec">
+                  <div className="threadEmpt" style={{ width: '5%', height: '100%' }}></div>
+                  <div className="threadLists">
+                    {
+                      data.forHiLinkView.threadNames.map(item => (<div key={item} className="threadList" >{item}</div>))
+                    }
+                  </div>
                 </div>
-              </div>
 
-            </div>
-          </div>
-        }
+              </div>
+            {/*</div>*/}
+
+
+        </motion.div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
         <div className="threadViewRec">
           {
-            <button type="button" class="btn btn-secondary floating_" onClick={() => ChangeSideBar(sideBarOpened)}>
-              {sideBarOpened === true && "←"}{sideBarOpened === false && "→"}</button>
+            <button type="button" class="btn btn-secondary floating_" onClick={() => setIsOpen(!isOpen)}>
+              {isOpen === true && "←"}{isOpen === false && "→"}</button>
           }
 
           {/*Chat View*/}

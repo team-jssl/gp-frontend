@@ -28,11 +28,11 @@ function Home() {
   const navigate = useNavigate();
 
   const goToThread = () => {
-    navigate("/threadview/b66aed52-9cb0-4e51-8587-1b295a026a44");
+    navigate("/threadview/51810d23-723a-4acb-aca9-bb89c4b8e851");
   };
 
   const goToThreadBeta = () => {
-    navigate("/threadview");
+    navigate("threadview_beta");
   };
 
   const goToGraph = () => {

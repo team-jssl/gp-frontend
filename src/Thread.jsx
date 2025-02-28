@@ -27,6 +27,7 @@ import { useAuth } from "react-oidc-context";
 
 import axios from "axios";
 
+import { motion } from "framer-motion";
 
 // spaceId : b66aed52-9cb0-4e51-8587-1b295a026a44
 
@@ -38,6 +39,7 @@ function Thread() {
 
   const auth = useAuth();
   const navigate = useNavigate();
+  console.log(auth);
 
   console.log(auth.user?.access_token);
 
@@ -46,7 +48,7 @@ function Thread() {
   ///// 너비 관련 컨트롤롤
   // 사이드바 닫기 컨트롤
 
-  const [sideBarOpened, setSideBarOpened] = useState(true);
+  const [isOpen, setIsOpen] = useState(true);
 
   const ChangeSideBar = (opened) => setSideBarOpened(!opened);
 
@@ -57,12 +59,13 @@ function Thread() {
 
   // Space들에 대해 필요한 변수 및 함수
 
-  const [spaceArr, setSpaceArr] = useState(data.forSpaceLists);
+  //const [spaceArr, setSpaceArr] = useState(data.forSpaceLists);
+  const [spaceArr, setSpaceArr] = useState([]);
   const [spaceNameNow, setSpaceNameNow] = useState();
 
   //thread들에 대해 필요한 변수 및 함수
   
-  const [threadArr, setThreadArr] = useState();
+  const [threadArr, setThreadArr] = useState([]);
 
   useEffect(() => {
     const axiosInstance = createAxiosInstance(auth);
@@ -80,9 +83,23 @@ function Thread() {
     //axiosInstance.patch("/threads/5dd43dbb-b779-4405-ab75-75d2f89e64a6", testPatch).then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
     //axiosInstance.get("/spaces").then((result)=>{setSpaceArr(result.data); console.log(result.data)}).catch((e)=>{console.log(e)});
     //axiosInstance.delete("/threads/518dda3d-7e46-4ae9-8763-47de54661a69").then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
+
+
+
   }, [auth, navigate]);
 
+useEffect(()=>{
+  const axiosInstance = createAxiosInstance(auth);
+  axiosInstance.get(`/threads?spaceId=${space_id}`).then((result) => {
+    console.log(space_id)
+    console.log(result.data);
+    setThreadArr(result.data);
+  }).catch((e) => { console.log(e) });
 
+},[space_id])
+
+
+  
 
   // 나중에 이거 두개 합쳐야할듯
 
@@ -148,10 +165,12 @@ function Thread() {
 
       <div className="layout">
 
-        {
-          sideBarOpened === true &&
-          <div className="sideBarRec">
-
+      <motion.div
+          initial={false}
+          animate={{ maxWidth: isOpen ? "300px" : "0px", opacity: isOpen ? 1 : 0 }}
+          transition={{ duration: 0.3, ease: "easeInOut" }}
+          className="overflow-hidden sideBarRec"
+        >
             <div className="sideBar">
               <div className='closeSideBar'>
                 {/*<button type="button" class = "btn btn-secondary closeSideBarButton" onClick={() => ChangeSideBar(sideBarOpened)}>←</button>*/}
@@ -188,21 +207,20 @@ function Thread() {
                 <div className="threadEmpt" style={{ width: '5%', height: '100%' }}></div>
                 <div className="threadLists">
                   {
-                    data.forHiLinkView.threadNames.map(item => (<div key={item} className="threadList" >{item}</div>))
+                    threadArr.map(item => (<div key={item.threadId} className="threadList" >{item.title}</div>))
                   }
                 </div>
               </div>
 
             </div>
-          </div>
-        }
+            </motion.div>
 
 
 
-        <div className="threadViewRec">
+            <div className="threadViewRec">
           {
-            <button type="button" class="btn btn-secondary floating_" onClick={() => ChangeSideBar(sideBarOpened)}>
-              {sideBarOpened === true && "←"}{sideBarOpened === false && "→"}</button>
+            <button type="button" class="btn btn-secondary floating_" onClick={() => setIsOpen(!isOpen)}>
+              {isOpen === true && "←"}{isOpen === false && "→"}</button>
           }
 
           {/*Chat View*/}

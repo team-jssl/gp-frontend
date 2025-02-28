@@ -1,24 +1,29 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './App.jsx'
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import "./index.css";
+import App from "./App.jsx";
 import { AuthProvider } from "react-oidc-context";
 import ReactDOM from "react-dom/client";
+import { Provider } from "react-redux";
+import store from "./store.js";
 
 const cognitoAuthConfig = {
-  authority: "https://cognito-idp.ap-northeast-2.amazonaws.com/ap-northeast-2_hNEaaR4x3",
+  authority:
+    "https://cognito-idp.ap-northeast-2.amazonaws.com/ap-northeast-2_hNEaaR4x3",
   client_id: "52cd73hi67cb3a86kl0e6gqgov",
   /* merge할때 : 위 주석 제거 , test할때 : 아래 주석 제거 */
-  redirect_uri: "https://gp.jssl.kr/", 
+  redirect_uri: "https://gp.jssl.kr/",
   //redirect_uri: "http://localhost:5173/",
   response_type: "code",
   scope: "email openid profile",
 };
 
-createRoot(document.getElementById('root')).render(
+createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <AuthProvider {...cognitoAuthConfig}>
-      <App />
-    </AuthProvider>
-  </StrictMode>,
-)
+    <Provider store={store}>
+      <AuthProvider {...cognitoAuthConfig}>
+        <App />
+      </AuthProvider>
+    </Provider>
+  </StrictMode>
+);

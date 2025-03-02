@@ -41,7 +41,17 @@ function After_Login() {
     //axiosInstance.delete("/threads/518dda3d-7e46-4ae9-8763-47de54661a69").then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
   }, []);
 
-  console.log("스레드 조회 잘 왔나 볼까~~" + threads);
+  // console.log("스레드 조회 잘 왔나 볼까~~");
+  // threads.map((a, i) => (console.log(a)));
+
+  const handleDelete = (threadId) => {
+    axiosInstance
+      .delete(`/threads/${threadId}`)
+      .then(() => {
+        setThreads((prevThreads) => prevThreads.filter((thread) => thread.threadId !== threadId));
+      })
+      .catch((e) => console.log(e));
+  };
 
   const navigate = useNavigate();
 
@@ -97,7 +107,7 @@ function After_Login() {
               <div className="grid grid-cols-1 gap-4 px-5 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4">
                 {threads.map((thread, idx) => (
                   // card
-                  <Home_card key={thread.id} idx={idx} txt={thread.title}></Home_card>
+                  <Home_card threadId={thread.threadId} key={idx} txt={thread.title} handleDelete={handleDelete}></Home_card>
                 ))}
               </div>
             </div>

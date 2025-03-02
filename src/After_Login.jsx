@@ -2,9 +2,9 @@ import React from "react";
 import Home_navbar from "./components/Home_navbar.jsx";
 import Home_querybar from "./components/Home_querybar.jsx";
 import Home_card from "./components/Home_card.jsx";
+import Home_input_box from "./components/Home_input_box.jsx";
 import { useAuth } from "react-oidc-context";
 import { useEffect, useState } from "react";
-import axios from "axios";
 import createAxiosInstance from "./API/createAxiosInstance.jsx";
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
@@ -53,6 +53,22 @@ function After_Login() {
       .catch((e) => console.log(e));
   };
 
+  const handleEdit = (threadId, newTitle) => {
+    const patchData = { title: newTitle };
+  
+    axiosInstance
+      .patch(`/threads/${threadId}`, patchData)
+      .then(() => {
+        setThreads((prevThreads) =>
+          prevThreads.map((thread) =>
+            thread.threadId === threadId ? { ...thread, title: newTitle } : thread
+          )
+        );
+      })
+      .catch((e) => console.log(e));
+  };
+  
+
   const navigate = useNavigate();
 
   const goToThread = () => {
@@ -87,6 +103,8 @@ function After_Login() {
           <Home_querybar />
         </div>
 
+        <Home_input_box></Home_input_box>
+
         <div>
           <button onClick={goToThread}>Go to Thread</button>
           <button onClick={goToThreadBeta}>Go to ThreadBeta</button>
@@ -107,7 +125,7 @@ function After_Login() {
               <div className="grid grid-cols-1 gap-4 px-5 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4">
                 {threads.map((thread, idx) => (
                   // card
-                  <Home_card threadId={thread.threadId} key={idx} txt={thread.title} handleDelete={handleDelete}></Home_card>
+                  <Home_card threadId={thread.threadId} key={idx} txt={thread.title} handleDelete={handleDelete} handleEdit={handleEdit}></Home_card>
                 ))}
               </div>
             </div>

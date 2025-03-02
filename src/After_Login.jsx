@@ -71,7 +71,7 @@ function After_Login() {
   const navigate = useNavigate();
 
   const goToThread = () => {
-    navigate("/threadview/123");
+    navigate("/threadview/b66aed52-9cb0-4e51-8587-1b295a026a44");
   };
 
   const goToThreadBeta = () => {

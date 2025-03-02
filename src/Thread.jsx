@@ -34,48 +34,69 @@ import { motion } from "framer-motion";
 // ID: team.jssl.gp@gmail.com
 // PW: LqoTc&4zqgcJwcye9^wi
 
+//const testPost = { _initialChat: "킹콩캉콩" };
+//axiosInstance.post("/threads", testPost).then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
+//const testPatch = { title: "Patch Test" };
+//axiosInstance.patch("/threads/5dd43dbb-b779-4405-ab75-75d2f89e64a6", testPatch).then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
+//axiosInstance.get("/spaces").then((result)=>{setSpaceArr(result.data); console.log(result.data)}).catch((e)=>{console.log(e)});
+//axiosInstance.delete("/threads/518dda3d-7e46-4ae9-8763-47de54661a69").then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
+
 
 function Thread() {
 
   const auth = useAuth();
   const navigate = useNavigate();
   console.log(auth);
-
   console.log(auth.user?.access_token);
-
   const { space_id } = useParams();
 
-  ///// 너비 관련 컨트롤롤
+  ///// 너비 관련 컨트롤
   // 사이드바 닫기 컨트롤
 
   const [isOpen, setIsOpen] = useState(true);
-
   const ChangeSideBar = (opened) => setSideBarOpened(!opened);
-
   const ChangeFlexPercentOfSideBar = (opened, percent) => {
     if (opened) return percent
     else return 0
   }
 
-  // Space들에 대해 필요한 변수 및 함수
-
-  //const [spaceArr, setSpaceArr] = useState(data.forSpaceLists);
+  // Space 관련
   const [spaceArr, setSpaceArr] = useState([]);
   const [spaceNameNow, setSpaceNameNow] = useState();
+  const [spaceNameModify, setSpaceNameModify] = useState(false);
+  const spaceNameinputRef = useRef(null);
 
-  //thread들에 대해 필요한 변수 및 함수
-  
+  const ModifyNewSpaceName = () => {
+    console.log(spaceNameModify)
+
+    // patch를 함 -> 결괏값을 받아옴 -> 
+    const axiosInstance = createAxiosInstance(auth);
+
+    if (spaceNameinputRef.current) {
+      const inputValue = spaceNameinputRef.current.value; // 입력된 값
+      const patchInput = { title: inputValue };
+      console.log(inputValue);
+      axiosInstance.patch(`/spaces/${space_id}`, patchInput).then((result) => { console.log(result.data) }).catch((e) => { console.log(e) });
+      spaceNameinputRef.current.value = ""; // 전송 후 input 초기화
+      setSpaceNameNow(inputValue);
+    }
+    setSpaceNameModify(false);
+  }
+
+  //thread 관련
   const [threadArr, setThreadArr] = useState([]);
+  const [modifyThreadArr, setModifyThreadArr] = useState([]);
 
+  // space_id 정보 새롭게 가져오기
   useEffect(() => {
     const axiosInstance = createAxiosInstance(auth);
     axiosInstance.get("/spaces").then((result) => {
 
       setSpaceArr(result.data); console.log(result.data);
       // setSpaceArr의 결과가 바로 반영되지 않으므로, 일단result.data.find(...) 로 함-
+      setSpaceNameNow(result.data.find((element) => element.spaceId === space_id).title)
       console.log(result.data.find((element) => element.spaceId === space_id));
       console.log(space_id);
-      setSpaceNameNow((result.data.find((element) => element.spaceId === space_id)).title);
 
     }).catch((e) => { console.log(e) });
 
@@ -88,49 +109,50 @@ function Thread() {
 
   }, [auth, navigate]);
 
-useEffect(()=>{
-  const axiosInstance = createAxiosInstance(auth);
-  axiosInstance.get(`/threads?spaceId=${space_id}`).then((result) => {
-    console.log(space_id)
-    console.log(result.data);
-    setThreadArr(result.data);
-  }).catch((e) => { console.log(e) });
+  // space_id에 대응하는 thread들 불러오기
+  useEffect(() => {
+    const axiosInstance = createAxiosInstance(auth);
+    axiosInstance.get(`/threads?spaceId=${space_id}`).then((result) => {
+      console.log(`space_id: ${space_id}`)
+      console.log(result.data);
+      setThreadArr(result.data);
 
-},[space_id])
+      setModifyThreadArr(
+        Array.from({ length: result.data.length }, (_, i) =>
+          ({ Thread_id: result.data[i].threadId, modifyThreadTitle: false }))
+      );
+      //console.log(modifyThreadArr);
+
+    }).catch((e) => { console.log(e) });
+
+  }, [space_id, spaceNameModify])
 
 
-  
-
-  // 나중에 이거 두개 합쳐야할듯
-
-  const [hiLinks, setHiLinks] = useState(
-    data.forHiLinkView.data
-  )
+  /*SpaceNameModify가 true-> false로 바꼈을 때 spaceName fatch하기.*/
+  useEffect(() => {
+    console.log("spaceNameModify 바뀜뀜")
 
 
-  // 하이링크뷰, 그래프뷰 중 무엇을 선택할지의 결정을 위한 변수와 함수
+  }, [spaceNameModify])
+
+  const [hiLinks, setHiLinks] = useState(data.forHiLinkView.data)
+
+  // 하이링크뷰, 그래프뷰 결정 관련
   const [hiLinkOrGraphView, sethiLinkOrGraphView] = useState("HiLink");
-
   const colorEventOfSelectingThreadOrGraphView = (my, what) => {
     if (my == what) {
       return "#ccc";
     }
     else return "white";
   };
-
   const selectThreadOrGraphView = (name) => {
     sethiLinkOrGraphView(name);
   };
 
-
-  // questionInput에 대한 처리를 위한 변수와 함수
+  // questionInput 관련
   const [questionInputValue, setquestioninputValue] = useState("");
   const [qnAPairArr, setqnAPairArr] = useState(data.forHiLinkView.chats); // 나중에, 이전의 기록들을 []에 로드해와야 할듯.
-
-
-
   // Hilink의 modify를 위한 변수 추가
-
   const [modifyHiLinkArr, SetModifyHiLinkArr] = useState(Array.from({ length: data.forHiLinkView.data.length }, (_, i) => ({ hilink_id: hiLinks[i].hilinkId, modifyContentMode: false, modifyTitleMode: false })));
 
   // Hilink의 expand 효과를 위한 변수 추가
@@ -155,7 +177,7 @@ useEffect(()=>{
           <ul class="dropdown-menu">
 
             {spaceArr.map(item => (
-              <li key={item.spaceId}><a class="dropdown-item" href="#" onClick={() => { changeSpaceParam(item.spaceId) }}>{item.title}</a></li>
+              <li key={item.spaceId}><a class="dropdown-item" onClick={() => { changeSpaceParam(item.spaceId) }}>{item.title}</a></li>
             ))}
           </ul>
         </div>
@@ -165,59 +187,91 @@ useEffect(()=>{
 
       <div className="layout">
 
-      <motion.div
+        <motion.div
           initial={false}
           animate={{ maxWidth: isOpen ? "300px" : "0px", opacity: isOpen ? 1 : 0 }}
           transition={{ duration: 0.3, ease: "easeInOut" }}
           className="overflow-hidden sideBarRec"
         >
-            <div className="sideBar">
-              <div className='closeSideBar'>
-                {/*<button type="button" class = "btn btn-secondary closeSideBarButton" onClick={() => ChangeSideBar(sideBarOpened)}>←</button>*/}
-              </div>
+          <div className="sideBar">
+            <div className='closeSideBar'>
+              {/*<button type="button" class = "btn btn-secondary closeSideBarButton" onClick={() => ChangeSideBar(sideBarOpened)}>←</button>*/}
+            </div>
 
-              <div className="sideSpaceRec">
-                <div className="sideSpaceName"> {spaceNameNow}
-                </div>
+            <div className="sideSpaceRec">
 
-                <div class="dropdown">
-                  <button class="btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                    <FontAwesomeIcon icon={faEllipsisV} size="x" style={{ justify_content: 'center', align_items: 'center' }} />
-                  </button>
-                  <ul class="dropdown-menu">
-                    <li><a class="dropdown-item" href="#">Action</a></li>
-                    <li><a class="dropdown-item" href="#">Another action</a></li>
-                    <li><a class="dropdown-item" href="#">Something else here</a></li>
-                  </ul>
-                </div>
-              </div>
+              {spaceNameModify === false &&
+                <>
+                  <div className="sideSpaceName">
+                    {spaceNameNow}
+                  </div>
 
-              <div className="findTextRec">
-                <div className="findTextTab">
-                  <div classNAme="emptyBoxForFindTab"></div>
-                  <input className="inputText_f"></input>
-                  <button className="findTextButton">
-                    <FontAwesomeIcon icon={faMagnifyingGlass} size="x" style={{ justify_content: 'center', align_items: 'center' }} />
-                  </button>
-                </div>
-              </div>
+                  <div class="dropdown">
+                    <button class="btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                      <FontAwesomeIcon icon={faEllipsisV} size="x" style={{ justify_content: 'center', align_items: 'center' }} />
+                    </button>
+                    <ul class="dropdown-menu">
+                      <li onClick={() => { setSpaceNameModify(true); }} ><a class="dropdown-item">Rename</a></li>
+                      <li onClick={() => {
+                        const axiosInstance = createAxiosInstance(auth);
+                        axiosInstance.delete(`/spaces/${space_id}`).then((result) => {
+                          console.log(result)
+                          console.log('delete')
+                          if (spaceArr.length === 1) {
+                            //홈으로
+                            console.log('1')
+                            navigate("/");
+                          }
+                          else if (spaceArr[0].spaceId === space_id) {
+                            console.log('2')
+                            changeSpaceParam(spaceArr[1].spaceId);
+                          }
+                          else {
+                            console.log('3')
+                            changeSpaceParam(spaceArr[0].spaceId);
+                          }
+                        }).catch((e) => { console.log(e) });
+                      }}><a class="dropdown-item">Delete</a></li>
+                      <li><a class="dropdown-item">Something else here</a></li>
+                    </ul>
+                  </div>
+                </>
+              }
+
+              {spaceNameModify === true && <input onBlur={ModifyNewSpaceName}
+                onKeyDown={(e) => { if (e.key === 'Enter') ModifyNewSpaceName() }}
+                ref={spaceNameinputRef} className="sideSpaceName"></input>}
 
 
-              <div className="threadRec">
-                <div className="threadEmpt" style={{ width: '5%', height: '100%' }}></div>
-                <div className="threadLists">
-                  {
-                    threadArr.map(item => (<div key={item.threadId} className="threadList" >{item.title}</div>))
-                  }
-                </div>
-              </div>
 
             </div>
-            </motion.div>
+
+            <div className="findTextRec">
+              <div className="findTextTab">
+                <div classNAme="emptyBoxForFindTab"></div>
+                <input className="inputText_f"></input>
+                <button className="findTextButton">
+                  <FontAwesomeIcon icon={faMagnifyingGlass} size="x" style={{ justify_content: 'center', align_items: 'center' }} />
+                </button>
+              </div>
+            </div>
+
+
+            <div className="threadRec">
+              <div className="threadEmpt" style={{ width: '5%', height: '100%' }}></div>
+              <div className="threadLists">
+                {
+                  threadArr.map(item => (<div key={item.threadId} className="threadList" >{item.title}</div>))
+                }
+              </div>
+            </div>
+
+          </div>
+        </motion.div>
 
 
 
-            <div className="threadViewRec">
+        <div className="threadViewRec">
           {
             <button type="button" class="btn btn-secondary floating_" onClick={() => setIsOpen(!isOpen)}>
               {isOpen === true && "←"}{isOpen === false && "→"}</button>

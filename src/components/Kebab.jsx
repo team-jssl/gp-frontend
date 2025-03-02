@@ -3,7 +3,7 @@ import { useState } from "react";
 import Home_delete_Modal from "./Home_delete_Modal";
 import { useSelector } from "react-redux";
 
-function Kebab() {
+function Kebab(props) {
   let [dropdownOpen, setDropdownOpen] = useState(false);
   let [isModalOpen, setIsModalOpen] = useState(false); // 모달 상태 추가
 
@@ -92,7 +92,7 @@ function Kebab() {
       </div>
 
       {isModalOpen && (
-        <Home_delete_Modal closeModal={() => setIsModalOpen(false)} />
+        <Home_delete_Modal closeModal={() => setIsModalOpen(false)} handleDelete={props.handleDelete} threadId={props.threadId}/>
       )}
 
     </div>

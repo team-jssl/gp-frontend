@@ -2,7 +2,6 @@ import React from "react";
 import Home_navbar from "./components/Home_navbar.jsx";
 import Home_querybar from "./components/Home_querybar.jsx";
 import Home_card from "./components/Home_card.jsx";
-import Home_input_box from "./components/Home_input_box.jsx";
 import { useAuth } from "react-oidc-context";
 import { useEffect, useState } from "react";
 import createAxiosInstance from "./API/createAxiosInstance.jsx";

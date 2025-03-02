@@ -1,4 +1,8 @@
-function Home_delete_Modal({ closeModal }) {
+function Home_delete_Modal({ closeModal, handleDelete, threadId }) {
+  const handleDeleteClick = () => {
+    handleDelete(threadId); // 전달된 `onConfirm` 함수 호출
+    closeModal(); // 모달 닫기
+  };
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
         <div className="w-64 p-4 shadow-lg bg-neutral-700 rounded-2xl dark:bg-gray-800">
@@ -20,6 +24,7 @@ function Home_delete_Modal({ closeModal }) {
               <div
                 type="button"
                 className="w-full px-4 py-2 text-base font-semibold text-center text-white transition duration-200 ease-in bg-red-500 rounded-lg shadow-md"
+                onClick={handleDeleteClick}
               >
                 삭제
               </div>

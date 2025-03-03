@@ -66,7 +66,7 @@ function Thread() {
   const [spaceNameModify, setSpaceNameModify] = useState(false);
   const spaceNameinputRef = useRef(null);
 
-  const ModifyNewSpaceName = () => {
+  const ModifyNewSpaceName = async () => {
     console.log(spaceNameModify)
 
     // patch를 함 -> 결괏값을 받아옴 -> 
@@ -76,11 +76,18 @@ function Thread() {
       const inputValue = spaceNameinputRef.current.value; // 입력된 값
       const patchInput = { title: inputValue };
       console.log(inputValue);
-      axiosInstance.patch(`/spaces/${space_id}`, patchInput).then((result) => { console.log(result.data) }).catch((e) => { console.log(e) });
+      await axiosInstance.patch(`/spaces/${space_id}`, patchInput).then((result) => { console.log(result.data) }).catch((e) => { console.log(e) });
       spaceNameinputRef.current.value = ""; // 전송 후 input 초기화
       setSpaceNameNow(inputValue);
+
+      await axiosInstance.get(`/spaces`).then((result) => {
+        console.log(result.data);
+        setSpaceArr(result.data);
+      }).catch((e) => { console.log(e) }); 
+
+      setSpaceNameModify(false);
     }
-    setSpaceNameModify(false);
+
   }
 
   //thread 관련

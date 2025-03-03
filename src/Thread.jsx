@@ -85,7 +85,35 @@ function Thread() {
 
   //thread 관련
   const [threadArr, setThreadArr] = useState([]);
-  const [modifyThreadArr, setModifyThreadArr] = useState([]);
+  const [modifiedThread, setModifiedThread] = useState(({ modifying: false, ThreadId: 0 }));
+  const ThreadNameinputRef = useRef(null);
+
+  const ModifyNewThreadName = async (threadId) => {
+    const axiosInstance = createAxiosInstance(auth);
+
+    if (ThreadNameinputRef.current) {
+      const inputValue = ThreadNameinputRef.current.value; // 입력된 값
+      const patchInput = { title: inputValue };
+      console.log(inputValue);
+      await axiosInstance.patch(`/threads/${threadId}`, patchInput).then((result) => {
+        console.log(result.data)
+        ThreadNameinputRef.current.value = ""; // 전송 후 input 초기화
+      })
+        .catch((e) => { console.log(e) });
+
+      await axiosInstance.get(`/threads?spaceId=${space_id}`).then((result) => {
+        console.log(`space_id: ${space_id}`)
+        console.log(result.data);
+        setThreadArr(result.data);
+
+        setModifiedThread(({ modifying: false, modifyId: 0 }))
+        //console.log(modifyThreadArr);
+
+      }).catch((e) => { console.log(e) });
+
+    }
+
+  }
 
   // space_id 정보 새롭게 가져오기
   useEffect(() => {
@@ -117,10 +145,7 @@ function Thread() {
       console.log(result.data);
       setThreadArr(result.data);
 
-      setModifyThreadArr(
-        Array.from({ length: result.data.length }, (_, i) =>
-          ({ Thread_id: result.data[i].threadId, modifyThreadTitle: false }))
-      );
+      setModifiedThread(({ modifying: false, modifyId: 0 }))
       //console.log(modifyThreadArr);
 
     }).catch((e) => { console.log(e) });
@@ -199,7 +224,7 @@ function Thread() {
             </div>
 
             <div className="sideSpaceRec">
-
+              {/* Space modifying */}
               {spaceNameModify === false &&
                 <>
                   <div className="sideSpaceName">
@@ -237,10 +262,11 @@ function Thread() {
                   </div>
                 </>
               }
-
+              {/* Space not modifying*/}
               {spaceNameModify === true && <input onBlur={ModifyNewSpaceName}
                 onKeyDown={(e) => { if (e.key === 'Enter') ModifyNewSpaceName() }}
-                ref={spaceNameinputRef} className="sideSpaceName"></input>}
+                ref={spaceNameinputRef} className="sideSpaceName"></input>
+              }
 
 
 
@@ -261,8 +287,56 @@ function Thread() {
               <div className="threadEmpt" style={{ width: '5%', height: '100%' }}></div>
               <div className="threadLists">
                 {
-                  threadArr.map(item => (<div key={item.threadId} className="threadList" >{item.title}</div>))
+                  threadArr.map(item => (
+
+                    <>
+                      {/* Thread modifying */}
+                      {((modifiedThread.modifying === false) || (modifiedThread.modifying === true && modifiedThread.ThreadId !== item.threadId)) &&
+                        <>
+                          <div className="threadListRec">
+                            <div key={item.threadId} className="threadList" >{item.title}</div>
+                            <div class="dropdown">
+                              <button class="btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <FontAwesomeIcon icon={faEllipsisV} size="x" style={{ justify_content: 'center', align_items: 'center' }} />
+                              </button>
+                              <ul class="dropdown-menu">
+                                <li onClick={() => { setModifiedThread(({ modifying: true, ThreadId: item.threadId })) }} ><a class="dropdown-item">Rename</a></li>
+                                <li onClick={async () => {
+
+                                  const axiosInstance = createAxiosInstance(auth);
+                                  await axiosInstance.delete(`/threads/${item.threadId}`).then((result) => {
+                                    console.log(result)
+                                    console.log('delete')
+                                  }).catch((e) => { console.log(e) });
+
+                                  await axiosInstance.get(`/threads?spaceId=${space_id}`).then((result) => {
+                                    console.log(result.data);
+                                    setThreadArr(result.data);
+
+                                  })
+
+                                }}><a class="dropdown-item">Delete</a></li>
+                                <li><a class="dropdown-item">Something else here</a></li>
+                              </ul>
+                            </div>
+                          </div>
+                        </>
+                      }
+                      {/* Thread not modifying */}
+                      {modifiedThread.modifying === true && modifiedThread.ThreadId === item.threadId &&
+                        <input onBlur={() => { ModifyNewThreadName(item.threadId) }}
+                          onKeyDown={(e) => { if (e.key === 'Enter') { ModifyNewThreadName(item.threadId); console.log("why") } }}
+                          ref={ThreadNameinputRef} className="threadList"></input>
+                      }
+
+                    </>
+                  ))
                 }
+
+
+
+
+
               </div>
             </div>
 

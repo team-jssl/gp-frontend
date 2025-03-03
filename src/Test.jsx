@@ -40,15 +40,27 @@ function GetThreadsFromSpaceName(auth, spaceName) {
 
 }
 
+//axiosInstance.post("/threads", testPost).then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
+//axiosInstance.patch("/threads/5dd43dbb-b779-4405-ab75-75d2f89e64a6", testPatch).then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
+//axiosInstance.get("/spaces").then((result)=>{setSpaceArr(result.data); console.log(result.data)}).catch((e)=>{console.log(e)});
+//axiosInstance.delete("/threads/518dda3d-7e46-4ae9-8763-47de54661a69").then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
 
 
 function Test() {
   const auth = useAuth();
-  const axiosInstance = createAxiosInstance(auth);
-  const testPost = { title: "오늘의 운세" };
-  axiosInstance.post("/spaces", testPost).then((result) => { console.log(result.data) }).catch((e) => { console.log(e) });
+  
 
 
+  useEffect(()=>{
+    const axiosInstance = createAxiosInstance(auth);
+    //const testPost = {"_initialChat": "웹소켓이 뭐야?"};
+    //axiosInstance.post("/threads", testPost).then((result) => { console.log(result.data) }).catch((e) => { console.log(e) });
+    axiosInstance.get("/threads/60484c0d-3c13-4c3f-9e92-10911e9ebd27/chats").then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
+  },[auth])
+  
+
+  //axiosInstance.get("/threads/921250af-3e3e-452e-b96f-9e160ed39c98").then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
+  //axiosInstance.get("/threads/921250af-3e3e-452e-b96f-9e160ed39c98/chats").then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
 
 
   return (

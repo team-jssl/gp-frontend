@@ -1,4 +1,4 @@
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 import classNames from "classnames";
 
@@ -49,6 +49,10 @@ function Thread() {
   console.log(auth);
   console.log(auth.user?.access_token);
   const { space_id } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const thread_id = searchParams.get("thread_id");
+  const view_mode = searchParams.get("view_mode");
+
 
   ///// 너비 관련 컨트롤
   // 사이드바 닫기 컨트롤
@@ -83,7 +87,7 @@ function Thread() {
       await axiosInstance.get(`/spaces`).then((result) => {
         console.log(result.data);
         setSpaceArr(result.data);
-      }).catch((e) => { console.log(e) }); 
+      }).catch((e) => { console.log(e) });
 
       setSpaceNameModify(false);
     }
@@ -122,6 +126,32 @@ function Thread() {
 
   }
 
+  const [hiLinks, setHiLinks] = useState(data.forHiLinkView.data)
+
+  // 하이링크뷰, 그래프뷰 결정 관련
+  const [hiLinkOrGraphView, sethiLinkOrGraphView] = useState("HiLink");
+  const colorEventOfSelecting = (my, what) => {
+    if (my == what) {
+      return "#ccc";
+    }
+    else return "white";
+  };
+  const selectThreadOrGraphView = (name) => {
+    sethiLinkOrGraphView(name);
+  };
+
+  // questionInput 관련
+  const [questionInputValue, setquestioninputValue] = useState("");
+  const [qnAPairArr, setqnAPairArr] = useState(data.forHiLinkView.chats); // 나중에, 이전의 기록들을 []에 로드해와야 할듯.
+  // Hilink의 modify를 위한 변수 추가
+  const [modifyHiLinkArr, SetModifyHiLinkArr] = useState(Array.from({ length: data.forHiLinkView.data.length }, (_, i) => ({ hilink_id: hiLinks[i].hilinkId, modifyContentMode: false, modifyTitleMode: false })));
+
+  // Hilink의 expand 효과를 위한 변수 추가
+
+
+
+  //**************       useEffect들       ****************/
+
   // space_id 정보 새롭게 가져오기
   useEffect(() => {
     const axiosInstance = createAxiosInstance(auth);
@@ -147,6 +177,7 @@ function Thread() {
   // space_id에 대응하는 thread들 불러오기
   useEffect(() => {
     const axiosInstance = createAxiosInstance(auth);
+    console.log(space_id);
     axiosInstance.get(`/threads?spaceId=${space_id}`).then((result) => {
       console.log(`space_id: ${space_id}`)
       console.log(result.data);
@@ -156,8 +187,8 @@ function Thread() {
       //console.log(modifyThreadArr);
 
     }).catch((e) => { console.log(e) });
-
-  }, [space_id, spaceNameModify])
+    // auth 추가 안하면 thread list가 갱신이 안됨. 근데 useSearchParam 하기 전엔 잘 됐는데, 뭐가 다른건지 모르겠(25-03-03)
+  }, [auth, space_id, spaceNameModify, thread_id])
 
 
   /*SpaceNameModify가 true-> false로 바꼈을 때 spaceName fatch하기.*/
@@ -167,27 +198,6 @@ function Thread() {
 
   }, [spaceNameModify])
 
-  const [hiLinks, setHiLinks] = useState(data.forHiLinkView.data)
-
-  // 하이링크뷰, 그래프뷰 결정 관련
-  const [hiLinkOrGraphView, sethiLinkOrGraphView] = useState("HiLink");
-  const colorEventOfSelectingThreadOrGraphView = (my, what) => {
-    if (my == what) {
-      return "#ccc";
-    }
-    else return "white";
-  };
-  const selectThreadOrGraphView = (name) => {
-    sethiLinkOrGraphView(name);
-  };
-
-  // questionInput 관련
-  const [questionInputValue, setquestioninputValue] = useState("");
-  const [qnAPairArr, setqnAPairArr] = useState(data.forHiLinkView.chats); // 나중에, 이전의 기록들을 []에 로드해와야 할듯.
-  // Hilink의 modify를 위한 변수 추가
-  const [modifyHiLinkArr, SetModifyHiLinkArr] = useState(Array.from({ length: data.forHiLinkView.data.length }, (_, i) => ({ hilink_id: hiLinks[i].hilinkId, modifyContentMode: false, modifyTitleMode: false })));
-
-  // Hilink의 expand 효과를 위한 변수 추가
 
 
 
@@ -300,8 +310,8 @@ function Thread() {
                       {/* Thread modifying */}
                       {((modifiedThread.modifying === false) || (modifiedThread.modifying === true && modifiedThread.ThreadId !== item.threadId)) &&
                         <>
-                          <div className="threadListRec">
-                            <div key={item.threadId} className="threadList" >{item.title}</div>
+                          <div className="threadListRec" style={{ backgroundColor: colorEventOfSelecting(item.threadId, thread_id) }}>
+                            <div key={item.threadId} className="threadList" onClick={()=>{setSearchParams({thread_id: item.threadId})}}>{item.title}</div>
                             <div class="dropdown">
                               <button class="btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 <FontAwesomeIcon icon={faEllipsisV} size="x" style={{ justify_content: 'center', align_items: 'center' }} />
@@ -332,7 +342,7 @@ function Thread() {
                       {/* Thread not modifying */}
                       {modifiedThread.modifying === true && modifiedThread.ThreadId === item.threadId &&
                         <input onBlur={() => { ModifyNewThreadName(item.threadId) }}
-                          onKeyDown={(e) => { if (e.key === 'Enter') { ModifyNewThreadName(item.threadId); console.log("why") } }}
+                          onKeyDown={(e) => { if (e.key === 'Enter') { ModifyNewThreadName(item.threadId);} }}
                           ref={ThreadNameinputRef} className="threadList"></input>
                       }
 
@@ -371,11 +381,11 @@ function Thread() {
                 <div className="emptyBoxOnLeft" style={{ width: '3%' }}></div>
                 <button className="selectOneOnHiLinkAndGraphView hiLinkButton"
                   onClick={() => selectThreadOrGraphView("HiLink")}
-                  style={{ backgroundColor: colorEventOfSelectingThreadOrGraphView("HiLink", hiLinkOrGraphView) }}
+                  style={{ backgroundColor: colorEventOfSelecting("HiLink", hiLinkOrGraphView) }}
                 > 하이링크</button>
                 <button className="selectOneOnHiLinkAndGraphView GraphButton"
                   onClick={() => selectThreadOrGraphView("Graph")}
-                  style={{ backgroundColor: colorEventOfSelectingThreadOrGraphView("Graph", hiLinkOrGraphView) }}
+                  style={{ backgroundColor: colorEventOfSelecting("Graph", hiLinkOrGraphView) }}
                 >지식 그래프</button>
               </div>
               {hiLinkOrGraphView === "HiLink" && ShowHiLinkView(hiLinks, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr)}

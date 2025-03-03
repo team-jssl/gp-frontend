@@ -50,9 +50,9 @@ function Thread() {
   console.log(auth.user?.access_token);
   const { space_id } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
-
   const thread_id = searchParams.get("thread_id");
   const view_mode = searchParams.get("view_mode");
+
 
   ///// 너비 관련 컨트롤
   // 사이드바 닫기 컨트롤
@@ -177,6 +177,7 @@ function Thread() {
   // space_id에 대응하는 thread들 불러오기
   useEffect(() => {
     const axiosInstance = createAxiosInstance(auth);
+    console.log(space_id);
     axiosInstance.get(`/threads?spaceId=${space_id}`).then((result) => {
       console.log(`space_id: ${space_id}`)
       console.log(result.data);
@@ -186,8 +187,8 @@ function Thread() {
       //console.log(modifyThreadArr);
 
     }).catch((e) => { console.log(e) });
-
-  }, [space_id, spaceNameModify])
+    // auth 추가 안하면 thread list가 갱신이 안됨. 근데 useSearchParam 하기 전엔 잘 됐는데, 뭐가 다른건지 모르겠(25-03-03)
+  }, [auth, space_id, spaceNameModify, thread_id])
 
 
   /*SpaceNameModify가 true-> false로 바꼈을 때 spaceName fatch하기.*/
@@ -309,8 +310,8 @@ function Thread() {
                       {/* Thread modifying */}
                       {((modifiedThread.modifying === false) || (modifiedThread.modifying === true && modifiedThread.ThreadId !== item.threadId)) &&
                         <>
-                          <div className="threadListRec">
-                            <div key={item.threadId} className="threadList" >{item.title}</div>
+                          <div className="threadListRec" style={{ backgroundColor: colorEventOfSelecting(item.threadId, thread_id) }}>
+                            <div key={item.threadId} className="threadList" onClick={()=>{setSearchParams({thread_id: item.threadId})}}>{item.title}</div>
                             <div class="dropdown">
                               <button class="btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 <FontAwesomeIcon icon={faEllipsisV} size="x" style={{ justify_content: 'center', align_items: 'center' }} />
@@ -341,7 +342,7 @@ function Thread() {
                       {/* Thread not modifying */}
                       {modifiedThread.modifying === true && modifiedThread.ThreadId === item.threadId &&
                         <input onBlur={() => { ModifyNewThreadName(item.threadId) }}
-                          onKeyDown={(e) => { if (e.key === 'Enter') { ModifyNewThreadName(item.threadId); console.log("why") } }}
+                          onKeyDown={(e) => { if (e.key === 'Enter') { ModifyNewThreadName(item.threadId);} }}
                           ref={ThreadNameinputRef} className="threadList"></input>
                       }
 

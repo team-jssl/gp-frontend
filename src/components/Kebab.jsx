@@ -89,7 +89,7 @@ function Kebab(props) {
       </div>
 
       {isModalOpen && (
-        <Home_delete_Modal closeModal={() => setIsModalOpen(false)} handleDelete={props.handleDelete} threadId={props.threadId}/>
+        <Home_delete_Modal closeModal={() => setIsModalOpen(false)} handleDelete={props.handleDelete} itemId={props.itemId}/>
       )}
 
     </div>

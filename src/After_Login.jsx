@@ -22,12 +22,13 @@ function After_Login() {
   dispatch(setAxiosInstance(axiosInstance));
 
   let [threads, setThreads] = useState([]);
+  let [spaces, setSpaces] = useState([]);
 
   const testPost = { _initialChat: "킹콩캉콩" };
   const testPatch = { title: "Patch Test" };
-  
+
   useEffect(() => {
-    
+    //axiosInstance.delete("/threads/518dda3d-7e46-4ae9-8763-47de54661a69").then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
     //axiosInstance.post("/threads", testPost).then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
     //axiosInstance.patch("/threads/5dd43dbb-b779-4405-ab75-75d2f89e64a6", testPatch).then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
     axiosInstance
@@ -38,29 +39,70 @@ function After_Login() {
       .catch((e) => {
         console.log(e);
       });
-    //axiosInstance.delete("/threads/518dda3d-7e46-4ae9-8763-47de54661a69").then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
+
+    axiosInstance
+      .get("/spaces")
+      .then((result) => {
+        setSpaces(result.data);
+      })
+      .catch((e) => {
+        console.log(e);
+      });
   }, []);
 
-  console.log("스레드 조회 잘 왔나 볼까~~" + threads);
+  // console.log("스레드 조회 잘 왔나 볼까~~" + threads);
+  console.log("스페이스 조회 잘 왔나 볼까~~" + spaces);
 
   const handleDelete = (threadId) => {
     axiosInstance
       .delete(`/threads/${threadId}`)
       .then(() => {
-        setThreads((prevThreads) => prevThreads.filter((thread) => thread.threadId !== threadId));
+        setThreads((prevThreads) =>
+          prevThreads.filter((thread) => thread.threadId !== threadId)
+        );
       })
       .catch((e) => console.log(e));
   };
 
   const handleEdit = (threadId, newTitle) => {
     const patchData = { title: newTitle };
-  
+
     axiosInstance
       .patch(`/threads/${threadId}`, patchData)
       .then(() => {
         setThreads((prevThreads) =>
           prevThreads.map((thread) =>
-            thread.threadId === threadId ? { ...thread, title: newTitle } : thread
+            thread.threadId === threadId
+              ? { ...thread, title: newTitle }
+              : thread
+          )
+        );
+      })
+      .catch((e) => console.log(e));
+  };
+
+  const handleDeleteSpace = (spaceId) => {
+    axiosInstance
+      .delete(`/spaces/${spaceId}`)
+      .then(() => {
+        setSpaces((prevSpaces) =>
+          prevSpaces.filter((space) => space.spaceId !== spaceId)
+        );
+      })
+      .catch((e) => console.log(e));
+  };
+  
+  const handleEditSpace = (spaceId, newTitle) => {
+    const patchData = { title: newTitle };
+  
+    axiosInstance
+      .patch(`/spaces/${spaceId}`, patchData)
+      .then(() => {
+        setSpaces((prevSpaces) =>
+          prevSpaces.map((space) =>
+            space.spaceId === spaceId
+              ? { ...space, title: newTitle }
+              : space
           )
         );
       })
@@ -88,7 +130,7 @@ function After_Login() {
   const goToTest = () => {
     navigate("/test");
   };
-  
+
   return (
     <div className=" bg-neutral-100 w-screen min-h-screen flex flex-col">
       {/* navbar 영역 */}
@@ -108,7 +150,7 @@ function After_Login() {
           <button onClick={goToAct2}>Go to Act2</button>
           <button onClick={goToTest}>Go to Test</button>
         </div>
-        
+
         {/* 최근 스레드 */}
         <div className="px-5 flex flex-col ">
           <div className="bg-neutral-200 pt-3 pb-3 rounded-2xl">
@@ -121,7 +163,13 @@ function After_Login() {
               <div className="grid grid-cols-1 gap-4 px-5 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4">
                 {threads.map((thread, idx) => (
                   // card
-                  <Home_card threadId={thread.threadId} key={idx} txt={thread.title} handleDelete={handleDelete} handleEdit={handleEdit}></Home_card>
+                  <Home_card
+                    itemId={thread.threadId}
+                    key={idx}
+                    txt={thread.title}
+                    handleDelete={handleDelete}
+                    handleEdit={handleEdit}
+                  ></Home_card>
                 ))}
               </div>
             </div>
@@ -151,8 +199,15 @@ function After_Login() {
 
             <div className=" flex-1 overflow-auto max-h-[300px]">
               <div className="grid grid-cols-1 gap-4 px-5 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4">
-                {Array.from({ length: 10 }).map((_, idx) => (
-                  <Home_card idx={idx} txt="스페이스" ></Home_card>
+                {spaces.map((space, idx) => (
+                  // card
+                  <Home_card
+                    itemId={space.spaceId}
+                    key={idx}
+                    txt={space.title}
+                    handleDelete={handleDeleteSpace}
+                    handleEdit={handleEditSpace}
+                  ></Home_card>
                 ))}
               </div>
             </div>

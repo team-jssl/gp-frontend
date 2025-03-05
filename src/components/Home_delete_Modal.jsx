@@ -1,6 +1,6 @@
-function Home_delete_Modal({ closeModal, handleDelete, threadId }) {
+function Home_delete_Modal({ closeModal, handleDelete, itemId }) {
   const handleDeleteClick = () => {
-    handleDelete(threadId); // 전달된 `onConfirm` 함수 호출
+    handleDelete(itemId); // 전달된 `onConfirm` 함수 호출
     closeModal(); // 모달 닫기
   };
     return (

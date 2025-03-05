@@ -43,6 +43,30 @@ function After_Login() {
 
   console.log("스레드 조회 잘 왔나 볼까~~" + threads);
 
+  const handleDelete = (threadId) => {
+    axiosInstance
+      .delete(`/threads/${threadId}`)
+      .then(() => {
+        setThreads((prevThreads) => prevThreads.filter((thread) => thread.threadId !== threadId));
+      })
+      .catch((e) => console.log(e));
+  };
+
+  const handleEdit = (threadId, newTitle) => {
+    const patchData = { title: newTitle };
+  
+    axiosInstance
+      .patch(`/threads/${threadId}`, patchData)
+      .then(() => {
+        setThreads((prevThreads) =>
+          prevThreads.map((thread) =>
+            thread.threadId === threadId ? { ...thread, title: newTitle } : thread
+          )
+        );
+      })
+      .catch((e) => console.log(e));
+  };
+
   const navigate = useNavigate();
 
   const goToThread = () => {
@@ -97,7 +121,7 @@ function After_Login() {
               <div className="grid grid-cols-1 gap-4 px-5 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4">
                 {threads.map((thread, idx) => (
                   // card
-                  <Home_card key={thread.id} idx={idx} txt={thread.title}></Home_card>
+                  <Home_card threadId={thread.threadId} key={idx} txt={thread.title} handleDelete={handleDelete} handleEdit={handleEdit}></Home_card>
                 ))}
               </div>
             </div>

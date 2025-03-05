@@ -12,7 +12,7 @@ function Home_card(props) {
 
   // 제목 저장 핸들러
   const saveNewTitle = () => {
-    props.handleEdit(props.threadId, newTitle);
+    props.handleEdit(props.itemId, newTitle);
     setIsEditing(false);
   };
 
@@ -22,7 +22,7 @@ function Home_card(props) {
         <div class="relative bg-white dark:bg-gray-800 border-2 border-indigo-200 dark:border-gray-300 rounded-lg transition duration-300 ease-in-out hover:shadow-lg dark:hover:shadow-black/30">
           <div className="flex justify-end">
             <Kebab
-              threadId={props.threadId}
+              itemId={props.itemId}
               handleDelete={props.handleDelete}
               setIsEditing={setIsEditing}
             />

@@ -169,6 +169,7 @@ function After_Login() {
                     txt={thread.title}
                     handleDelete={handleDelete}
                     handleEdit={handleEdit}
+                    onClick={() => navigate(`/threadview/${thread.spaceId}`)}
                   ></Home_card>
                 ))}
               </div>
@@ -207,6 +208,7 @@ function After_Login() {
                     txt={space.title}
                     handleDelete={handleDeleteSpace}
                     handleEdit={handleEditSpace}
+                    onClick={() => navigate(`/threadview/${space.spaceId}`)}
                   ></Home_card>
                 ))}
               </div>

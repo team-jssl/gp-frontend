@@ -31,14 +31,14 @@ function ShowHiLinkContents(item) {
                 <div className="hiLinkAiSummaryMeta">
                     <p><span style={{ fontWeight: "bold", backgroundColor: item.hilinkColor }}>Ai 요약</span></p>
                 </div>
-                <div className="hiLinkAiSummaryContent">{item.hilinkAiSummary}</div>
+                <div className="hiLinkAiSummaryContent">{item.aiSummary}</div>
 
             </div>
             <div className="hiLinkUserSummaryRec">
                 <div className="hiLinkUserSummaryMeta">
                     <p><span style={{ fontWeight: "bold", backgroundColor: item.hilinkColor }}>메모</span></p>
                 </div>
-                <div className="hiLinkUserSummaryContent">{item.hilinkUserSummary}</div>
+                <div className="hiLinkUserSummaryContent">{item.userSummary}</div>
             </div>
         </div>
     )

@@ -51,7 +51,9 @@ function Thread() {
   const { space_id } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const thread_id = searchParams.get("thread_id");
-  const view_mode = searchParams.get("view_mode");
+  const scope = searchParams.get("scope");
+
+  // 웹소켓
 
 
   ///// 너비 관련 컨트롤
@@ -126,7 +128,13 @@ function Thread() {
 
   }
 
-  const [hiLinks, setHiLinks] = useState(data.forHiLinkView.data)
+  // hilinkId , spaceId , title , color , createdAt
+  const [hiLinks, setHiLinks] = useState([])
+  const updateHilinkModify = useRef(0);
+
+
+
+
 
   // 하이링크뷰, 그래프뷰 결정 관련
   const [hiLinkOrGraphView, sethiLinkOrGraphView] = useState("HiLink");
@@ -144,7 +152,7 @@ function Thread() {
   const [questionInputValue, setquestioninputValue] = useState("");
   const [qnAPairArr, setqnAPairArr] = useState(data.forHiLinkView.chats); // 나중에, 이전의 기록들을 []에 로드해와야 할듯.
   // Hilink의 modify를 위한 변수 추가
-  const [modifyHiLinkArr, SetModifyHiLinkArr] = useState(Array.from({ length: data.forHiLinkView.data.length }, (_, i) => ({ hilink_id: hiLinks[i].hilinkId, modifyContentMode: false, modifyTitleMode: false })));
+  const [modifyHiLinkArr, SetModifyHiLinkArr] = useState([]);
 
   // Hilink의 expand 효과를 위한 변수 추가
 
@@ -198,6 +206,77 @@ function Thread() {
 
   }, [spaceNameModify])
 
+
+  useEffect(() => {
+
+    const axiosInstance = createAxiosInstance(auth);
+
+  }, [setThreadArr])
+
+
+
+
+
+  useEffect(() => {
+    console.log("하이링크 조회하기")
+
+    const axiosInstance = createAxiosInstance(auth);
+
+    const GetHilinks_Global = async () => {
+
+      let wholeHilinksOfSpace;
+      let hilinkLists = [];
+
+      const setHiLinksF = () => {
+        console.log(hilinkLists)
+        setHiLinks(hilinkLists);
+      }
+
+      await axiosInstance.get(`/hilinks?spaceId=${space_id}`).then(
+        (result) => {
+          //console.log(result)
+          console.log(1)
+          wholeHilinksOfSpace = result.data;
+        }).catch((e) => { console.log(e) });
+
+      const promises = wholeHilinksOfSpace.map(async item => {
+        await axiosInstance.get(`/hilinks/${item.hilinkId}`).then(
+          (data_element) => {
+            //console.log(result)
+            console.log(2)
+            hilinkLists.push(data_element.data)
+          }
+        ).catch((e) => { console.log(e) });
+      })
+      const results = await Promise.all(promises);
+      console.log(results);
+
+      console.log(3)
+      setHiLinksF();
+
+
+
+
+
+    }
+
+
+    if (scope == "global") {
+
+      GetHilinks_Global();
+
+    }
+
+
+  }, [auth, space_id, spaceNameModify, thread_id, scope])
+
+
+  useEffect(() => {
+    console.log("사이지점 2")
+    console.log(hiLinks)
+    SetModifyHiLinkArr(Array.from({ length: hiLinks.length }, (_, i) => ({ hilink_id: hiLinks[i].hilinkId, modifyContentMode: false, modifyTitleMode: false })));
+
+  }, [hiLinks])
 
 
 
@@ -311,7 +390,7 @@ function Thread() {
                       {((modifiedThread.modifying === false) || (modifiedThread.modifying === true && modifiedThread.ThreadId !== item.threadId)) &&
                         <>
                           <div className="threadListRec" style={{ backgroundColor: colorEventOfSelecting(item.threadId, thread_id) }}>
-                            <div key={item.threadId} className="threadList" onClick={()=>{setSearchParams({thread_id: item.threadId})}}>{item.title}</div>
+                            <div key={item.threadId} className="threadList" onClick={() => { setSearchParams({ thread_id: item.threadId }) }}>{item.title}</div>
                             <div class="dropdown">
                               <button class="btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 <FontAwesomeIcon icon={faEllipsisV} size="x" style={{ justify_content: 'center', align_items: 'center' }} />
@@ -342,7 +421,7 @@ function Thread() {
                       {/* Thread not modifying */}
                       {modifiedThread.modifying === true && modifiedThread.ThreadId === item.threadId &&
                         <input onBlur={() => { ModifyNewThreadName(item.threadId) }}
-                          onKeyDown={(e) => { if (e.key === 'Enter') { ModifyNewThreadName(item.threadId);} }}
+                          onKeyDown={(e) => { if (e.key === 'Enter') { ModifyNewThreadName(item.threadId); } }}
                           ref={ThreadNameinputRef} className="threadList"></input>
                       }
 
@@ -388,7 +467,7 @@ function Thread() {
                   style={{ backgroundColor: colorEventOfSelecting("Graph", hiLinkOrGraphView) }}
                 >지식 그래프</button>
               </div>
-              {hiLinkOrGraphView === "HiLink" && ShowHiLinkView(hiLinks, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr)}
+              {hiLinkOrGraphView === "HiLink" && ShowHiLinkView(auth, hiLinks, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr)}
               {hiLinkOrGraphView === "Graph" && <ShowGraphView />}
             </div>
 

@@ -19,8 +19,11 @@ import classNames from "classnames";
 /* 아코디언 구조 */
 
 function ShowExpanded(item, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr, i) {
-    const zIndexValue = 1000 - i;
+    console.log(item)
 
+    const zIndexValue = 1000 - i;
+    console.log(modifyHiLinkArr);
+    if(modifyHiLinkArr.length == 0) return;
     const modifyMode = modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyContentMode;
 
     return <div class="accordion-item" style={{ position: "relative" }}>
@@ -45,7 +48,7 @@ function ShowExpanded(item, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr, i) 
                   onClick={() => {
                   }}
                 type="button" data-bs-toggle="collapse" data-bs-target={modifyMode ? "unable to close" : "#" + item.hilinkId} aria-expanded={item.expanded ? "true" : "false"} aria-controls={item.hilinkId}>
-                <div style={{ width: "3%" }}></div> <div style={{ fontSize: "20px", fontWeight: "bold" }}>{item.hilinkName}</div>
+                <div style={{ width: "3%" }}></div> <div style={{ fontSize: "20px", fontWeight: "bold" }}>{item.title}</div>
             </button>
         </h2>
         <div id={item.hilinkId} class={classNames("accordion-collapse", "collapse", { show: item.expanded })}>

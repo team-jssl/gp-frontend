@@ -14,10 +14,12 @@ import ShowExpanded from "./Show_Expanded";
 
 /* 스레드뷰의 하이링크뷰 구현 */
 
-function ShowHiLinkView(hiLinks, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr) {
+function ShowHiLinkView(auth, hiLinks, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr) {
   // HiLink 관련 동작 구현
 
   // 1) 페이지 접고 펴기 기능 구현을 위한 변수 및 함수
+
+  console.log(hiLinks);
 
   const FindFromIdAndGetValue = (hiLinks, hiLink_id_, keystr) => {
     return hiLinks.find(item => item.hilinkId === hiLink_id_)[keystr];
@@ -55,15 +57,19 @@ function ShowHiLinkView(hiLinks, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr
     }
 
   }
-
+  console.log(`길이 : ${hiLinks.length}`);
+  console.log(hiLinks);
+  console.log(modifyHiLinkArr);
   return <>
     <div className="hiLinkView">
 
       <div class="accordion accordion-flush" id="accordionPanelsStayOpenExample" style={{ width: "100%" }}>
-        {
-          hiLinks.map((item,i) => (
+
+        {hiLinks.length == 0 && <></>}
+        {hiLinks.length != 0 &&
+          hiLinks.map((item, i) => (
             <>
-              {ShowExpanded(item, setHiLinks,modifyHiLinkArr, SetModifyHiLinkArr, i)}
+              {ShowExpanded(item, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr, i)}
             </>
           ))
         }

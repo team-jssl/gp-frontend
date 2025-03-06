@@ -40,6 +40,29 @@ function GetThreadsFromSpaceName(auth, spaceName) {
 
 }
 
+function PostNewSpace(axiosInstance, spaceName) {
+  const spaceBody =
+  {
+    "title": `${spaceName}`
+  }
+
+  axiosInstance.post("/spaces", spaceBody).then((result) => { console.log(result.data) }).catch((e) => { console.log(e) });
+
+}
+
+function PostNewThread(axiosInstance, spaceId, initialChat) {
+  const threadBody =
+  {
+    "spaceId": `${spaceId}`,
+    "_initialChat": `${initialChat}`
+  }
+
+  axiosInstance.post("/threads", threadBody).then((result) => { console.log(result.data) }).catch((e) => { console.log(e) });
+
+}
+
+
+//const testPost = {"_initialChat": "웹소켓이 뭐야?"};
 //axiosInstance.post("/threads", testPost).then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
 //axiosInstance.patch("/threads/5dd43dbb-b779-4405-ab75-75d2f89e64a6", testPatch).then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
 //axiosInstance.get("/spaces").then((result)=>{setSpaceArr(result.data); console.log(result.data)}).catch((e)=>{console.log(e)});
@@ -48,16 +71,82 @@ function GetThreadsFromSpaceName(auth, spaceName) {
 
 function Test() {
   const auth = useAuth();
-  
+  const axiosInstance = createAxiosInstance(auth);
+
+  const spaceId = "9149af56-9f36-4341-9338-7b38b229e45f";
+
+  const socketRef = useState(null);
+
+  const PostSpaces = (axiosInstance) => {
+    PostNewSpace(axiosInstance, "스페이스1");
+    PostNewSpace(axiosInstance, "스페이스2");
+    PostNewSpace(axiosInstance, "스페이스3");
+    PostNewSpace(axiosInstance, "스페이스4");
+  }
+
+  const PostThreads = (axiosInstance) => {
+    PostNewThread(axiosInstance, "9149af56-9f36-4341-9338-7b38b229e45f", "반환하는 내용을 '스레드1'로 해줘");
+    PostNewThread(axiosInstance, "9149af56-9f36-4341-9338-7b38b229e45f", "반환하는 내용을 '스레드2'로 해줘");
+    PostNewThread(axiosInstance, "9149af56-9f36-4341-9338-7b38b229e45f", "반환하는 내용을 '스레드3'로 해줘");
+    PostNewThread(axiosInstance, "9149af56-9f36-4341-9338-7b38b229e45f", "반환하는 내용을 '스레드4'로 해줘");
+    PostNewThread(axiosInstance, "9149af56-9f36-4341-9338-7b38b229e45f", "반환하는 내용을 '스레드5'로 해줘");
+  }
+
+  const PostHilinks = (axiosInstance) => {
+    const hilinkTest = {
+      "spaceId": "9149af56-9f36-4341-9338-7b38b229e45f",
+      "title": "하이링크 테스트",
+      "color": "1234EF"
+    };
+
+    axiosInstance.post("/hilinks", hilinkTest).then((result) => { console.log(result.data) }).catch((e) => { console.log(e) });
+
+  }
+
+  const TestWebSocket = (axiosInstance) => {
+    console.log("소켓 테스트");
+
+    socketRef.current = new WebSocket("wss://ws-dev.gp.jssl.kr");
+
+    socketRef.current.onopen = () => {
+      console.log("웹소켓 연결 성공");
+      socketRef.current.send("Hello Server!");
+    };
+
+//    socketRef.current.onmessage = (event) => {
+//      console.log("받은 메시지:", event.data);
+//    };
+
+    socketRef.current.onclose = () => {
+      console.log("웹소켓 연결 종료");
+    };
+  }
 
 
-  useEffect(()=>{
+  useEffect(() => {
     const axiosInstance = createAxiosInstance(auth);
-    //const testPost = {"_initialChat": "웹소켓이 뭐야?"};
-    //axiosInstance.post("/threads", testPost).then((result) => { console.log(result.data) }).catch((e) => { console.log(e) });
-    axiosInstance.get("/threads/60484c0d-3c13-4c3f-9e92-10911e9ebd27/chats").then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
-  },[auth])
-  
+
+
+    const hilinkId = "33409fa8-9fa2-4166-8ddd-84edc9db1c7f";
+
+
+
+
+
+
+    const testPatch = {
+      "title": "ㅎㅇㅎㅇㅎㅇㅎㅇㅇ",
+      "color": "2345AB",
+      "userSummary": "userSummary userSummary",
+    }
+    //axiosInstance.patch(`/hilinks/${hilinkId}`, testPatch).then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
+    //axiosInstance.get(`/hilinks/${hilinkId}`).then((result) => { console.log(result.data) }).catch((e) => { console.log(e) });
+    //axiosInstance.delete(`/hilinks/${hilinkId}`).then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
+
+
+
+  }, [auth])
+
 
   //axiosInstance.get("/threads/921250af-3e3e-452e-b96f-9e160ed39c98").then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
   //axiosInstance.get("/threads/921250af-3e3e-452e-b96f-9e160ed39c98/chats").then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
@@ -65,7 +154,13 @@ function Test() {
 
   return (
     <>
-      <div>gdgd</div>
+      <button onClick={() => PostSpaces(axiosInstance)}>스페이스 생성</button>
+      <button onClick={() => PostThreads(axiosInstance)}>스레드 생성</button>
+      <button onClick={() => PostHilinks(axiosInstance)}>하이링크 생성</button>
+      <button onClick={() => {
+        axiosInstance.get(`/hilinks?spaceId=${spaceId}`).then((result) => { console.log(result.data) }).catch((e) => { console.log(e) });
+      }}>특정 스페이스의 하이링크 확인</button>
+      <button onClick={()=>{TestWebSocket(axiosInstance)}}>웹소켓 테스트</button>
     </>
   );
 }

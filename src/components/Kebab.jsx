@@ -8,7 +8,9 @@ function Kebab(props) {
   let [isModalOpen, setIsModalOpen] = useState(false); // 모달 상태 추가
 
   // redux에서 axiosInstance 가져다가 쓰기
-  let axiosInstance = useSelector((state) => {return state.axiosInstance});
+  let axiosInstance = useSelector((state) => {
+    return state.axiosInstance;
+  });
 
   return (
     <div className="flex justify-end">
@@ -16,7 +18,10 @@ function Kebab(props) {
       <div className="relative">
         {/* 버튼 클릭 시 dropdownOpen 상태 변경 */}
         <button
-          onClick={() => setDropdownOpen(!dropdownOpen)}
+          onClick={(event) => {
+            event.stopPropagation(); // 🔥 클릭 이벤트 전파 방지
+            setDropdownOpen(!dropdownOpen);
+          }}
           className="relative block p-1 bg-transparent rounded z-5 "
         >
           <svg
@@ -38,19 +43,23 @@ function Kebab(props) {
         {dropdownOpen && (
           <div
             className="fixed inset-0 z-10 w-full h-full"
-            onClick={() => setDropdownOpen(false)}
+            onClick={(event) => {
+              event.stopPropagation();
+              setDropdownOpen(false)}}
           ></div>
         )}
         {/* 드롭다운 메뉴 */}
         {dropdownOpen && (
           <div className="absolute right-0 z-20 w-48 mt-2 overflow-hidden rounded-md shadow-xl bg-neutral-50">
-            <p className="flex items-center px-3 py-2 m-0 text-sm text-gray-800 hover:bg-gray-200"
-            // redux axiosInstance test code
-            //onClick={()=>{axiosInstance.get("/threads").then((result) => {console.log(result.data);}).catch((e) => {console.log(e);});}}
-            onClick={() => {
-              props.setIsEditing(true); // 제목 편집 모드 활성화
-              setDropdownOpen(false);
-            }}
+            <p
+              className="flex items-center px-3 py-2 m-0 text-sm text-gray-800 hover:bg-gray-200"
+              // redux axiosInstance test code
+              //onClick={()=>{axiosInstance.get("/threads").then((result) => {console.log(result.data);}).catch((e) => {console.log(e);});}}
+              onClick={(event) => {
+                event.stopPropagation();
+                props.setIsEditing(true); // 제목 편집 모드 활성화
+                setDropdownOpen(false);
+              }}
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -63,13 +72,14 @@ function Kebab(props) {
               </svg>
               이름 바꾸기
             </p>
-            <p 
+            <p
               className="flex items-center px-3 py-2 m-0 text-sm text-gray-800 hover:bg-gray-200"
-              onClick={() => {
+              onClick={(event) => {
+                event.stopPropagation();
                 setIsModalOpen(true); // 모달 열기
                 setDropdownOpen(false); // 드롭다운 닫기
               }}
-              >
+            >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"
@@ -89,9 +99,12 @@ function Kebab(props) {
       </div>
 
       {isModalOpen && (
-        <Home_delete_Modal closeModal={() => setIsModalOpen(false)} handleDelete={props.handleDelete} itemId={props.itemId}/>
+        <Home_delete_Modal
+          closeModal={() => setIsModalOpen(false)}
+          handleDelete={props.handleDelete}
+          itemId={props.itemId}
+        />
       )}
-
     </div>
   );
 }

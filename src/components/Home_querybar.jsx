@@ -1,14 +1,72 @@
-import React from "react";
+import React, { useState } from "react";
+import { useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
 
-function Home_querybar() {
+function Home_querybar({ onThreadCreated }) {
+  const [threadTitle, setThreadTitle] = useState("");
+  const navigate = useNavigate();
+  let axiosInstance = useSelector((state) => {
+    return state.axiosInstance;
+  });
+
+  const handleInputChange = (e) => {
+    setThreadTitle(e.target.value);
+  };
+
+  const handleKeyPress = (e) => {
+    if (e.key === "Enter" && threadTitle.trim()) {
+      axiosInstance
+        .post("/threads", { _initialChat: threadTitle })
+        .then((response) => {
+          console.log("서버 응답:", response.data);
+          onThreadCreated(response.data); // 서버 응답을 활용해 저장
+          setThreadTitle("");
+
+          // 페이지 이동 및 채팅 내용 전달
+          navigate(`/threadview/${response.data.spaceId}`, {
+            state: { initialChat: threadTitle },
+          });
+        })
+        .catch((error) => {
+          console.error("Error creating thread:", error);
+        });
+    }
+  };
+
+  const handleClick = () => {
+    if (threadTitle.trim()) {
+      axiosInstance
+        .post("/threads", { _initialChat: threadTitle })
+        .then((response) => {
+          console.log("서버 응답:", response.data);
+          onThreadCreated(response.data); // 서버 응답을 활용해 저장
+          setThreadTitle("");
+          // 페이지 이동 및 채팅 내용 전달
+          navigate(`/threadview/${response.data.spaceId}`, {
+            state: { initialChat: threadTitle },
+          }); // Navigate after thread creation
+        })
+        .catch((error) => {
+          console.error("Error creating thread:", error);
+        });
+    }
+  };
+
   return (
     <div class="relative max-w-5xl mx-auto mt-20 mb-20">
       <input
         class="w-full py-2 px-4 border bg-white border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2"
         type="search"
         placeholder="탐색할 키워드 혹은 질문을 입력하세요."
+        value={threadTitle}
+        onChange={handleInputChange}
+        onKeyDown={handleKeyPress}
+        autoFocus
       />
-      <button class="absolute inset-y-0 right-0 flex items-center px-4 text-gray-700 bg-gray-100 border border-gray-300 rounded-r-md hover:bg-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-400">
+      <button
+        className="absolute inset-y-0 right-0 flex items-center px-4 text-gray-700 bg-gray-100 border border-gray-300 rounded-r-md hover:bg-gray-100 focus:outline-none focus:ring-1 focus:ring-gray-400"
+        onClick={handleClick}
+      >
         <svg
           class="h-5 w-5"
           fill="currentColor"

@@ -2,6 +2,8 @@ import React from "react";
 import Home_navbar from "./components/Home_navbar.jsx";
 import Home_querybar from "./components/Home_querybar.jsx";
 import Home_card from "./components/Home_card.jsx";
+import Home_spaceCreator from "./components/Home_spaceCreator.jsx";
+
 import { useAuth } from "react-oidc-context";
 import { useEffect, useState } from "react";
 import axios from "axios";
@@ -49,9 +51,6 @@ function After_Login() {
         console.log(e);
       });
   }, []);
-
-  // console.log("스레드 조회 잘 왔나 볼까~~" + threads);
-  console.log("스페이스 조회 잘 왔나 볼까~~" + spaces);
 
   const handleDelete = (threadId) => {
     axiosInstance
@@ -107,6 +106,11 @@ function After_Login() {
         );
       })
       .catch((e) => console.log(e));
+  };
+
+  const handleSpaceCreated = (newSpace) => {
+    console.log("새로운 스페이스 추가됨:", newSpace);
+    setSpaces((prevSpaces) => [...prevSpaces, newSpace]); // 서버 응답 데이터를 그대로 추가
   };
 
   const navigate = useNavigate();
@@ -183,18 +187,7 @@ function After_Login() {
             <div className="px-5">
               <h5 className="flex items-center px-5 font-bold">
                 스페이스{" "}
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                  class="ml-2 size-5"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M12 3.75a.75.75 0 0 1 .75.75v6.75h6.75a.75.75 0 0 1 0 1.5h-6.75v6.75a.75.75 0 0 1-1.5 0v-6.75H4.5a.75.75 0 0 1 0-1.5h6.75V4.5a.75.75 0 0 1 .75-.75Z"
-                    clipRule="evenodd"
-                  />
-                </svg>
+                <Home_spaceCreator onSpaceCreated={handleSpaceCreated} />
               </h5>
             </div>
 

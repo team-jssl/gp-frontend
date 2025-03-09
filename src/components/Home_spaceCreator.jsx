@@ -56,11 +56,10 @@ function Home_spaceCreator({ onSpaceCreated }) {
       {isInputVisible && (
         <input
           type="text"
-          className="border rounded px-2 py-1"
+          className="border rounded px-2 py-1 bg-white"
           value={spaceTitle}
           onChange={handleInputChange}
           onKeyDown={handleKeyPress}
-          
           autoFocus
         />
       )}

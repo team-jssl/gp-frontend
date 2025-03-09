@@ -108,9 +108,15 @@ function After_Login() {
       .catch((e) => console.log(e));
   };
 
+
   const handleSpaceCreated = (newSpace) => {
     console.log("새로운 스페이스 추가됨:", newSpace);
     setSpaces((prevSpaces) => [...prevSpaces, newSpace]); // 서버 응답 데이터를 그대로 추가
+  };
+
+  const handleThreadCreated = (newThread) => {
+    console.log("새로운 스레드 추가됨:", newThread);
+    setThreads((prevThreads) => [...prevThreads, newThread]); // 서버 응답 데이터를 그대로 추가
   };
 
   const navigate = useNavigate();
@@ -144,7 +150,7 @@ function After_Login() {
       <div className="flex-1 grid grid-rows-[auto_auto_1fr] gap-1 container p-1 ">
         {/* 쿼리바 영역 */}
         <div className="container mx-auto ">
-          <Home_querybar />
+          <Home_querybar onThreadCreated={handleThreadCreated} />
         </div>
 
         <div>

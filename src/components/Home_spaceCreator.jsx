@@ -1,8 +1,6 @@
 import React, { useState } from "react";
 import { useSelector } from "react-redux";
 
-import axios from "axios";
-
 function Home_spaceCreator({ onSpaceCreated }) {
   const [isInputVisible, setIsInputVisible] = useState(false);
   const [spaceTitle, setSpaceTitle] = useState("");

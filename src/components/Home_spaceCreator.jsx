@@ -1,8 +1,6 @@
 import React, { useState } from "react";
 import { useSelector } from "react-redux";
 
-import axios from "axios";
-
 function Home_spaceCreator({ onSpaceCreated }) {
   const [isInputVisible, setIsInputVisible] = useState(false);
   const [spaceTitle, setSpaceTitle] = useState("");
@@ -56,10 +54,10 @@ function Home_spaceCreator({ onSpaceCreated }) {
       {isInputVisible && (
         <input
           type="text"
-          className="border rounded px-2 py-1"
+          className="border rounded px-2 py-1 bg-white"
           value={spaceTitle}
           onChange={handleInputChange}
-          onKeyPress={handleKeyPress}
+          onKeyDown={handleKeyPress}
           autoFocus
         />
       )}

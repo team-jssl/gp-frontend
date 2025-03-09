@@ -1,4 +1,4 @@
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams, useLocation } from "react-router-dom";
 
 import classNames from "classnames";
 
@@ -54,6 +54,11 @@ function Thread() {
   const scope = searchParams.get("scope");
 
   // 웹소켓
+
+  // 홈 화면 쿼리바를 통해서 넘어온 질문 내용_2025/3/10 추가
+  const location = useLocation();
+  const initialChat = location.state?.initialChat;
+  console.log(initialChat); // state로 받은 값 출력
 
 
   ///// 너비 관련 컨트롤

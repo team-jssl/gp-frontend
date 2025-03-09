@@ -59,7 +59,8 @@ function Home_spaceCreator({ onSpaceCreated }) {
           className="border rounded px-2 py-1"
           value={spaceTitle}
           onChange={handleInputChange}
-          onKeyPress={handleKeyPress}
+          onKeyDown={handleKeyPress}
+          
           autoFocus
         />
       )}

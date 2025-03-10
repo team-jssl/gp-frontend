@@ -4,8 +4,8 @@ function Home_delete_Modal({ closeModal, handleDelete, itemId }) {
     closeModal(); // 모달 닫기
   };
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
-        <div className="w-64 p-4 shadow-lg bg-neutral-700 rounded-2xl dark:bg-gray-800 " onClick={(event) => event.stopPropagation()}>
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 " onClick={(event) => event.stopPropagation()}>
+        <div className="w-64 p-4 shadow-lg bg-neutral-700 rounded-2xl dark:bg-gray-800 ">
           <div className="text-center">
             <svg
               width="40"

@@ -135,8 +135,11 @@ function Thread() {
 
   // hilinkId , spaceId , title , color , createdAt
   const [hiLinks, setHiLinks] = useState([])
-  const updateHilinkModify = useRef(0);
-
+  // Hilink의 modify를 위한 변수 추가
+  const [modifyHiLinkArr, SetModifyHiLinkArr] = useState([]);
+  // Hilink의 userSummary modify를 위한 메모공간 추가
+  const userSummaryTexts = useRef([]);
+  const [hilinkColors,SetHilinkColors] = useState([]);
 
 
 
@@ -156,8 +159,7 @@ function Thread() {
   // questionInput 관련
   const [questionInputValue, setquestioninputValue] = useState("");
   const [qnAPairArr, setqnAPairArr] = useState(data.forHiLinkView.chats); // 나중에, 이전의 기록들을 []에 로드해와야 할듯.
-  // Hilink의 modify를 위한 변수 추가
-  const [modifyHiLinkArr, SetModifyHiLinkArr] = useState([]);
+
 
   // Hilink의 expand 효과를 위한 변수 추가
 
@@ -276,12 +278,39 @@ function Thread() {
   }, [auth, space_id, spaceNameModify, thread_id, scope])
 
 
+  // userSummaryTexts 초기설정정
   useEffect(() => {
     console.log("사이지점 2")
     console.log(hiLinks)
-    SetModifyHiLinkArr(Array.from({ length: hiLinks.length }, (_, i) => ({ hilink_id: hiLinks[i].hilinkId, modifyContentMode: false, modifyTitleMode: false })));
+    SetModifyHiLinkArr(Array.from({ length: hiLinks.length }, (_, i) => ({
+      hilink_id: hiLinks[i].hilinkId,
+      modifyContentMode: false,
+      modifyTitleMode: false,
+    })));
+
+    userSummaryTexts.current = (Array.from({ length: hiLinks.length }, (_, i) => ({
+      hilink_id: hiLinks[i].hilinkId,
+      userSummaryText: hiLinks[i].userSummary
+    })));
+
+    console.log(
+
+      (Array.from({ length: hiLinks.length }, (_, i) => ({
+        hilink_id: hiLinks[i].hilinkId,
+        color: hiLinks[i].color
+      })))
+    )
+
+    SetHilinkColors((Array.from({ length: hiLinks.length }, (_, i) => ({
+      hilink_id: hiLinks[i].hilinkId,
+      color: hiLinks[i].color
+    }))));
+    //console.log(hilinkColors);
+
+    console.log(userSummaryTexts.current);
 
   }, [hiLinks])
+
 
 
 
@@ -296,6 +325,7 @@ function Thread() {
     <div className="background">
       <nav className="headerTabContainer">
 
+
         <div class="dropdown">
           <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" style={{ width: "11vw" }}>
             {spaceNameNow}
@@ -309,6 +339,8 @@ function Thread() {
         </div>
 
         <button type="button" class="btn btn-secondary">View Control</button>
+
+        
       </nav>
 
       <div className="layout">
@@ -472,7 +504,7 @@ function Thread() {
                   style={{ backgroundColor: colorEventOfSelecting("Graph", hiLinkOrGraphView) }}
                 >지식 그래프</button>
               </div>
-              {hiLinkOrGraphView === "HiLink" && ShowHiLinkView(auth, hiLinks, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr)}
+              {hiLinkOrGraphView === "HiLink" && ShowHiLinkView(auth, hiLinks, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr, userSummaryTexts, hilinkColors, SetHilinkColors)}
               {hiLinkOrGraphView === "Graph" && <ShowGraphView />}
             </div>
 

@@ -10,7 +10,16 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 
 /* 수정을 위한 화면 구현 */
-function ShowHiLinkModifyContents(item, setHiLinks) {
+function ShowHiLinkModifyContents(auth, item, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr, userSummaryTexts) {
+    //console.log(userSummaryTexts.current);
+
+    const index = userSummaryTexts.current.findIndex(
+        (element) => element.hilink_id === item.hilinkId
+      )
+
+    //const userSummaryText = userSummaryTexts.current.find((element) => element.hilink_id === item.hilinkId);
+
+    //console.log(userSummaryText);
     return (
         <div className="hiLinkContents">
             <div className="hiLinkHighlightRec">
@@ -43,11 +52,16 @@ function ShowHiLinkModifyContents(item, setHiLinks) {
                 <div className="hiLinkUserSummaryMeta">
                     <p><span style={{ fontWeight: "bold", backgroundColor: item.hilinkColor}}>메모</span></p>
                 </div>
-                <div className="hiLinkUserSummaryContent">{item.hilinkUserSummary}</div>
-                <button style={{borderColor: "darkgrey", borderWidth:"2px", borderRadius:"5px",
-                    padding: "2px 10px 2px 10px", marginTop:"10px" }}>
-                        편집하기</button>
+
+                
+
+                <textarea ref={(el) => (userSummaryTexts.current[index].userSummaryText = el)} >
+                    {userSummaryTexts.current[index].userSummaryText}
+                    </textarea>
             </div>
+
+            
+
         </div>)
 }
 

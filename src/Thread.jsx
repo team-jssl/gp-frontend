@@ -134,6 +134,7 @@ function Thread() {
   const [modifyHiLinkArr, SetModifyHiLinkArr] = useState([]);
   // Hilink의 userSummary modify를 위한 메모공간 추가
   const userSummaryTexts = useRef([]);
+  const [hilinkColors,SetHilinkColors] = useState([]);
 
 
 
@@ -272,6 +273,7 @@ function Thread() {
   }, [auth, space_id, spaceNameModify, thread_id, scope])
 
 
+  // userSummaryTexts 초기설정정
   useEffect(() => {
     console.log("사이지점 2")
     console.log(hiLinks)
@@ -286,11 +288,23 @@ function Thread() {
       userSummaryText: hiLinks[i].userSummary
     })));
 
+    console.log(
+
+      (Array.from({ length: hiLinks.length }, (_, i) => ({
+        hilink_id: hiLinks[i].hilinkId,
+        color: hiLinks[i].color
+      })))
+    )
+
+    SetHilinkColors((Array.from({ length: hiLinks.length }, (_, i) => ({
+      hilink_id: hiLinks[i].hilinkId,
+      color: hiLinks[i].color
+    }))));
+    //console.log(hilinkColors);
+
     console.log(userSummaryTexts.current);
 
   }, [hiLinks])
-
-
 
 
 
@@ -485,7 +499,7 @@ function Thread() {
                   style={{ backgroundColor: colorEventOfSelecting("Graph", hiLinkOrGraphView) }}
                 >지식 그래프</button>
               </div>
-              {hiLinkOrGraphView === "HiLink" && ShowHiLinkView(auth, hiLinks, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr, userSummaryTexts)}
+              {hiLinkOrGraphView === "HiLink" && ShowHiLinkView(auth, hiLinks, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr, userSummaryTexts, hilinkColors, SetHilinkColors)}
               {hiLinkOrGraphView === "Graph" && <ShowGraphView />}
             </div>
 

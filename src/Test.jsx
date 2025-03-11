@@ -154,6 +154,8 @@ function Test() {
 
   return (
     <>
+
+<input type="color" value="#ff5733"/>
       <button onClick={() => PostSpaces(axiosInstance)}>스페이스 생성</button>
       <button onClick={() => PostThreads(axiosInstance)}>스레드 생성</button>
       <button onClick={() => PostHilinks(axiosInstance)}>하이링크 생성</button>

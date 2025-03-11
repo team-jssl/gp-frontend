@@ -14,7 +14,7 @@ import ShowExpanded from "./Show_Expanded";
 
 /* 스레드뷰의 하이링크뷰 구현 */
 
-function ShowHiLinkView(auth, hiLinks, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr, userSummaryTexts) {
+function ShowHiLinkView(auth, hiLinks, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr, userSummaryTexts, hilinkColors, SetHilinkColors) {
   // HiLink 관련 동작 구현
 
   // 1) 페이지 접고 펴기 기능 구현을 위한 변수 및 함수
@@ -69,7 +69,7 @@ function ShowHiLinkView(auth, hiLinks, setHiLinks, modifyHiLinkArr, SetModifyHiL
         {hiLinks.length != 0 &&
           hiLinks.map((item, i) => (
             <>
-              {ShowExpanded(auth, item, hiLinks, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr, userSummaryTexts, i)}
+              {ShowExpanded(auth, item, hiLinks, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr, userSummaryTexts,hilinkColors, SetHilinkColors, i)}
             </>
           ))
         }

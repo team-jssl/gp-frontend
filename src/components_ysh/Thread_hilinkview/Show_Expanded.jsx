@@ -20,10 +20,13 @@ import createAxiosInstance from "../../API/createAxiosInstance.jsx";
 
 /* 아코디언 구조 */
 
-function ShowExpanded(auth, item, hiLinks, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr, userSummaryTexts, i) {
+function ShowExpanded(auth, item, hiLinks, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr, userSummaryTexts, hilinkColors, SetHilinkColors, i) {
     console.log(userSummaryTexts.current);
 
     console.log(item)
+
+
+    console.log(hilinkColors);
 
     const zIndexValue = 1000 - i;
     console.log(modifyHiLinkArr);
@@ -58,10 +61,10 @@ function ShowExpanded(auth, item, hiLinks, setHiLinks, modifyHiLinkArr, SetModif
         <div id={item.hilinkId} class={classNames("accordion-collapse", "collapse", { show: item.expanded })}>
             <div class="accordion-body" style={{ position: "relative" }}>
                 {modifyMode === false && HilinkContents.ShowHiLinkContents(item)}
-                {modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyContentMode === true && HilinkModifyContents.ShowHiLinkModifyContents(auth, item, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr, userSummaryTexts)}
+                {modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyContentMode === true && HilinkModifyContents.ShowHiLinkModifyContents(auth, item, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr, userSummaryTexts, hilinkColors, SetHilinkColors)}
                 {/*여기에서가 수정, 저장버튼*/}
                 <button className="hiLinkModifyButton" onClick={() => {
-                    ChangeModifiableMode(auth, modifyHiLinkArr, SetModifyHiLinkArr, item.hilinkId, userSummaryTexts, hiLinks, setHiLinks)
+                    ChangeModifiableMode(auth, modifyHiLinkArr, SetModifyHiLinkArr, item.hilinkId, userSummaryTexts, hilinkColors,SetHilinkColors, hiLinks, setHiLinks)
                 }}>
                     {modifyHiLinkArr.find(inneritem => inneritem.hilink_id === item.hilinkId).modifyContentMode === false &&
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="darkgrey" className="size-7">
@@ -85,7 +88,7 @@ ShowHiLinkContents(item, modifyHiLinkArr.find(inneritem => inneritem.hilink_id =
     </div>
 }
 
-const ChangeModifiableMode = (auth, modifyHiLinkArr, SetModifyHiLinkArr, hilinkId, userSummaryTexts, hiLinks, setHiLinks) => {
+const ChangeModifiableMode = (auth, modifyHiLinkArr, SetModifyHiLinkArr, hilinkId, userSummaryTexts,hilinkColors,SetHilinkColors, hiLinks, setHiLinks) => {
     let copiedmodifyHiLinkArr = [...modifyHiLinkArr];
 
     for (let i = 0; i < copiedmodifyHiLinkArr.length; i++) {
@@ -99,11 +102,14 @@ const ChangeModifiableMode = (auth, modifyHiLinkArr, SetModifyHiLinkArr, hilinkI
 
                 const userSummaryText = userSummaryTexts.current.find((element) => element.hilink_id === hilinkId).userSummaryText;
 
+                const hilinkColor = hilinkColors.find((element) => element.hilink_id === hilinkId).color;
+                console.log(hilinkColor);
+
                 console.log(userSummaryText);
 
                 const testPatch = {
                     "title": "ㅎㅇㅎㅇㅎㅇㅎㅇㅇ",
-                    "color": "2345AB",
+                    "color": hilinkColor.replace("#", ""),
                     "userSummary": userSummaryText.value
                 }
                 axiosInstance.patch(`/hilinks/${hilinkId}`, testPatch).then((result) => {
@@ -117,6 +123,7 @@ const ChangeModifiableMode = (auth, modifyHiLinkArr, SetModifyHiLinkArr, hilinkI
 
 
                     copiedhiLinks.find((element) => element.hilinkId === hilinkId).userSummary = result.data.userSummary;
+                    copiedhiLinks.find((element) => element.hilinkId === hilinkId).color = result.data.color;
                     setHiLinks(copiedhiLinks)
                 }
                 ).catch((e) => { console.log(e) })

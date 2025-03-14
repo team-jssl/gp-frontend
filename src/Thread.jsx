@@ -53,6 +53,10 @@ function Thread() {
   const thread_id = searchParams.get("thread_id");
   const scope = searchParams.get("scope");
 
+  const [spaceId,setSpaceId] = useState("");
+  const [threadId,setThreadId] = useState("");
+
+  space_id,thread_id,scope
   // 웹소켓
 
   // 홈 화면 쿼리바를 통해서 넘어온 질문 내용_2025/3/10 추가
@@ -77,6 +81,26 @@ function Thread() {
   const [spaceNameModify, setSpaceNameModify] = useState(false);
   const spaceNameinputRef = useRef(null);
 
+  //thread 관련
+  const [threadArr, setThreadArr] = useState([]);
+  const [modifiedThread, setModifiedThread] = useState(({ modifying: false, ThreadId: 0 }));
+  const ThreadNameinputRef = useRef(null);
+
+
+  // hilinkId , spaceId , title , color , createdAt
+  const [hiLinks, setHiLinks] = useState([])
+  // Hilink의 modify를 위한 변수 추가
+  const [modifyHiLinkArr, SetModifyHiLinkArr] = useState([]);
+  // Hilink의 userSummary modify를 위한 메모공간 추가
+  const userSummaryTexts = useRef([]);
+  const [hilinkColors,SetHilinkColors] = useState([]);
+
+
+    // questionInput 관련
+    const [questionInputValue, setquestioninputValue] = useState("");
+    const [qnAPairArr, setqnAPairArr] = useState(data.forHiLinkView.chats); // 나중에, 이전의 기록들을 []에 로드해와야 할듯.
+
+
   const ModifyNewSpaceName = async () => {
     console.log(spaceNameModify)
 
@@ -100,11 +124,6 @@ function Thread() {
     }
 
   }
-
-  //thread 관련
-  const [threadArr, setThreadArr] = useState([]);
-  const [modifiedThread, setModifiedThread] = useState(({ modifying: false, ThreadId: 0 }));
-  const ThreadNameinputRef = useRef(null);
 
   const ModifyNewThreadName = async (threadId) => {
     const axiosInstance = createAxiosInstance(auth);
@@ -133,13 +152,6 @@ function Thread() {
 
   }
 
-  // hilinkId , spaceId , title , color , createdAt
-  const [hiLinks, setHiLinks] = useState([])
-  // Hilink의 modify를 위한 변수 추가
-  const [modifyHiLinkArr, SetModifyHiLinkArr] = useState([]);
-  // Hilink의 userSummary modify를 위한 메모공간 추가
-  const userSummaryTexts = useRef([]);
-  const [hilinkColors,SetHilinkColors] = useState([]);
 
 
 
@@ -156,41 +168,33 @@ function Thread() {
     sethiLinkOrGraphView(name);
   };
 
-  // questionInput 관련
-  const [questionInputValue, setquestioninputValue] = useState("");
-  const [qnAPairArr, setqnAPairArr] = useState(data.forHiLinkView.chats); // 나중에, 이전의 기록들을 []에 로드해와야 할듯.
-
-
-  // Hilink의 expand 효과를 위한 변수 추가
-
-
 
   //**************       useEffect들       ****************/
 
-  // space_id 정보 새롭게 가져오기
+  // (초기) space_id 정보 새롭게 가져오기
   useEffect(() => {
+    if(!auth||!space_id) return;
+    console.log("space_id 정보 새롭게 가져오기")
+    console.log(auth)
+    console.log(space_id)
+    console.log(searchParams)
+
     const axiosInstance = createAxiosInstance(auth);
     axiosInstance.get("/spaces").then((result) => {
-
       setSpaceArr(result.data); console.log(result.data);
       // setSpaceArr의 결과가 바로 반영되지 않으므로, 일단result.data.find(...) 로 함-
       setSpaceNameNow(result.data.find((element) => element.spaceId === space_id).title)
       console.log(result.data.find((element) => element.spaceId === space_id));
       console.log(space_id);
+      setSpaceId(space_id);
 
     }).catch((e) => { console.log(e) });
 
-    //axiosInstance.post("/threads", testPost).then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
-    //axiosInstance.patch("/threads/5dd43dbb-b779-4405-ab75-75d2f89e64a6", testPatch).then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
-    //axiosInstance.get("/spaces").then((result)=>{setSpaceArr(result.data); console.log(result.data)}).catch((e)=>{console.log(e)});
-    //axiosInstance.delete("/threads/518dda3d-7e46-4ae9-8763-47de54661a69").then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
+  }, [auth, space_id, searchParams]);
 
-
-
-  }, [auth, navigate]);
-
-  // space_id에 대응하는 thread들 불러오기
+  // (초기) space_id에 대응하는 thread들 불러오기
   useEffect(() => {
+    console.log("space_id에 대응하는 thread들 불러오기")
     const axiosInstance = createAxiosInstance(auth);
     console.log(space_id);
     axiosInstance.get(`/threads?spaceId=${space_id}`).then((result) => {
@@ -203,15 +207,15 @@ function Thread() {
 
     }).catch((e) => { console.log(e) });
     // auth 추가 안하면 thread list가 갱신이 안됨. 근데 useSearchParam 하기 전엔 잘 됐는데, 뭐가 다른건지 모르겠(25-03-03)
-  }, [auth, space_id, spaceNameModify, thread_id])
+  }, [spaceId])
 
 
   /*SpaceNameModify가 true-> false로 바꼈을 때 spaceName fatch하기.*/
   useEffect(() => {
-    console.log("spaceNameModify 바뀜뀜")
+    console.log("spaceNameModify 바뀜")
 
 
-  }, [spaceNameModify])
+  }, [spaceNameNow])
 
 
   useEffect(() => {
@@ -223,12 +227,10 @@ function Thread() {
 
 
 
-
+  // (초기) 하이링크 조회하기
   useEffect(() => {
-    console.log("하이링크 조회하기")
-
+    console.log("초기 하이링크 조회하기")
     const axiosInstance = createAxiosInstance(auth);
-
     const GetHilinks_Global = async () => {
 
       let wholeHilinksOfSpace;
@@ -261,24 +263,59 @@ function Thread() {
       console.log(3)
       setHiLinksF();
 
+    }
 
+    const GetHilinks_Local = async () => {
 
+      let HilinksOfThread;
+      let hilinkLists = [];
+
+      const setHiLinksF = () => {
+        console.log(hilinkLists)
+        setHiLinks(hilinkLists);
+      }
+
+      await axiosInstance.get(`/hilinks?highlightedThreadId=${thread_id}`).then(
+        (result) => {
+          //console.log(result)
+          console.log(1)
+          HilinksOfThread = result.data;
+        }).catch((e) => { console.log(e) });
+
+      const promises = HilinksOfThread.map(async item => {
+        await axiosInstance.get(`/hilinks/${item.hilinkId}`).then(
+          (data_element) => {
+            //console.log(result)
+            console.log(2)
+            hilinkLists.push(data_element.data)
+          }
+        ).catch((e) => { console.log(e) });
+      })
+      const results = await Promise.all(promises);
+      console.log(results);
+
+      console.log(3)
+      setHiLinksF();
 
 
     }
-
 
     if (scope == "global") {
-
+      if(!spaceId) return;
       GetHilinks_Global();
-
+    }
+    else {
+      if(scope == "local" || scope === none){
+        if(!spaceId || !threadId) return;
+        GetHilinks_Local();
+      }
     }
 
 
-  }, [auth, space_id, spaceNameModify, thread_id, scope])
+  }, [spaceId, searchParams])
 
 
-  // userSummaryTexts 초기설정정
+  // 초기 hilink 설정 및 hiLink목록이 바뀔때 => userSummaryTexts, color 초기설정
   useEffect(() => {
     console.log("사이지점 2")
     console.log(hiLinks)
@@ -293,13 +330,13 @@ function Thread() {
       userSummaryText: hiLinks[i].userSummary
     })));
 
-    console.log(
+    /*console.log(
 
       (Array.from({ length: hiLinks.length }, (_, i) => ({
         hilink_id: hiLinks[i].hilinkId,
         color: hiLinks[i].color
       })))
-    )
+    )*/
 
     SetHilinkColors((Array.from({ length: hiLinks.length }, (_, i) => ({
       hilink_id: hiLinks[i].hilinkId,
@@ -310,6 +347,14 @@ function Thread() {
     console.log(userSummaryTexts.current);
 
   }, [hiLinks])
+
+  // modify를 '취소'할 때 => 해당 hilink의 color를 원본의 color로 다시 바꿔옴.
+  useEffect(()=>{
+
+  },[/*modify를 중지하고자 하는 hilink의 ID*/])
+
+
+
 
 
 

@@ -163,6 +163,9 @@ function Test() {
         axiosInstance.get(`/hilinks?spaceId=${spaceId}`).then((result) => { console.log(result.data) }).catch((e) => { console.log(e) });
       }}>특정 스페이스의 하이링크 확인</button>
       <button onClick={()=>{TestWebSocket(axiosInstance)}}>웹소켓 테스트</button>
+
+
+      <button onClick={()=>{}}>웹소켓 테스트</button>
     </>
   );
 }

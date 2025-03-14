@@ -32,7 +32,7 @@ function ShowHiLinkModifyContents(auth, item, setHiLinks, modifyHiLinkArr, SetMo
 
             <input type="color" value={`#${hilinkColors[index1].color}`} onChange={(e) => {
                 let copiedHiLinkColors = [...hilinkColors];
-                copiedHiLinkColors[index1].color = e.target.value;
+                copiedHiLinkColors[index1].color = e.target.value.replace("#", "");
 
                 SetHilinkColors(copiedHiLinkColors);
             }

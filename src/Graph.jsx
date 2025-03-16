@@ -3,8 +3,12 @@ import Graph_navbar from "./components/Graph_navbar";
 import Graph_graph_section from "./components/Graph_graph_section";
 import Graph_hilink_section from "./components/Graph_hilink_section";
 import { useState, useRef } from "react";
+import { useParams } from "react-router-dom";
 
 function Graph() {
+  const { space_id } = useParams();
+  console.log("space_id: " + space_id);
+
   const [leftWidth, setLeftWidth] = useState(50); // 왼쪽 패널 너비 (%)
   const isResizing = useRef(false);
 

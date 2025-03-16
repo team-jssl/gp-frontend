@@ -53,10 +53,10 @@ function Thread() {
   const thread_id = searchParams.get("thread_id");
   const scope = searchParams.get("scope");
 
-  const [spaceId,setSpaceId] = useState("");
-  const [threadId,setThreadId] = useState("");
+  const [spaceId, setSpaceId] = useState("");
+  const [threadId, setThreadId] = useState("");
+  const [scope_, setScope] = useState("");
 
-  space_id,thread_id,scope
   // 웹소켓
 
   // 홈 화면 쿼리바를 통해서 넘어온 질문 내용_2025/3/10 추가
@@ -93,12 +93,12 @@ function Thread() {
   const [modifyHiLinkArr, SetModifyHiLinkArr] = useState([]);
   // Hilink의 userSummary modify를 위한 메모공간 추가
   const userSummaryTexts = useRef([]);
-  const [hilinkColors,SetHilinkColors] = useState([]);
+  const [hilinkColors, SetHilinkColors] = useState([]);
 
 
-    // questionInput 관련
-    const [questionInputValue, setquestioninputValue] = useState("");
-    const [qnAPairArr, setqnAPairArr] = useState(data.forHiLinkView.chats); // 나중에, 이전의 기록들을 []에 로드해와야 할듯.
+  // questionInput 관련
+  const [questionInputValue, setquestioninputValue] = useState("");
+  const [qnAPairArr, setqnAPairArr] = useState(data.forHiLinkView.chats); // 나중에, 이전의 기록들을 []에 로드해와야 할듯.
 
 
   const ModifyNewSpaceName = async () => {
@@ -173,11 +173,11 @@ function Thread() {
 
   // (초기) space_id 정보 새롭게 가져오기
   useEffect(() => {
-    if(!auth||!space_id) return;
+    if (!auth || !space_id) return;
     console.log("space_id 정보 새롭게 가져오기")
-    console.log(auth)
-    console.log(space_id)
-    console.log(searchParams)
+    //console.log(auth)
+    //console.log(space_id)
+    //console.log(searchParams)
 
     const axiosInstance = createAxiosInstance(auth);
     axiosInstance.get("/spaces").then((result) => {
@@ -187,6 +187,8 @@ function Thread() {
       console.log(result.data.find((element) => element.spaceId === space_id));
       console.log(space_id);
       setSpaceId(space_id);
+      //thread도 있으면 같이 등록하기
+      if (thread_id != null) setThreadId(thread_id);
 
     }).catch((e) => { console.log(e) });
 
@@ -205,6 +207,8 @@ function Thread() {
       setModifiedThread(({ modifying: false, modifyId: 0 }))
       //console.log(modifyThreadArr);
 
+
+
     }).catch((e) => { console.log(e) });
     // auth 추가 안하면 thread list가 갱신이 안됨. 근데 useSearchParam 하기 전엔 잘 됐는데, 뭐가 다른건지 모르겠(25-03-03)
   }, [spaceId])
@@ -216,6 +220,14 @@ function Thread() {
 
 
   }, [spaceNameNow])
+
+
+  //searchParams를 받아온 이후, 그 searchParam들을 useState로 관리하는 목적 
+  useEffect(() => {
+    setThreadId(thread_id);
+    setScope(scope);
+
+  }, [searchParams])
 
 
   useEffect(() => {
@@ -275,9 +287,9 @@ function Thread() {
         setHiLinks(hilinkLists);
       }
 
-      await axiosInstance.get(`/hilinks?highlightedThreadId=${thread_id}`).then(
+      await axiosInstance.get(`/hilinks/thread/${threadId}`).then(
         (result) => {
-          //console.log(result)
+          console.log(result)
           console.log(1)
           HilinksOfThread = result.data;
         }).catch((e) => { console.log(e) });
@@ -300,13 +312,33 @@ function Thread() {
 
     }
 
+    console.log("하이링크 조회중?")
+
+
+
     if (scope == "global") {
-      if(!spaceId) return;
+      if (!spaceId) return;
       GetHilinks_Global();
     }
     else {
-      if(scope == "local" || scope === none){
-        if(!spaceId || !threadId) return;
+      if (scope == "local" || scope === null) {
+        console.log(spaceId);
+        console.log(!spaceId);
+        console.log(threadId);
+        console.log(!threadId);
+        console.log(!spaceId || !threadId);
+        // spaceId
+
+        if (threadId === null) {
+          console.log("threadId===null이 true")
+          setHiLinks([]);
+          return;
+        }
+
+        if (!spaceId || !threadId) return;
+
+
+
         GetHilinks_Local();
       }
     }
@@ -349,9 +381,9 @@ function Thread() {
   }, [hiLinks])
 
   // modify를 '취소'할 때 => 해당 hilink의 color를 원본의 color로 다시 바꿔옴.
-  useEffect(()=>{
+  useEffect(() => {
 
-  },[/*modify를 중지하고자 하는 hilink의 ID*/])
+  }, [/*modify를 중지하고자 하는 hilink의 ID*/])
 
 
 
@@ -385,7 +417,7 @@ function Thread() {
 
         <button type="button" class="btn btn-secondary">View Control</button>
 
-        
+
       </nav>
 
       <div className="layout">
@@ -471,8 +503,8 @@ function Thread() {
                       {/* Thread modifying */}
                       {((modifiedThread.modifying === false) || (modifiedThread.modifying === true && modifiedThread.ThreadId !== item.threadId)) &&
                         <>
-                          <div className="threadListRec" style={{ backgroundColor: colorEventOfSelecting(item.threadId, thread_id) }}>
-                            <div key={item.threadId} className="threadList" onClick={() => { setSearchParams({ thread_id: item.threadId }) }}>{item.title}</div>
+                          <div className="threadListRec" style={{ backgroundColor: colorEventOfSelecting(item.threadId, threadId) }}>
+                            <div key={item.threadId} className="threadList" onClick={() => { setSearchParams({ threadId: item.threadId }) }}>{item.title}</div>
                             <div class="dropdown">
                               <button class="btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 <FontAwesomeIcon icon={faEllipsisV} size="x" style={{ justify_content: 'center', align_items: 'center' }} />

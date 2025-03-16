@@ -130,7 +130,7 @@ function After_Login() {
   };
 
   const goToGraph = () => {
-    navigate("/graph");
+    navigate("/graph/9149af56-9f36-4341-9338-7b38b229e45f");
   };
 
   const goToAct2 = () => {

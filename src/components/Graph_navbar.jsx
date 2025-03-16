@@ -1,8 +1,10 @@
 import React from "react";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
-function Graph_navbar() {
+function Graph_navbar({ space_id, spaces }) {
   let [dropdownOpen, setDropdownOpen] = useState(false);
+  const navigate = useNavigate();
 
   return (
     <nav className="flex items-center justify-between p-1 shadow bg-neutral-200 dark:bg-gray-900">
@@ -10,14 +12,20 @@ function Graph_navbar() {
         <select
           class="block px-3 py-2 text-gray-700 font-semibold bg-white border border-gray-300 rounded-md shadow-sm w-52 focus:outline-none focus:ring-primary-500 focus:border-primary-500"
           name="spaces"
+          value={space_id || ""}
+          onChange={(e) => navigate(`/graph/${e.target.value}`)}
         >
-          <option value="">Space Name</option>
-          <option value="Space1">Space1</option>
-          <option value="Space2">Space2</option>
-          <option value="Space3">Space3</option>
+          {spaces.map((space) => (
+            <option key={space.spaceId} value={space.spaceId}>
+              {space.title}
+            </option>
+          ))}
         </select>
 
-        <div class="flex items-center px-3 py-2 text-gray-700 font-semibold bg-white border border-gray-300 shadow-sm transition ease-in duration-200 rounded-md hover:invert">
+        <div 
+          className="flex items-center px-3 py-2 text-gray-700 font-semibold bg-white border border-gray-300 shadow-sm transition ease-in duration-200 rounded-md hover:invert"
+          onClick={()=> navigate(`/threadview/${space_id}`)}
+          >
           <svg
             xmlns="http://www.w3.org/2000/svg"
             fill="none"

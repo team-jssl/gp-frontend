@@ -1,7 +1,13 @@
 import React from "react";
 import { useState } from "react";
+import { useSelector } from "react-redux";
 
-function Graph_hilink_section({leftWidth, hilinks}) {
+function Graph_hilink_section({ leftWidth, hilinks }) {
+  let [hilinkContent, setHilinkContent] = useState([]);
+  let axiosInstance = useSelector((state) => {
+    return state.axiosInstance;
+  });
+
   return (
     <div
       className="bg-green-200 flex-grow min-w-xl p-2"
@@ -19,15 +25,23 @@ function Graph_hilink_section({leftWidth, hilinks}) {
                   bg-white border border-gray-300 rounded-md shadow-sm 
                   focus:outline-none focus:ring-0 focus:border-gray-400
                   "
-            name="spaces"
+            name="hilinks"
+            onChange={(e) => {
+              const selectedHilinkId = e.target.value;
+              axiosInstance
+                .get(`/hilinks/${selectedHilinkId}`)
+                .then((result) => {
+                  setHilinkContent(result.data);
+                  console.log(result.data);
+                })
+                .catch((e) => console.log(e));
+            }}
           >
-            <option value="">
-              하이링크 선택 하이링크 선택 하이링크 선택 하이링크 선택 하이링크
-              선택
-            </option>
-            <option value="Space1">하이링크1</option>
-            <option value="Space2">하이링크2</option>
-            <option value="Space3">하이링크3</option>
+            {hilinks.map((hilink) => (
+              <option key={hilink.hilinkId} value={hilink.hilinkId}>
+                {hilink.title}
+              </option>
+            ))}
           </select>
         </div>
 
@@ -40,37 +54,54 @@ function Graph_hilink_section({leftWidth, hilinks}) {
           <div className="relative flex justify-center">
             <div className="mx-3  absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-transparent bg-gradient-to-r from-gray-800 via-gray-500 to-transparent opacity-75"></div>
           </div>
-          
 
           {/* 하이링크 내용 컨테이너 */}
           <div className="m-2 p-1 flex-grow min-h-0 h-0 min-w-0 overflow-y-auto">
             {/* 하이라이트 내용 컨테이너 */}
             <div className=" p-1 ">
               <div className="m-1 p-1 font-extrabold text-lg">
-                <span className="bg-orange-200">[하이라이트 제목]</span>
+                <span style={{ backgroundColor: `#${hilinkContent.color}`}}>[하이라이트]</span>
               </div>
               <div className=" m-2 p-1 text-base break-words">
-                하이라이트 내용
+                {hilinkContent.highlights &&
+                hilinkContent.highlights.length > 0 ? (
+                  <ul className="list-disc list-inside space-y-2">
+                    {hilinkContent.highlights.map((highlight) => (
+                      <li
+                        key={highlight.highlightId}
+                        className="p-2 bg-yellow-100 rounded-md"
+                      >
+                        <span className="font-semibold">
+                          • {highlight.content}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-gray-500">하이라이트가 없습니다.</p>
+                )}
               </div>
             </div>
 
             {/* AI 요약 컨테이너 */}
             <div className=" p-1 ">
               <div className="m-1 p-1 font-extrabold text-lg">
-                <span className="bg-orange-200">[AI 요약 제목]</span>
+                <span style={{ backgroundColor: `#${hilinkContent.color}`}}>[AI 요약]</span>
               </div>
               <div className=" m-2 p-1 text-base break-words">
-                AI 요약 내용
+                {/* AI 요약 내용 */}
+                {hilinkContent.aiSummary || <p className="text-gray-500">AI 요약이 없습니다.</p>}
               </div>
             </div>
 
             {/* 메모 컨테이너 */}
             <div className=" p-1 ">
               <div className="m-1 p-1 font-extrabold text-lg">
-                <span className="bg-orange-200">[메모 제목]</span>
+                <span style={{ backgroundColor: `#${hilinkContent.color}`}}>[메모]</span>
               </div>
               <div className="  m-2 p-1 text-base break-words">
-                메모 내용
+                {/* 유저 메모 내용 */}
+                {hilinkContent.userSummary || <p className="text-gray-500">메모가 없습니다.</p>}
               </div>
             </div>
           </div>

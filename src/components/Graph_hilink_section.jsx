@@ -1,9 +1,11 @@
 import React from "react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
 
 function Graph_hilink_section({ leftWidth, hilinks }) {
   let [hilinkContent, setHilinkContent] = useState([]);
+  let [selectedHilinkId, setSelectedHilinkId] = useState(hilinks.length > 0 ? hilinks[0].hilinkId : "");
+
   // // 임시 데이터로 디자인 확인할 때 사용
   // const [hilinkContent, setHilinkContent] = useState({
   //   hilinkId: "dummy-id",
@@ -35,6 +37,18 @@ function Graph_hilink_section({ leftWidth, hilinks }) {
     return state.axiosInstance;
   });
 
+  // ✅ 첫 번째 hilink 자동으로 로드
+  useEffect(() => {
+    if (selectedHilinkId) {
+      axiosInstance
+        .get(`/hilinks/${selectedHilinkId}`)
+        .then((result) => {
+          setHilinkContent(result.data);
+        })
+        .catch((e) => console.log(e));
+    }
+  }, [selectedHilinkId]); // selectedHilinkId가 변경될 때마다 실행
+
   return (
     <div
       className="bg-green-200 flex-grow min-w-xl p-2"
@@ -53,16 +67,8 @@ function Graph_hilink_section({ leftWidth, hilinks }) {
                   focus:outline-none focus:ring-0 focus:border-gray-400
                   "
             name="hilinks"
-            onChange={(e) => {
-              const selectedHilinkId = e.target.value;
-              axiosInstance
-                .get(`/hilinks/${selectedHilinkId}`)
-                .then((result) => {
-                  setHilinkContent(result.data);
-                  console.log(result.data);
-                })
-                .catch((e) => console.log(e));
-            }}
+            value={selectedHilinkId}
+            onChange={(e) => setSelectedHilinkId(e.target.value)}
           >
             {hilinks.map((hilink) => (
               <option key={hilink.hilinkId} value={hilink.hilinkId}>

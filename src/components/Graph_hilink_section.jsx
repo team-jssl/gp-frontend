@@ -1,11 +1,11 @@
 import React from "react";
 import { useState } from "react";
 
-function Graph_hilink_section(props) {
+function Graph_hilink_section({leftWidth, hilinks}) {
   return (
     <div
       className="bg-green-200 flex-grow min-w-xl p-2"
-      style={{ width: `${100 - props.leftWidth}%`, height: "100%" }}
+      style={{ width: `${100 - leftWidth}%`, height: "100%" }}
     >
       <div
         className="flex flex-col bg-white rounded-md h-full"

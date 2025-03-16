@@ -4,6 +4,33 @@ import { useSelector } from "react-redux";
 
 function Graph_hilink_section({ leftWidth, hilinks }) {
   let [hilinkContent, setHilinkContent] = useState([]);
+  // // 임시 데이터로 디자인 확인할 때 사용
+  // const [hilinkContent, setHilinkContent] = useState({
+  //   hilinkId: "dummy-id",
+  //   spaceId: "dummy-space",
+  //   title: "테스트 하이라이트",
+  //   color: "FFD700",
+  //   highlights: [
+  //     {
+  //       highlightId: "h1",
+  //       chatId: "c1",
+  //       content: "이것은 첫 번째 하이라이트입니다.",
+  //       positionStart: 50,
+  //       contentLength: 10
+  //     },
+  //     {
+  //       highlightId: "h2",
+  //       chatId: "c2",
+  //       content: "두 번째 하이라이트입니다.",
+  //       positionStart: 100,
+  //       contentLength: 15
+  //     }
+  //   ],
+  //   aiSummary: "이것은 AI 요약입니다.",
+  //   userSummary: "이것은 사용자의 메모입니다.",
+  //   createdAt: "2025-02-01T12:00:00+09:00"
+  // });
+  
   let axiosInstance = useSelector((state) => {
     return state.axiosInstance;
   });
@@ -48,7 +75,7 @@ function Graph_hilink_section({ leftWidth, hilinks }) {
         {/* 하이링크 섹션 */}
         <div className="flex-grow flex flex-col">
           {/* 하이링크 제목 */}
-          <div className="px-4 py-2 text-xl font-extrabold">하이링크 제목</div>
+          <div className="px-4 py-2 text-xl font-extrabold">{hilinkContent.title}</div>
 
           {/* 구분선 */}
           <div className="relative flex justify-center">
@@ -69,10 +96,9 @@ function Graph_hilink_section({ leftWidth, hilinks }) {
                     {hilinkContent.highlights.map((highlight) => (
                       <li
                         key={highlight.highlightId}
-                        className="p-2 bg-yellow-100 rounded-md"
                       >
                         <span className="font-semibold">
-                          • {highlight.content}
+                          {highlight.content}
                         </span>
                       </li>
                     ))}

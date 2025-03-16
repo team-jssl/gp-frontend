@@ -12,6 +12,7 @@ function Graph() {
   //console.log("space_id: " + space_id);
 
   let [spaces, setSpaces] = useState([]);
+  let [hilinks, setHilinks] = useState([]);
 
   const [leftWidth, setLeftWidth] = useState(50); // 왼쪽 패널 너비 (%)
   const isResizing = useRef(false);
@@ -29,6 +30,16 @@ function Graph() {
         .catch((e) => {
           console.log(e);
         });
+
+      axiosInstance
+      .get(`/hilinks?spaceId=${space_id}`)
+      .then((result) => {
+        setHilinks(result.data);
+        console.log(result.data);
+      })
+      .catch((e) => {
+        console.log(e);
+      });
     }, []);
 
   const handleMouseMove = (e) => {
@@ -68,7 +79,7 @@ function Graph() {
         </div>
 
         {/* 하이링크 섹션 */}
-        <Graph_hilink_section leftWidth={leftWidth} />
+        <Graph_hilink_section leftWidth={leftWidth} hilinks={hilinks}/>
       </div>
     </div>
   );

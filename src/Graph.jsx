@@ -2,15 +2,34 @@ import React from "react";
 import Graph_navbar from "./components/Graph_navbar";
 import Graph_graph_section from "./components/Graph_graph_section";
 import Graph_hilink_section from "./components/Graph_hilink_section";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
+import { useParams } from "react-router-dom";
+import { useSelector } from "react-redux";
 
 function Graph() {
+  let axiosInstance = useSelector((state) => { return state.axiosInstance;});
+  const { space_id } = useParams(); // url에서 space_id 가져옴
+  //console.log("space_id: " + space_id);
+
+  let [spaces, setSpaces] = useState([]);
+
   const [leftWidth, setLeftWidth] = useState(50); // 왼쪽 패널 너비 (%)
   const isResizing = useRef(false);
 
   const handleMouseDown = () => {
     isResizing.current = true;
   };
+
+  useEffect(() => {
+      axiosInstance
+        .get("/spaces")
+        .then((result) => {
+          setSpaces(result.data);
+        })
+        .catch((e) => {
+          console.log(e);
+        });
+    }, []);
 
   const handleMouseMove = (e) => {
     if (!isResizing.current) return;
@@ -28,7 +47,7 @@ function Graph() {
       style={{ width: "100vw", height: "100vh" }}
     >
       <div className="header">
-        <Graph_navbar></Graph_navbar>
+        <Graph_navbar space_id={space_id} spaces={spaces} />
       </div>
 
       <div

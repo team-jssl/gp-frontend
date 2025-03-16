@@ -22,7 +22,7 @@ function App() {
       <Route path="/threadview/:space_id" element={<Thread />} />
       <Route path="/act2" element={<Act2ForTest />} />
       <Route path="/test" element={<Test />} />
-      <Route path="/graph" element={<Graph />} />
+      <Route path="/graph/:space_id" element={<Graph />} />
     </Routes>
   </BrowserRouter>
   )

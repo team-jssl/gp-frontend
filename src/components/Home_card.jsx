@@ -18,8 +18,8 @@ function Home_card(props) {
 
   return (
     <div className="px-1 ml-6 " key={props.key} onClick={props.onClick}>
-      <div class="relative cursor-pointer dark:text-white">
-        <div class="relative bg-white dark:bg-gray-800 border-2 border-indigo-200 dark:border-gray-300 rounded-lg transition duration-300 ease-in-out hover:shadow-lg dark:hover:shadow-black/30">
+      <div class="relative cursor-pointer ">
+        <div class="relative bg-white border-2 border-indigo-200 rounded-lg transition duration-300 ease-in-out hover:shadow-lg ">
           <div className="flex justify-end">
             <Kebab
               itemId={props.itemId}

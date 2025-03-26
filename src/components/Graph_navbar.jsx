@@ -20,7 +20,7 @@ function Graph_navbar({ space_id, spaces }) {
   };
 
   return (
-    <nav className="flex items-center justify-between p-1 shadow bg-neutral-200 dark:bg-gray-900">
+    <nav className="flex items-center justify-between p-1 shadow bg-neutral-200">
       <div className="flex items-start ms-3 gap-3">
         <select
           class="block px-3 py-2 text-gray-700 font-semibold bg-white border border-gray-300 rounded-md shadow-sm w-52 focus:outline-none focus:ring-primary-500 focus:border-primary-500"
@@ -57,7 +57,7 @@ function Graph_navbar({ space_id, spaces }) {
         </div>
       </div>
 
-      <div className="flex justify-end p-1 dark:bg-gray-900">
+      <div className="flex justify-end p-1 ">
         {/* 버튼 클릭 시 dropdownOpen 상태 변경 */}
         <button
           onClick={() => setDropdownOpen(!dropdownOpen)}

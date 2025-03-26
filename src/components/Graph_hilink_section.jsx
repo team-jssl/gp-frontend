@@ -93,7 +93,7 @@ function Graph_hilink_section({ leftWidth, hilinks }) {
             {/* 하이라이트 내용 컨테이너 */}
             <div className=" p-1 ">
               <div className="m-1 p-1 font-extrabold text-lg">
-                <span style={{ backgroundColor: `#${hilinkContent.color}`}}>[하이라이트]</span>
+                <span style={{ backgroundColor: `${hilinkContent.color}`}}>[하이라이트]</span>
               </div>
               <div className=" m-2 p-1 text-base break-words">
                 {hilinkContent.highlights &&

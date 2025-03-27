@@ -118,7 +118,7 @@ function Graph_hilink_section({ leftWidth, hilinks }) {
             {/* AI 요약 컨테이너 */}
             <div className=" p-1 ">
               <div className="m-1 p-1 font-extrabold text-lg">
-                <span style={{ backgroundColor: `#${hilinkContent.color}`}}>[AI 요약]</span>
+                <span style={{ backgroundColor: `${hilinkContent.color}`}}>[AI 요약]</span>
               </div>
               <div className=" m-2 p-1 text-base break-words">
                 {/* AI 요약 내용 */}
@@ -129,7 +129,7 @@ function Graph_hilink_section({ leftWidth, hilinks }) {
             {/* 메모 컨테이너 */}
             <div className=" p-1 ">
               <div className="m-1 p-1 font-extrabold text-lg">
-                <span style={{ backgroundColor: `#${hilinkContent.color}`}}>[메모]</span>
+                <span style={{ backgroundColor: `${hilinkContent.color}`}}>[메모]</span>
               </div>
               <div className="  m-2 p-1 text-base break-words">
                 {/* 유저 메모 내용 */}

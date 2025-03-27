@@ -2,9 +2,16 @@ import React from "react";
 import { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
 
-function Graph_hilink_section({ leftWidth, hilinks }) {
-  let [hilinkContent, setHilinkContent] = useState([]);
-  let [selectedHilinkId, setSelectedHilinkId] = useState(hilinks.length > 0 ? hilinks[0].hilinkId : "");
+function Graph_hilink_section({
+  leftWidth,
+  hilinks,
+  hilinkContent,
+  setHilinkContent,
+}) {
+  //let [hilinkContent, setHilinkContent] = useState([]);
+  let [selectedHilinkId, setSelectedHilinkId] = useState(
+    hilinks.length > 0 ? hilinks[0].hilinkId : ""
+  );
 
   // // 임시 데이터로 디자인 확인할 때 사용
   // const [hilinkContent, setHilinkContent] = useState({
@@ -32,12 +39,22 @@ function Graph_hilink_section({ leftWidth, hilinks }) {
   //   userSummary: "이것은 사용자의 메모입니다.",
   //   createdAt: "2025-02-01T12:00:00+09:00"
   // });
-  
+
   let axiosInstance = useSelector((state) => {
     return state.axiosInstance;
   });
 
-  // ✅ 첫 번째 hilink 자동으로 로드
+  // 하이링크 목록이 변경될 때 hilinkContent 초기화
+  useEffect(() => {
+    if (hilinks.length === 0) {
+      setHilinkContent(""); // ✅ 초기화 (UI에서 사라지게)
+      setSelectedHilinkId(""); // ✅ 선택된 하이링크도 초기화
+    } else {
+      setSelectedHilinkId(hilinks[0].hilinkId); // ✅ 첫 번째 하이링크 선택
+    }
+  }, [hilinks]);
+
+  // 선택된 하이링크가 변경될 때 내용 로드
   useEffect(() => {
     if (selectedHilinkId) {
       axiosInstance
@@ -45,9 +62,14 @@ function Graph_hilink_section({ leftWidth, hilinks }) {
         .then((result) => {
           setHilinkContent(result.data);
         })
-        .catch((e) => console.log(e));
+        .catch((e) => {
+          console.log(e);
+          setHilinkContent(""); // ✅ 요청 실패 시 초기화
+        });
+    } else {
+      setHilinkContent(""); // ✅ 선택된 게 없으면 초기화
     }
-  }, [selectedHilinkId]); // selectedHilinkId가 변경될 때마다 실행
+  }, [selectedHilinkId]);
 
   return (
     <div
@@ -69,6 +91,7 @@ function Graph_hilink_section({ leftWidth, hilinks }) {
             name="hilinks"
             value={selectedHilinkId}
             onChange={(e) => setSelectedHilinkId(e.target.value)}
+            disabled={hilinks.length === 0}
           >
             {hilinks.map((hilink) => (
               <option key={hilink.hilinkId} value={hilink.hilinkId}>
@@ -81,7 +104,11 @@ function Graph_hilink_section({ leftWidth, hilinks }) {
         {/* 하이링크 섹션 */}
         <div className="flex-grow flex flex-col">
           {/* 하이링크 제목 */}
-          <div className="px-4 py-2 text-xl font-extrabold">{hilinkContent.title}</div>
+          <div className="px-4 py-2 text-xl font-extrabold">
+            {hilinkContent && hilinkContent.title
+              ? hilinkContent.title
+              : "하이링크가 없습니다."}
+          </div>
 
           {/* 구분선 */}
           <div className="relative flex justify-center">
@@ -91,51 +118,66 @@ function Graph_hilink_section({ leftWidth, hilinks }) {
           {/* 하이링크 내용 컨테이너 */}
           <div className="m-2 p-1 flex-grow min-h-0 h-0 min-w-0 overflow-y-auto">
             {/* 하이라이트 내용 컨테이너 */}
-            <div className=" p-1 ">
-              <div className="m-1 p-1 font-extrabold text-lg">
-                <span style={{ backgroundColor: `${hilinkContent.color}`}}>[하이라이트]</span>
+            {hilinkContent && hilinkContent.highlights ? (
+              <div className=" p-1 ">
+                <div className="m-1 p-1 font-extrabold text-lg">
+                  <span style={{ backgroundColor: `${hilinkContent.color}` }}>
+                    [하이라이트]
+                  </span>
+                </div>
+                <div className="m-2 p-1 text-base break-words">
+                  {hilinkContent.highlights.length > 0 ? (
+                    <ul className="list-disc list-inside space-y-2">
+                      {hilinkContent.highlights.map((highlight) => (
+                        <li key={highlight.highlightId}>
+                          <span className="font-semibold">
+                            {highlight.content}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-gray-500">하이라이트가 없습니다.</p>
+                  )}
+                </div>
               </div>
-              <div className=" m-2 p-1 text-base break-words">
-                {hilinkContent.highlights &&
-                hilinkContent.highlights.length > 0 ? (
-                  <ul className="list-disc list-inside space-y-2">
-                    {hilinkContent.highlights.map((highlight) => (
-                      <li
-                        key={highlight.highlightId}
-                      >
-                        <span className="font-semibold">
-                          {highlight.content}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="text-gray-500">하이라이트가 없습니다.</p>
-                )}
-              </div>
-            </div>
+            ) : null}
 
             {/* AI 요약 컨테이너 */}
-            <div className=" p-1 ">
-              <div className="m-1 p-1 font-extrabold text-lg">
-                <span style={{ backgroundColor: `${hilinkContent.color}`}}>[AI 요약]</span>
+            {hilinkContent && hilinkContent.aiSummary !== undefined ? (
+              <div className=" p-1 ">
+                <div className="m-1 p-1 font-extrabold text-lg">
+                  <span style={{ backgroundColor: `${hilinkContent.color}` }}>
+                    [AI 요약]
+                  </span>
+                </div>
+                <div className=" m-2 p-1 text-base break-words">
+                  {hilinkContent.aiSummary ? (
+                    <p>{hilinkContent.aiSummary}</p>
+                  ) : (
+                    <p className="text-gray-500">AI 요약이 없습니다.</p>
+                  )}
+                </div>
               </div>
-              <div className=" m-2 p-1 text-base break-words">
-                {/* AI 요약 내용 */}
-                {hilinkContent.aiSummary || <p className="text-gray-500">AI 요약이 없습니다.</p>}
-              </div>
-            </div>
+            ) : null}
 
             {/* 메모 컨테이너 */}
-            <div className=" p-1 ">
-              <div className="m-1 p-1 font-extrabold text-lg">
-                <span style={{ backgroundColor: `${hilinkContent.color}`}}>[메모]</span>
+            {hilinkContent && hilinkContent.userSummary !== undefined ? (
+              <div className=" p-1 ">
+                <div className="m-1 p-1 font-extrabold text-lg">
+                  <span style={{ backgroundColor: `${hilinkContent.color}` }}>
+                    [메모]
+                  </span>
+                </div>
+                <div className=" m-2 p-1 text-base break-words">
+                  {hilinkContent.userSummary ? (
+                    <p>{hilinkContent.userSummary}</p>
+                  ) : (
+                    <p className="text-gray-500">메모가 없습니다.</p>
+                  )}
+                </div>
               </div>
-              <div className="  m-2 p-1 text-base break-words">
-                {/* 유저 메모 내용 */}
-                {hilinkContent.userSummary || <p className="text-gray-500">메모가 없습니다.</p>}
-              </div>
-            </div>
+            ) : null}
           </div>
         </div>
       </div>

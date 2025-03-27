@@ -13,6 +13,7 @@ function Graph() {
 
   let [spaces, setSpaces] = useState([]);
   let [hilinks, setHilinks] = useState([]);
+  let [hilinkContent, setHilinkContent] = useState([]);
 
   const [leftWidth, setLeftWidth] = useState(50); // 왼쪽 패널 너비 (%)
   const isResizing = useRef(false);
@@ -38,12 +39,16 @@ function Graph() {
       axiosInstance
         .get(`/hilinks?spaceId=${space_id}`)
         .then((result) => {
-          setHilinks(result.data);
           console.log(result.data);
+          setHilinks(result.data);
+          if (result.data.length === 0) {
+            setHilinkContent(""); // 하이링크가 없으면 내용도 초기화
+          }
         })
         .catch((e) => {
           if (e.response && e.response.status === 404) {
             setHilinks([]); // 404이면 빈 배열로 설정
+            setHilinkContent(""); // 하이링크가 없으므로 내용도 초기화
           } else {
             console.log(e);
           }
@@ -87,7 +92,7 @@ function Graph() {
         </div>
 
         {/* 하이링크 섹션 */}
-        <Graph_hilink_section leftWidth={leftWidth} hilinks={hilinks}/>
+        <Graph_hilink_section leftWidth={leftWidth} hilinks={hilinks} hilinkContent={hilinkContent} setHilinkContent={setHilinkContent}/>
       </div>
     </div>
   );

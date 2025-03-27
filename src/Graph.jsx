@@ -30,17 +30,25 @@ function Graph() {
         .catch((e) => {
           console.log(e);
         });
-
-      axiosInstance
-      .get(`/hilinks?spaceId=${space_id}`)
-      .then((result) => {
-        setHilinks(result.data);
-        console.log(result.data);
-      })
-      .catch((e) => {
-        console.log(e);
-      });
     }, []);
+
+    useEffect(() => {
+      if (!space_id) return; // space_id가 없을 때는 실행 안함
+    
+      axiosInstance
+        .get(`/hilinks?spaceId=${space_id}`)
+        .then((result) => {
+          setHilinks(result.data);
+          console.log(result.data);
+        })
+        .catch((e) => {
+          if (e.response && e.response.status === 404) {
+            setHilinks([]); // 404이면 빈 배열로 설정
+          } else {
+            console.log(e);
+          }
+        });
+    }, [space_id]);  // space_id가 변경될 때만 실행
 
   const handleMouseMove = (e) => {
     if (!isResizing.current) return;

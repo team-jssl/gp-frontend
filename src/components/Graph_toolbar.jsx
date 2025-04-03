@@ -12,7 +12,7 @@ function Graph_toolbar() {
     <div>
       <div className="flex items-center justify-start px-2 pt-2">
         <div className="flex space-x-3 bg-neutral-700 p-1 rounded">
-          {/* 버튼 1 */}
+          {/* 버튼 1: 그룹 추가 */}
           <div>
             <div
               onClick={() => setActiveButton("button1")}
@@ -24,7 +24,6 @@ function Graph_toolbar() {
                   : "text-white hover:bg-neutral-600"
               }`}
             >
-              {/* 아이콘 1 */}
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"
@@ -48,7 +47,7 @@ function Graph_toolbar() {
             )}
           </div>
 
-          {/* 버튼 2 */}
+          {/* 버튼 2: 그룹 삭제 */}
           <div>
             <div
               onClick={() => setActiveButton("button2")}
@@ -60,7 +59,6 @@ function Graph_toolbar() {
                   : "text-white hover:bg-neutral-600"
               }`}
             >
-              {/* 아이콘 2 */}
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"
@@ -84,7 +82,7 @@ function Graph_toolbar() {
             )}
           </div>
 
-          {/* 버튼 3 */}
+          {/* 버튼 3: 그룹명 수정 */}
           <div>
             <div
               onClick={() => setActiveButton("button3")}
@@ -96,7 +94,6 @@ function Graph_toolbar() {
                   : "text-white hover:bg-neutral-600"
               }`}
             >
-              {/* 아이콘 3 */}
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"
@@ -120,7 +117,7 @@ function Graph_toolbar() {
             )}
           </div>
 
-          {/* 버튼 4 */}
+          {/* 버튼 4: 그룹 이동 */}
           <div>
             <div
               onClick={() => setActiveButton("button4")}
@@ -156,7 +153,7 @@ function Graph_toolbar() {
             )}
           </div>
 
-          {/* Button 5 */}
+          {/* 버튼 5: 핸드툴 */}
           <div>
             <div
               onClick={() => setActiveButton("button5")}

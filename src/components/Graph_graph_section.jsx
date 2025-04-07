@@ -3,54 +3,87 @@ import vis from 'vis';
 import { Network } from "vis-network";
 import { DataSet } from "vis-data";
 import { React, useEffect, useRef, useState } from 'react';
+import folderIcon from "../assets/folder.png";
 
 function Graph_graph_section(props) {
-  var nodes = new vis.DataSet([
-      { id: 1, label: "Node 1" },
-      { id: 2, label: "Node 2" },
-      { id: 3, label: "Node 3" },
-      { id: 4, label: "Node 4" },
-      { id: 5, label: "Node 5" },
-    ]);
-  
-    // create an array with edges
-    var edges = new vis.DataSet([
+  const [activeButton, setActiveButton] = useState(null);
+  const container = useRef(null);
+  const networkRef = useRef(null);
+
+  // 상태를 useState로 관리
+  const [nodes, setNodes] = useState(
+    new DataSet([
+      { id: 1, label: "Node 1", group: 'hilink' },
+      { id: 2, label: "Node 2", shape: "image", image: folderIcon, group: 'folder' },
+      { id: 3, label: "AWS SAA 자격증", group: 'hilink' },
+      { id: 4, label: "Node 4", group: 'hilink' },
+      { id: 5, label: "Node 5", group: 'hilink' },
+    ])
+  );
+
+  const [edges, setEdges] = useState(
+    new DataSet([
       { from: 1, to: 3 },
       { from: 1, to: 2 },
       { from: 2, to: 4 },
       { from: 2, to: 5 },
       { from: 3, to: 3 },
-    ]);
-  
-    // create a network
-    var container = useRef(null);
+    ])
+  );
 
-    var data = {
-      nodes: nodes,
-      edges: edges,
-    };
-
-    var options = {
-      autoResize: true,
-      interaction: { hover: true },
-      manipulation: {
-        enabled: false,
-        initiallyActive: false,
-        addNode: true,
-        addEdge: true,
-        editNode: undefined,
-        editEdge: true,
-        deleteNode: true,
-        deleteEdge: true,
+  const options = {
+    autoResize: true,
+    interaction: { hover: false },
+    nodes: {
+      shape: 'dot',
+      size:35,
+      color: {
+        border: 'white',
+        background: '#666666'
+      },
+      font:{color:'#000000'}
+    },            
+    edges: {
+      color: 'lightgray',
+      width: 2
+    },
+    groups: {
+      folder: {
+        shape: "image",
+        size: 35,
+        shapeProperties: {
+          useBorderWithImage: true
+        },
+        color: {
+          background: 'white'
+        },
+        font: { color: '#000000', background: 'white', vadjust: -20, size: 16 },
+        borderWidth: 1
+      },
+      hilink:{
+        shape: 'box',
+        borderWidth:1,
+        margin: 15,
+        widthConstraint: {
+          minimum: 30   // 최소 너비 설정
+        },
+        shapeProperties: {
+          borderRadius: 10     // 모서리를 둥글게 만듦 (값이 클수록 더 둥글어짐)
+        },
+        color: {
+        border: 'white',
+        background: '#D9D9D9'
+        },
+      font:{color:'#000000', size: 16}
       }
     }
+  };
 
-    useEffect(() => {
-        if (container.current) {
-          // vis.Network 생성
-          new vis.Network(container.current, data, options);
-        }
-      }, []);
+  useEffect(() => {
+    if (container.current) {
+      networkRef.current = new Network(container.current, { nodes, edges }, options);
+    }
+  }, [nodes, edges]);
     
   return (
     <div
@@ -58,7 +91,7 @@ function Graph_graph_section(props) {
       style={{ width: `${props.leftWidth}%`, height: "100%" }}
     >
       <div className="bg-white rounded-md flex flex-col h-full" style={{ height: "100%" }}>
-        <Graph_toolbar/>
+        <Graph_toolbar activeButton={activeButton} setActiveButton={setActiveButton}/>
         <div className='relative h-0 flex-grow' ref={container}></div>
       </div>
     </div>

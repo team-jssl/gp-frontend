@@ -1,7 +1,10 @@
 import { useState } from "react";
 
-function Graph_toolbar() {
-  const [activeButton, setActiveButton] = useState(null);
+function Graph_toolbar({ activeButton, setActiveButton }) {
+  const toggleButton = (button) => {
+    setActiveButton(activeButton === button ? null : button);
+  };
+
   const [isOpen1, setIsOpen1] = useState(false);
   const [isOpen2, setIsOpen2] = useState(false);
   const [isOpen3, setIsOpen3] = useState(false);
@@ -15,7 +18,7 @@ function Graph_toolbar() {
           {/* 버튼 1: 그룹 추가 */}
           <div>
             <div
-              onClick={() => setActiveButton("button1")}
+              onClick={() => toggleButton("button1")}
               onMouseEnter={() => setIsOpen1(true)}
               onMouseLeave={() => setIsOpen1(false)}
               className={`p-2 rounded transition-colors duration-300 cursor-pointer ${
@@ -50,7 +53,7 @@ function Graph_toolbar() {
           {/* 버튼 2: 그룹 삭제 */}
           <div>
             <div
-              onClick={() => setActiveButton("button2")}
+              onClick={() => toggleButton("button2")}
               onMouseEnter={() => setIsOpen2(true)}
               onMouseLeave={() => setIsOpen2(false)}
               className={`p-2 rounded transition-colors duration-300 cursor-pointer ${
@@ -85,7 +88,7 @@ function Graph_toolbar() {
           {/* 버튼 3: 그룹명 수정 */}
           <div>
             <div
-              onClick={() => setActiveButton("button3")}
+              onClick={() => toggleButton("button3")}
               onMouseEnter={() => setIsOpen3(true)}
               onMouseLeave={() => setIsOpen3(false)}
               className={`p-2 rounded transition-colors duration-300 cursor-pointer ${
@@ -120,7 +123,7 @@ function Graph_toolbar() {
           {/* 버튼 4: 그룹 이동 */}
           <div>
             <div
-              onClick={() => setActiveButton("button4")}
+              onClick={() => toggleButton("button4")}
               onMouseEnter={() => setIsOpen4(true)}
               onMouseLeave={() => setIsOpen4(false)}
               className={`p-2 rounded transition-colors duration-300 cursor-pointer ${
@@ -156,7 +159,7 @@ function Graph_toolbar() {
           {/* 버튼 5: 핸드툴 */}
           <div>
             <div
-              onClick={() => setActiveButton("button5")}
+              onClick={() => toggleButton("button5")}
               onMouseEnter={() => setIsOpen5(true)}
               onMouseLeave={() => setIsOpen5(false)}
               className={`p-2 rounded transition-colors duration-300 cursor-pointer ${

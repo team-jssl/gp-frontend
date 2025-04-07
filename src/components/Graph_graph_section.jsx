@@ -84,6 +84,32 @@ function Graph_graph_section(props) {
       networkRef.current = new Network(container.current, { nodes, edges }, options);
     }
   }, [nodes, edges]);
+
+  useEffect(() => {
+    const network = networkRef.current;
+    if (!network) return;
+  
+    const nodeAdd = (params) => {
+      if (activeButton === "button1") { // 버튼 1이 활성화되어 있을 때만 실행
+        const pointer = params.pointer.canvas; // 네트워크 상의 클릭 위치 좌표
+        const newNodeId = nodes.length + Math.floor(Math.random() * 1000); // 새로운 nodeId를 생성
+        const newNode = { // 새로운 노드 추가
+          id: newNodeId,
+          label: `New Node ${newNodeId}`,
+          group: 'hilink',
+          x: pointer.x,
+          y: pointer.y
+        };
+        nodes.add(newNode); // 노드 추가
+        edges.add({ from: 1, to: newNodeId }); // 새 노드를 기존 Node 1(id: 1)과 연결하는 엣지 추가
+        // 상태 업데이트 필요 없음, vis-network는 내부적으로 dataset 참조 중
+      }
+    };
+    network.on("click", nodeAdd); // 네트워크에 클릭 이벤트 등록
+    return () => { // 컴포넌트 언마운트 시 클릭 이벤트 제거 (메모리 누수 방지)
+      network.off("click", nodeAdd);
+    };
+  }, [activeButton, nodes, edges]);
     
   return (
     <div

@@ -89,7 +89,7 @@ function Graph_graph_section(props) {
     const network = networkRef.current;
     if (!network) return;
   
-    const nodeAdd = (params) => {
+    const handleClick = (params) => {
       if (activeButton === "button1") { // 버튼 1이 활성화되어 있을 때만 실행
         const pointer = params.pointer.canvas; // 네트워크 상의 클릭 위치 좌표
         const newNodeId = nodes.length + Math.floor(Math.random() * 1000); // 새로운 nodeId를 생성
@@ -104,10 +104,22 @@ function Graph_graph_section(props) {
         edges.add({ from: 1, to: newNodeId }); // 새 노드를 기존 Node 1(id: 1)과 연결하는 엣지 추가
         // 상태 업데이트 필요 없음, vis-network는 내부적으로 dataset 참조 중
       }
+      if (activeButton === "button2") {
+        // 노드 삭제 로직
+        const selectedNodeId = params.nodes[0]; // 클릭한 노드 ID
+        if (selectedNodeId) {
+          nodes.remove({ id: selectedNodeId }); // 노드 삭제
+          const connectedEdges = edges.get({
+            filter: (edge) =>
+              edge.from === selectedNodeId || edge.to === selectedNodeId
+          });
+          edges.remove(connectedEdges); // 관련된 엣지도 삭제
+        }
+      }
     };
-    network.on("click", nodeAdd); // 네트워크에 클릭 이벤트 등록
+    network.on("click", handleClick); // 네트워크에 클릭 이벤트 등록
     return () => { // 컴포넌트 언마운트 시 클릭 이벤트 제거 (메모리 누수 방지)
-      network.off("click", nodeAdd);
+      network.off("click", handleClick);
     };
   }, [activeButton, nodes, edges]);
     

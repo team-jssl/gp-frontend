@@ -9,9 +9,9 @@ function Graph_graph_section(props) {
   const [activeButton, setActiveButton] = useState(null);
   const container = useRef(null);
   const networkRef = useRef(null);
-  const [selectedNodeId, setSelectedNodeId] = useState(null);
-  const [inputValue, setInputValue] = useState("");
-  const [inputPosition, setInputPosition] = useState({ top: 0, left: 0 });
+  const [selectedNodeId, setSelectedNodeId] = useState(null); // 노드 삭제, 그룹명 수정
+  const [inputValue, setInputValue] = useState(""); // 그룹명 수정
+  const [inputPosition, setInputPosition] = useState({ top: 0, left: 0 }); // 그룹명 수정
 
   // 상태를 useState로 관리
   const [nodes, setNodes] = useState(
@@ -142,6 +142,7 @@ function Graph_graph_section(props) {
           setInputPosition({ top: canvasPosition.y + 70, left: canvasPosition.x - 30 });
         }
       }
+    
     };
     network.on("click", handleClick); // 네트워크에 클릭 이벤트 등록
     return () => {

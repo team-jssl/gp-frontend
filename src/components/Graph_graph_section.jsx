@@ -13,29 +13,32 @@ function Graph_graph_section(props) {
   const [inputValue, setInputValue] = useState(""); // 그룹명 수정
   const [inputPosition, setInputPosition] = useState({ top: 0, left: 0 }); // 그룹명 수정
 
+  // 노드 연결 기능을 위한 상태 추가
+  const [firstSelectedNode, setFirstSelectedNode] = useState(null);
+
   // 상태를 useState로 관리
   const [nodes, setNodes] = useState(
     new DataSet([
-      { id: 1, label: "Node 1", group: "hilink" },
+      { id: 1, label: "Node1(space)", group: "hilink" },
       {
         id: 2,
-        label: "Node 2",
+        label: "Node2 to 1(Group Node)",
         shape: "image",
         image: folderIcon,
         group: "folder",
       },
-      { id: 3, label: "AWS SAA 자격증", group: "hilink" },
-      { id: 4, label: "Node 4", group: "hilink" },
-      { id: 5, label: "Node 5", group: "hilink" },
+      { id: 3, label: "Node3 to 1", group: "hilink" },
+      { id: 4, label: "Node4 to 1", group: "hilink" },
+      { id: 5, label: "Node5 to 1", group: "hilink" },
     ])
   );
 
   const [edges, setEdges] = useState(
     new DataSet([
-      { from: 1, to: 3 },
-      { from: 1, to: 2 },
-      { from: 2, to: 4 },
-      { from: 2, to: 5 },
+      { from: 2, to: 1 },
+      { from: 3, to: 1 },
+      { from: 4, to: 1 },
+      { from: 5, to: 1 }
     ])
   );
 
@@ -65,7 +68,7 @@ function Graph_graph_section(props) {
         color: {
           background: "white",
         },
-        font: { color: "#000000", background: "white", vadjust: -20, size: 16 },
+        font: { color: "#000000",  vadjust: -20, size: 16 },
         borderWidth: 1,
       },
       hilink: {
@@ -141,14 +144,51 @@ function Graph_graph_section(props) {
           setInputPosition({ top: canvasPosition.y + 70, left: canvasPosition.x - 30 });
         }
       }
-    
+      // 버튼4 (노드 연결) 로직 추가
+      if (activeButton === "button4") {
+        const clickedNodeId = params.nodes[0];
+        
+        // 선택된 노드가 있을 때만 처리
+        if (clickedNodeId) {
+          // 첫 번째 노드 선택 시
+          if (firstSelectedNode === null) {
+            setFirstSelectedNode(clickedNodeId);
+            // 첫 번째 노드 시각적으로 강조 (옵션)
+            network.selectNodes([clickedNodeId]);
+          } 
+          // 두 번째 노드 선택 시
+          else {
+            // 같은 노드를 다시 클릭하면 선택 취소
+            if (firstSelectedNode === clickedNodeId) {
+              setFirstSelectedNode(null);
+              network.unselectAll();
+              return;
+            }
+            
+            // 첫 번째 노드의 기존 모든 연결(엣지) 찾기
+            const connectedEdges = edges.get({
+              filter: (edge) => edge.from === firstSelectedNode
+            });
+            
+            // 기존 연결(엣지) 제거
+            edges.remove(connectedEdges);
+            
+            // 새 연결 생성 (첫 번째 노드 -> 두 번째 노드)
+            edges.add({ from: firstSelectedNode, to: clickedNodeId });
+            
+            // 선택 초기화
+            setFirstSelectedNode(null);
+            network.unselectAll();
+          }
+        }
+      }
     };
     network.on("click", handleClick); // 네트워크에 클릭 이벤트 등록
     return () => {
       // 컴포넌트 언마운트 시 클릭 이벤트 제거 (메모리 누수 방지)
       network.off("click", handleClick);
     };
-  }, [activeButton, nodes, edges]);
+  }, [activeButton, nodes, edges, firstSelectedNode]);
 
   return (
     <div

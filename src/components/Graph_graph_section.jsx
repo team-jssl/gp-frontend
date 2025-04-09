@@ -38,7 +38,7 @@ function Graph_graph_section(props) {
       { from: 2, to: 1 },
       { from: 3, to: 1 },
       { from: 4, to: 1 },
-      { from: 5, to: 1 }
+      { from: 5, to: 1 },
     ])
   );
 
@@ -68,7 +68,7 @@ function Graph_graph_section(props) {
         color: {
           background: "white",
         },
-        font: { color: "#000000",  vadjust: -20, size: 16 },
+        font: { color: "#000000", vadjust: -20, size: 16 },
         borderWidth: 1,
       },
       hilink: {
@@ -136,18 +136,23 @@ function Graph_graph_section(props) {
       if (activeButton === "button3") {
         const selectedNodeId = params.nodes[0];
         if (selectedNodeId) {
-          const nodePosition = network.getPositions([selectedNodeId])[selectedNodeId];
+          const nodePosition = network.getPositions([selectedNodeId])[
+            selectedNodeId
+          ];
           const canvasPosition = network.canvasToDOM(nodePosition);
 
           setSelectedNodeId(selectedNodeId);
           setInputValue(nodes.get(selectedNodeId).label); // 기존 라벨 표시
-          setInputPosition({ top: canvasPosition.y + 70, left: canvasPosition.x - 30 });
+          setInputPosition({
+            top: canvasPosition.y + 70,
+            left: canvasPosition.x - 30,
+          });
         }
       }
       // 버튼4 (노드 연결) 로직 추가
       if (activeButton === "button4") {
         const clickedNodeId = params.nodes[0];
-        
+
         // 선택된 노드가 있을 때만 처리
         if (clickedNodeId) {
           // 첫 번째 노드 선택 시
@@ -155,7 +160,7 @@ function Graph_graph_section(props) {
             setFirstSelectedNode(clickedNodeId);
             // 첫 번째 노드 시각적으로 강조 (옵션)
             network.selectNodes([clickedNodeId]);
-          } 
+          }
           // 두 번째 노드 선택 시
           else {
             // 같은 노드를 다시 클릭하면 선택 취소
@@ -164,18 +169,18 @@ function Graph_graph_section(props) {
               network.unselectAll();
               return;
             }
-            
+
             // 첫 번째 노드의 기존 모든 연결(엣지) 찾기
             const connectedEdges = edges.get({
-              filter: (edge) => edge.from === firstSelectedNode
+              filter: (edge) => edge.from === firstSelectedNode,
             });
-            
+
             // 기존 연결(엣지) 제거
             edges.remove(connectedEdges);
-            
+
             // 새 연결 생성 (첫 번째 노드 -> 두 번째 노드)
             edges.add({ from: firstSelectedNode, to: clickedNodeId });
-            
+
             // 선택 초기화
             setFirstSelectedNode(null);
             network.unselectAll();
@@ -204,6 +209,7 @@ function Graph_graph_section(props) {
           setActiveButton={setActiveButton}
         />
         <div className="relative h-0 flex-grow" ref={container}></div>
+        {/* 이름 수정 */}
         {selectedNodeId && (
           <div
             style={{
@@ -211,35 +217,60 @@ function Graph_graph_section(props) {
               top: inputPosition.top,
               left: inputPosition.left,
               zIndex: 10,
-              backgroundColor: "white",
-              padding: "2px",
-              borderRadius: "10px",
-              border: "1px solid #ccc",
+              background: "#FFFFFF",
+              padding: "8px",
+              borderRadius: "8px",
+              width: "200px",
+              boxShadow:
+                "0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24)",
             }}
           >
-            <input
-              type="text"
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  nodes.update({ id: selectedNodeId, label: inputValue });
-                  setSelectedNodeId(null);
-                }
-              }}
-              onBlur={() => setSelectedNodeId(null)}
-              autoFocus
-              className="border rounded-md px-2 py-1"
-            />
-            <button
-              onClick={() => {
-                nodes.update({ id: selectedNodeId, label: inputValue });
-                setSelectedNodeId(null);
-              }}
-              className="ml-2 px-2 py-1 bg-blue-500 text-white rounded"
-            >
-              그룹명 수정
-            </button>
+            <div className="relative">
+              <div className="flex items-center border border-gray-900 rounded-md overflow-hidden bg-white">
+                <div
+                  style={{
+                    position: "absolute",
+                    top: "-17px",
+                    left: "-17px",
+                    backgroundColor: "#A9A9A9",
+                    padding: "2px",
+                    borderRadius: "5px",
+                    boxShadow: "0 1px 3px rgba(0, 0, 0, 0.1)",
+                  }}
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    strokeWidth="2.5"
+                    stroke="#F5F5F5"
+                    style={{ width: "24px", height: "24px" }}
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Zm0 0L19.5 7.125"
+                    />
+                  </svg>
+                </div>
+                <input
+                  type="text"
+                  id="nodeLabel"
+                  value={inputValue}
+                  onChange={(e) => setInputValue(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      nodes.update({ id: selectedNodeId, label: inputValue });
+                      setSelectedNodeId(null);
+                    }
+                  }}
+                  onBlur={() => setSelectedNodeId(null)}
+                  autoFocus
+                  className="w-full p-2 text-sm outline-none"
+                  placeholder="이름 바꾸기"
+                />
+              </div>
+            </div>
           </div>
         )}
       </div>

@@ -9,7 +9,26 @@ function Graph_graph_section(props) {
   const [activeButton, setActiveButton] = useState(null);
   const container = useRef(null);
   const networkRef = useRef(null);
+
+  // 버튼1: 추가
+  const [isCreatingNode, setIsCreatingNode] = useState(false);
+  const [newNodeLabel, setNewNodeLabel] = useState("");
+  const [newNodeInputPosition, setNewNodeInputPosition] = useState({
+    top: 0,
+    left: 0,
+  });
+  const [newNodePosition, setNewNodePosition] = useState({ x: 0, y: 0 });
+
+  // 버튼2: 삭제
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [nodeToDelete, setNodeToDelete] = useState(null);
+  const [deleteModalPosition, setDeleteModalPosition] = useState({
+    top: 0,
+    left: 0,
+  });
+
   const [selectedNodeId, setSelectedNodeId] = useState(null); // 노드 삭제, 그룹명 수정
+
   const [inputValue, setInputValue] = useState(""); // 그룹명 수정
   const [inputPosition, setInputPosition] = useState({ top: 0, left: 0 }); // 그룹명 수정
 
@@ -108,29 +127,37 @@ function Graph_graph_section(props) {
       if (activeButton === "button1") {
         // 버튼 1이 활성화되어 있을 때만 실행
         const pointer = params.pointer.canvas; // 네트워크 상의 클릭 위치 좌표
-        const newNodeId = nodes.length + Math.floor(Math.random() * 1000); // 새로운 nodeId를 생성
-        const newNode = {
-          // 새로운 노드 추가
-          id: newNodeId,
-          label: `New Node ${newNodeId}`,
-          group: "hilink",
-          x: pointer.x,
-          y: pointer.y,
-        };
-        nodes.add(newNode); // 노드 추가
-        edges.add({ from: 1, to: newNodeId }); // 새 노드를 기존 Node 1(id: 1)과 연결하는 엣지 추가
-        // 상태 업데이트 필요 없음, vis-network는 내부적으로 dataset 참조 중
+        const domPosition = network.canvasToDOM(pointer);
+
+        // 새 노드 입력 상자 위치 설정
+        setNewNodeInputPosition({
+          top: domPosition.y + 90,
+          left: domPosition.x - 10,
+        });
+
+        // 새 노드 생성 모드 활성화 및 위치 저장
+        setIsCreatingNode(true);
+        setNewNodePosition({ x: pointer.x, y: pointer.y });
+        setNewNodeLabel(""); // 새 노드 입력 필드 초기화
       }
       if (activeButton === "button2") {
         // 노드 삭제 로직
         const selectedNodeId = params.nodes[0]; // 클릭한 노드 ID
         if (selectedNodeId) {
-          nodes.remove({ id: selectedNodeId }); // 노드 삭제
-          const connectedEdges = edges.get({
-            filter: (edge) =>
-              edge.from === selectedNodeId || edge.to === selectedNodeId,
+          const nodePosition = network.getPositions([selectedNodeId])[
+            selectedNodeId
+          ];
+          const canvasPosition = network.canvasToDOM(nodePosition);
+
+          // 모달 위치 설정
+          setDeleteModalPosition({
+            top: canvasPosition.y - 30, // 노드 위에 위치하도록 조정
+            left: canvasPosition.x - 125, // 중앙에 위치하도록 조정
           });
-          edges.remove(connectedEdges); // 관련된 엣지도 삭제
+
+          // 삭제할 노드 ID 저장 및 모달 표시
+          setNodeToDelete(selectedNodeId);
+          setShowDeleteModal(true);
         }
       }
       if (activeButton === "button3") {
@@ -209,6 +236,137 @@ function Graph_graph_section(props) {
           setActiveButton={setActiveButton}
         />
         <div className="relative h-0 flex-grow" ref={container}></div>
+
+        {/* 새 노드 생성을 위한 새로운 input box (button1) */}
+        {isCreatingNode && (
+          <div
+            style={{
+              position: "absolute",
+              top: newNodeInputPosition.top,
+              left: newNodeInputPosition.left,
+              zIndex: 10,
+              background: "#FFFFFF",
+              padding: "8px",
+              borderRadius: "8px",
+              width: "200px",
+              boxShadow:
+                "0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24)",
+            }}
+          >
+            <div className="relative">
+              <div className="flex items-center border border-gray-900 rounded-md overflow-hidden bg-white">
+                <div
+                  style={{
+                    position: "absolute",
+                    top: "-17px",
+                    left: "-17px",
+                    backgroundColor: "#A9A9A9",
+                    padding: "2px",
+                    borderRadius: "5px",
+                    boxShadow: "0 1px 3px rgba(0, 0, 0, 0.1)",
+                  }}
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    strokeWidth="2.5"
+                    stroke="#F5F5F5"
+                    style={{ width: "24px", height: "24px" }}
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M12 10.5v6m3-3H9m4.06-7.19-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z"
+                    />
+                  </svg>
+                </div>
+                <input
+                  type="text"
+                  id="newNodeLabel"
+                  value={newNodeLabel}
+                  onChange={(e) => setNewNodeLabel(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      // 새 노드 생성
+                      const newNodeId =
+                        nodes.length + Math.floor(Math.random() * 1000);
+                      const newNode = {
+                        id: newNodeId,
+                        label: newNodeLabel || `New Node ${newNodeId}`, // 입력값이 없으면 기본값 사용
+                        group: "hilink",
+                        x: newNodePosition.x,
+                        y: newNodePosition.y,
+                      };
+                      nodes.add(newNode);
+                      edges.add({ from: 1, to: newNodeId });
+                      setIsCreatingNode(false);
+                    } else if (e.key === "Escape") {
+                      // ESC 키를 누르면 취소
+                      setIsCreatingNode(false);
+                    }
+                  }}
+                  onBlur={() => setIsCreatingNode(false)}
+                  autoFocus
+                  className="w-full p-2 text-sm outline-none"
+                  placeholder="새 노드 이름 입력"
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* 노드 삭제 확인 모달 */}
+        {showDeleteModal && (
+          <>
+            {/* 모달 외부 클릭 감지를 위한 오버레이 */}
+            <div
+              className="fixed inset-0 bg-transparent z-30"
+              onClick={() => setShowDeleteModal(false)}
+            ></div>
+
+            {/* 삭제 확인 모달 */}
+            <div
+              className="absolute z-40 bg-[#F7F7F7] rounded-[10px] w-[270px] border border-[#E6E6E6] shadow-[1px_1px_3px_0_rgba(0,0,0,0.25)]"
+              style={{
+                top: deleteModalPosition.top,
+                left: deleteModalPosition.left,
+              }}
+            >
+              <p className="text-center mt-3 text-[20px] font-normal text-black">
+                그룹을 <span className="text-[#E90000]">삭제</span>하시겠습니까?
+              </p>
+
+              <div className="grid grid-cols-2">
+                <div
+                  className="py-2 px-4 bg-neutral-100 text-black text-center text-[20px] font-normal rounded-bl-md hover:bg-gray-400"
+                  onClick={() => setShowDeleteModal(false)}
+                >
+                  취소
+                </div>
+                <div
+                  className="py-2 px-4 bg-neutral-200 text-red-500 text-center text-[20px] font-normal rounded-br-md hover:bg-gray-500"
+                  onClick={() => {
+                    // 노드 및 관련 엣지 삭제
+                    if (nodeToDelete) {
+                      nodes.remove({ id: nodeToDelete });
+                      const connectedEdges = edges.get({
+                        filter: (edge) =>
+                          edge.from === nodeToDelete ||
+                          edge.to === nodeToDelete,
+                      });
+                      edges.remove(connectedEdges);
+                    }
+                    setShowDeleteModal(false);
+                  }}
+                >
+                  삭제
+                </div>
+              </div>
+            </div>
+          </>
+        )}
+
         {/* 이름 수정 */}
         {selectedNodeId && (
           <div

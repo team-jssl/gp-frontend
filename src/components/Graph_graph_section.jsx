@@ -339,13 +339,13 @@ function Graph_graph_section(props) {
 
               <div className="grid grid-cols-2">
                 <div
-                  className="py-2 px-4 bg-neutral-100 text-black text-center text-[20px] font-normal rounded-bl-md hover:bg-gray-400"
+                  className="py-2 px-4 bg-neutral-200 text-black text-center text-[20px] font-normal rounded-bl-md hover:bg-neutral-400"
                   onClick={() => setShowDeleteModal(false)}
                 >
                   취소
                 </div>
                 <div
-                  className="py-2 px-4 bg-neutral-200 text-red-500 text-center text-[20px] font-normal rounded-br-md hover:bg-gray-500"
+                  className="py-2 px-4 bg-neutral-300 text-red-500 text-center text-[20px] font-normal rounded-br-md hover:bg-neutral-400"
                   onClick={() => {
                     // 노드 및 관련 엣지 삭제
                     if (nodeToDelete) {

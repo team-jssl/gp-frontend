@@ -63,7 +63,12 @@ function Graph_graph_section(props) {
 
   const options = {
     autoResize: true,
-    interaction: { hover: false },
+    interaction: { 
+      hover: false,
+      dragNodes: false,  // 노드 드래그 기본적으로 비활성화
+      dragView: false,   // 그래프 뷰 드래그 기본적으로 비활성화
+      zoomView: false    // 줌 기능 기본적으로 비활성화
+    },
     nodes: {
       shape: "dot",
       size: 35,
@@ -118,6 +123,30 @@ function Graph_graph_section(props) {
       );
     }
   }, [nodes, edges]);
+
+  useEffect(() => {
+    const network = networkRef.current;
+    if (!network) return;
+    
+    // button5가 활성화된 경우에만 드래그 및 줌 기능 활성화
+    if (activeButton === "button5") {
+      network.setOptions({
+        interaction: {
+          dragNodes: true,
+          dragView: true,
+          zoomView: true
+        }
+      });
+    } else {
+      network.setOptions({
+        interaction: {
+          dragNodes: false,
+          dragView: false,
+          zoomView: false
+        }
+      });
+    }
+  }, [activeButton]);
 
   useEffect(() => {
     const network = networkRef.current;

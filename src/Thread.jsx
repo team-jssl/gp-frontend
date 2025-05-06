@@ -1,3 +1,6 @@
+
+
+
 import { useNavigate, useParams, useSearchParams, useLocation } from "react-router-dom";
 
 import classNames from "classnames";
@@ -50,7 +53,7 @@ function Thread() {
   console.log(auth.user?.access_token);
   const { space_id } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
-  const thread_id = searchParams.get("thread_id");
+  const thread_id = searchParams.get("threadId");
   const scope = searchParams.get("scope");
 
   const [spaceId, setSpaceId] = useState("");
@@ -58,6 +61,8 @@ function Thread() {
   const [scope_, setScope] = useState("");
 
   // 웹소켓
+
+  const [socket, setSocket] = useState();
 
   // 홈 화면 쿼리바를 통해서 넘어온 질문 내용_2025/3/10 추가
   const location = useLocation();
@@ -98,7 +103,9 @@ function Thread() {
 
   // questionInput 관련
   const [questionInputValue, setquestioninputValue] = useState("");
-  const [qnAPairArr, setqnAPairArr] = useState(data.forHiLinkView.chats); // 나중에, 이전의 기록들을 []에 로드해와야 할듯.
+  const [qnAPairArr, setqnAPairArr] = useState([]); // 나중에, 이전의 기록들을 []에 로드해와야 할듯.
+
+  const [questionInvalid, setQuestionInvalid] = useState(false);
 
 
   const ModifyNewSpaceName = async () => {
@@ -179,6 +186,7 @@ function Thread() {
     //console.log(space_id)
     //console.log(searchParams)
 
+    console.log("hihi");
     const axiosInstance = createAxiosInstance(auth);
     axiosInstance.get("/spaces").then((result) => {
       setSpaceArr(result.data); console.log(result.data);
@@ -190,9 +198,68 @@ function Thread() {
       //thread도 있으면 같이 등록하기
       if (thread_id != null) setThreadId(thread_id);
 
+      console.log(thread_id)
+
     }).catch((e) => { console.log(e) });
 
+
+
   }, [auth, space_id, searchParams]);
+
+
+  const TestWebSocketSendJoin = (socket) => {
+    console.log("소켓 Send 테스트");
+
+    const joinBody = {
+      "service": "thread",
+      "action": "join",
+      "payload": {
+        "threadId": threadId
+      }
+    }
+
+    console.log(socket);
+
+    socket.send(JSON.stringify(joinBody));
+
+
+  }
+
+  // 초기 - threadId를 받아서 -> QnA Arr 받아오기
+  useEffect(() => {
+
+    const axiosInstance = createAxiosInstance(auth);
+
+    console.log(thread_id);
+    axiosInstance.get(`/threads/${threadId}/chats`).then((result) => {
+
+      console.log(result);
+      setqnAPairArr(result.data.reverse())  // 일단 내가 임의로 뒤집음.
+
+    }).catch((e) => { console.log(e) });
+
+    const socket_ = new WebSocket("wss://ws-dev.gp.jssl.kr/", ["access_token", auth.user?.access_token])
+
+    setSocket(socket_)
+
+    console.log(threadId)
+
+    socket_.onopen = () => {
+      console.log("웹소켓 연결")
+      TestWebSocketSendJoin(socket_);
+    };
+
+    socket_.onerror = (err) => {
+      console.error("웹소켓 에러 발생!", err);
+    };
+
+    socket_.onclose = () => {
+      setSocket(null);
+      console.log("웹소켓 연결 종료");
+    };
+
+  }, [threadId])
+
 
   // (초기) space_id에 대응하는 thread들 불러오기
   useEffect(() => {
@@ -230,6 +297,7 @@ function Thread() {
   }, [searchParams])
 
 
+  //auth 초기설정
   useEffect(() => {
 
     const axiosInstance = createAxiosInstance(auth);
@@ -245,7 +313,7 @@ function Thread() {
     const axiosInstance = createAxiosInstance(auth);
     const GetHilinks_Global = async () => {
 
-      let wholeHilinksOfSpace;
+      let wholeHilinksOfSpace = [];
       let hilinkLists = [];
 
       const setHiLinksF = () => {
@@ -279,7 +347,7 @@ function Thread() {
 
     const GetHilinks_Local = async () => {
 
-      let HilinksOfThread;
+      let HilinksOfThread = [];
       let hilinkLists = [];
 
       const setHiLinksF = () => {
@@ -293,6 +361,8 @@ function Thread() {
           console.log(1)
           HilinksOfThread = result.data;
         }).catch((e) => { console.log(e) });
+
+
 
       const promises = HilinksOfThread.map(async item => {
         await axiosInstance.get(`/hilinks/${item.hilinkId}`).then(
@@ -363,7 +433,7 @@ function Thread() {
     })));
 
     /*console.log(
-
+ 
       (Array.from({ length: hiLinks.length }, (_, i) => ({
         hilink_id: hiLinks[i].hilinkId,
         color: hiLinks[i].color
@@ -384,6 +454,103 @@ function Thread() {
   useEffect(() => {
 
   }, [/*modify를 중지하고자 하는 hilink의 ID*/])
+
+  const createBox = (qnAPairArr, setqnAPairArr) => {
+    console.log();
+
+  }
+
+  useEffect(() => {
+    if (!socket) return;
+
+    const showAIChat = (response) => {
+
+      // 받아들이는 내용 : partialContent , isEnded (+chatId?)
+      console.log(response.data.partialContent);
+  
+      // if : 받은 애의 chatId가 바로 위의 배열과 다르다면
+        // 대화 내용의 기초 정보를 담고있는 덩어리 생성
+        // (chatId, content, createdAt, references, spaceId, threadId, type)
+      if(qnAPairArr[qnAPairArr.length - 1].type ==="USER" && qnAPairArr[qnAPairArr.length - 1].chatId != response.data.chatId)
+        // 바로 위에 있는 대화 내용이 User이고(전제) 바로 앞의 대화 덩어리와 chatId가 다르면
+      {
+        const newChat = {
+          chatId : '미정',
+          content : response.data.partialContent,
+          createdAt : new Date().toISOString(),
+          references : null,
+          spaceId : spaceId,
+          threadId : threadId,
+          type : "AI"
+        }
+  
+        setqnAPairArr((prevItems) => [...prevItems, newChat])
+      }
+  
+      // if : 받은 애의 chatId가 바로 위의 배열과 같다면
+      // content의 뒤에 정보 추가하여 넣기
+      if(qnAPairArr[qnAPairArr.length - 1].type ==="AI" && qnAPairArr[qnAPairArr.length - 1].chatId == response.data.chatId)
+        // 바로 위에 있는 대화 내용이 AI이고(전제) 바로 앞의 대화 덩어리와 chatId가 같으면
+      {
+        // content의 뒤에 정보 추가하여 넣기
+        const qnAPairArrCopied = [...qnAPairArr];
+        qnAPairArrCopied[qnAPairArrCopied.length-1].references += response.data.references;
+        setqnAPairArr(qnAPairArrCopied);
+      }
+      //if (!isEnded) {
+  //
+    //  }
+    }
+
+
+    socket.onmessage = (event) => {
+      console.log("받은 메시지:", event.data);
+      const response = JSON.parse(event.data); // 서버 응답을 JSON으로 변환
+      // 응답 처리 로직 추가
+
+      console.log(response)
+
+      // 0) Join
+      if (response.event == "join") {
+
+        // isInboxEmpty: false 이면 채팅 입력기능 꺼놔야 함.
+
+
+
+
+
+
+
+
+        //setChatting((prevItems) => [...prevItems, response.data.partialContent])
+      }
+
+      // 1) 챗 답장
+      if (response.event == "chat-response") {
+        console.log(response.partialContent);
+
+        showAIChat(response)
+      }
+
+      // 2) 챗 정보
+      if (response.event == "chat-info") {
+        // 원래대로라면 chatId 확인해서 넣어야 하지만, 아직 프론트 미반영이므로 최근 AI챗에 넣도록 함.
+          // (나중에 수정해야 함.)
+
+          const qnAPairArrCopied = [...qnAPairArr];
+          qnAPairArrCopied[qnAPairArrCopied.length-1].content += response.data.partialContent;
+          setqnAPairArr(qnAPairArrCopied);
+
+      }
+
+    };
+
+  }, [socket]);
+
+
+
+
+
 
 
 
@@ -562,7 +729,7 @@ function Thread() {
           }
 
           {/*Chat View*/}
-          {ShowChatView(questionInputValue, setquestioninputValue, qnAPairArr, setqnAPairArr)}
+          {ShowChatView(auth, questionInputValue, setquestioninputValue, qnAPairArr, setqnAPairArr, socket, setSocket, threadId)}
 
           <div className="adjustBar">|</div>
 

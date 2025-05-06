@@ -6,6 +6,17 @@
 
 .background {
   background-color: #f0f0f0;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+
+}
+
+
+.workPlace {
+  background-color: #f0f0f0;
+
+
 }
 
 
@@ -333,7 +344,7 @@
 }
 
 .questionBubbleInnerRec {
-  width: 80%;
+  width: 100%;
   display: flex;
   flex-direction: row-reverse;
   justify-content: flex-start;

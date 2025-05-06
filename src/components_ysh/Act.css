@@ -6,23 +6,26 @@
 
 .background {
   background-color: #f0f0f0;
+
+  display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: flex-start;
 
+  width:100vw;
 }
 
 
 .workPlace {
   background-color: #f0f0f0;
-
+  flex: 80;
 
 }
 
 
 .layout {
   display: flex;
-  width: 100vw;
+  /*width: 80vw;*/
   height: 95vh;
 }
 
@@ -115,13 +118,17 @@
 }
 
 .sideBarRec {
-  flex: 20%;
+  flex: 20;
 
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: flex-start;
   align-items: flex-start;
   background-color: #f0f0f0;
+
+  height: 100vh;
+  /*width: 20vw;*/
+
 }
 
 .sideBar {
@@ -136,14 +143,21 @@
 
 /*closeBar*/
 
-.closeSideBar {
-  padding-top: 20%;
+.logoPlace {
+  padding-top: 2vh;
+  padding-left: 2vw;
   display: flex;
   flex-direction: row;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
   width: 100%;
-  height: 5%;
+  height: 10vh;
+}
+
+.inter-bold-text {
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;   /* Bold */
+  font-size: 24px;    /* 24px */
 }
 
 /****************spaceRec****************/
@@ -222,6 +236,7 @@
 .threadRec {
   display: flex;
   flex-direction: row;
+  height: 70%;
 }
 
 .threadLists {
@@ -240,7 +255,7 @@
   flex-direction: row;
   justify-content: flex-start;
   align-items: center;
-  cursor:default;
+  cursor: default;
 }
 
 .threadListRec {
@@ -257,7 +272,8 @@
 
 .threadViewRec {
   /*threadView일 때 우측 두 화면*/
-  flex: 70%;
+  /*flex: 70%;*/
+  width: 100%;
 
   display: flex;
   flex-direction: row;
@@ -269,7 +285,8 @@
 /*adjustBar*/
 
 .adjustBar {
-  flex: 1;
+  /*flex: 1%;*/
+  width: 1%;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -284,7 +301,8 @@
 /****************threadRec****************/
 
 .chatRec {
-  flex: 40;
+  /*flex: 40;*/
+  width: 54.5%;
   background-color: transparent;
   height: 100%;
   display: flex;
@@ -360,17 +378,24 @@
   word-wrap: break-word;
   /* 긴 단어가 자동으로 줄바꿈됨 */
   overflow-wrap: break-word;
-  word-break: break-all; /* 긴 단어 강제 줄바꿈 */
-  white-space: normal; /* 기본 줄바꿈 활성화 */
+  word-break: break-all;
+  /* 긴 단어 강제 줄바꿈 */
+  white-space: normal;
+  /* 기본 줄바꿈 활성화 */
 }
 
 .answerRec {
-  width: 100%;
+  width: 90%;
   word-wrap: break-word;
   /* 긴 단어가 자동으로 줄바꿈됨 */
   overflow-wrap: break-word;
-  word-break: break-all; /* 긴 단어 강제 줄바꿈 */
-  white-space: normal; /* 기본 줄바꿈 활성화 */
+  word-break: break-all;
+  /* 긴 단어 강제 줄바꿈 */
+  white-space: normal;
+  /* 기본 줄바꿈 활성화 */
+
+  padding-left: 2%;
+
 }
 
 /****************chatInput****************/
@@ -426,15 +451,17 @@
 
 
 .hiLinkOrGraphRec {
-  flex: 40;
+  /*flex: 40;*/
+  width: 44.5%;
   background-color: transparent;
   height: 100%;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   align-items: center;
-  
-  overflow: hidden; /*canvas 사이즈 고정에 대한 임시방편 방법임*/
+
+  overflow: hidden;
+  /*canvas 사이즈 고정에 대한 임시방편 방법임*/
 }
 
 .hiLinkOrGraphView {
@@ -465,7 +492,7 @@
 
 .selectOneOnHiLinkAndGraphView {}
 
-.hiLinkView{
+.hiLinkView {
   width: 90%;
   height: 83%;
   border: 2px solid black;
@@ -562,7 +589,7 @@
 
 }
 
-.hiLinkHighlightRec{
+.hiLinkHighlightRec {
   padding-bottom: 20px;
 }
 
@@ -588,26 +615,30 @@
 
 }
 
-.hiLinkAiSummaryRec{
+.hiLinkAiSummaryRec {
   padding-bottom: 20px;
 
   width: '200px';
   word-wrap: break-word;
   /* 긴 단어가 자동으로 줄바꿈됨 */
   overflow-wrap: break-word;
-  word-break: break-all; /* 긴 단어 강제 줄바꿈 */
-  white-space: normal; /* 기본 줄바꿈 활성화 */
+  word-break: break-all;
+  /* 긴 단어 강제 줄바꿈 */
+  white-space: normal;
+  /* 기본 줄바꿈 활성화 */
 }
 
-.hiLinkUserSummaryRec{
+.hiLinkUserSummaryRec {
   padding-bottom: 20px;
 
   width: '200px';
   word-wrap: break-word;
   /* 긴 단어가 자동으로 줄바꿈됨 */
   overflow-wrap: break-word;
-  word-break: break-all; /* 긴 단어 강제 줄바꿈 */
-  white-space: normal; /* 기본 줄바꿈 활성화 */
+  word-break: break-all;
+  /* 긴 단어 강제 줄바꿈 */
+  white-space: normal;
+  /* 기본 줄바꿈 활성화 */
 }
 
 .hiLinkViewSettings {
@@ -819,15 +850,15 @@ textarea:focus {
 
 }
 
-.vis-manipulation{
+.vis-manipulation {
   position: absolute;
-  top:0px;
+  top: 0px;
   right: 0px;
 }
 
 /* vis 버튼 조작 */
 .vis-button {
-  background-color:#ccc !important;
+  background-color: #ccc !important;
   color: black !important;
   border-radius: 5px !important;
 

@@ -108,6 +108,7 @@ function Thread() {
   const [questionInvalid, setQuestionInvalid] = useState(false);
 
 
+  // Space 이름 변경시
   const ModifyNewSpaceName = async () => {
     console.log(spaceNameModify)
 
@@ -186,7 +187,7 @@ function Thread() {
     //console.log(space_id)
     //console.log(searchParams)
 
-    console.log("hihi");
+    //console.log("hihi");
     const axiosInstance = createAxiosInstance(auth);
     axiosInstance.get("/spaces").then((result) => {
       setSpaceArr(result.data); console.log(result.data);
@@ -467,39 +468,39 @@ function Thread() {
 
       // 받아들이는 내용 : partialContent , isEnded (+chatId?)
       console.log(response.data.partialContent);
-  
+
       // if : 받은 애의 chatId가 바로 위의 배열과 다르다면
-        // 대화 내용의 기초 정보를 담고있는 덩어리 생성
-        // (chatId, content, createdAt, references, spaceId, threadId, type)
-      if(qnAPairArr[qnAPairArr.length - 1].type ==="USER" && qnAPairArr[qnAPairArr.length - 1].chatId != response.data.chatId)
-        // 바로 위에 있는 대화 내용이 User이고(전제) 바로 앞의 대화 덩어리와 chatId가 다르면
+      // 대화 내용의 기초 정보를 담고있는 덩어리 생성
+      // (chatId, content, createdAt, references, spaceId, threadId, type)
+      if (qnAPairArr[qnAPairArr.length - 1].type === "USER" && qnAPairArr[qnAPairArr.length - 1].chatId != response.data.chatId)
+      // 바로 위에 있는 대화 내용이 User이고(전제) 바로 앞의 대화 덩어리와 chatId가 다르면
       {
         const newChat = {
-          chatId : '미정',
-          content : response.data.partialContent,
-          createdAt : new Date().toISOString(),
-          references : null,
-          spaceId : spaceId,
-          threadId : threadId,
-          type : "AI"
+          chatId: '미정',
+          content: response.data.partialContent,
+          createdAt: new Date().toISOString(),
+          references: null,
+          spaceId: spaceId,
+          threadId: threadId,
+          type: "AI"
         }
-  
+
         setqnAPairArr((prevItems) => [...prevItems, newChat])
       }
-  
+
       // if : 받은 애의 chatId가 바로 위의 배열과 같다면
       // content의 뒤에 정보 추가하여 넣기
-      if(qnAPairArr[qnAPairArr.length - 1].type ==="AI" && qnAPairArr[qnAPairArr.length - 1].chatId == response.data.chatId)
-        // 바로 위에 있는 대화 내용이 AI이고(전제) 바로 앞의 대화 덩어리와 chatId가 같으면
+      if (qnAPairArr[qnAPairArr.length - 1].type === "AI" && qnAPairArr[qnAPairArr.length - 1].chatId == response.data.chatId)
+      // 바로 위에 있는 대화 내용이 AI이고(전제) 바로 앞의 대화 덩어리와 chatId가 같으면
       {
         // content의 뒤에 정보 추가하여 넣기
         const qnAPairArrCopied = [...qnAPairArr];
-        qnAPairArrCopied[qnAPairArrCopied.length-1].references += response.data.references;
+        qnAPairArrCopied[qnAPairArrCopied.length - 1].references += response.data.references;
         setqnAPairArr(qnAPairArrCopied);
       }
       //if (!isEnded) {
-  //
-    //  }
+      //
+      //  }
     }
 
 
@@ -535,11 +536,11 @@ function Thread() {
       // 2) 챗 정보
       if (response.event == "chat-info") {
         // 원래대로라면 chatId 확인해서 넣어야 하지만, 아직 프론트 미반영이므로 최근 AI챗에 넣도록 함.
-          // (나중에 수정해야 함.)
+        // (나중에 수정해야 함.)
 
-          const qnAPairArrCopied = [...qnAPairArr];
-          qnAPairArrCopied[qnAPairArrCopied.length-1].content += response.data.partialContent;
-          setqnAPairArr(qnAPairArrCopied);
+        const qnAPairArrCopied = [...qnAPairArr];
+        qnAPairArrCopied[qnAPairArrCopied.length - 1].content += response.data.partialContent;
+        setqnAPairArr(qnAPairArrCopied);
 
       }
 
@@ -566,199 +567,214 @@ function Thread() {
 
 
   return (
+
     <div className="background">
-      <nav className="headerTabContainer">
 
+      <motion.div
+        initial={false}
+        animate={{ maxWidth: isOpen ? "300px" : "0px", opacity: isOpen ? 1 : 0 }}
+        transition={{ duration: 0.3, ease: "easeInOut" }}
+        className="overflow-hidden sideBarRec"
+      >
+        <div className="sideBar">
+          <div className='logoPlace'>
 
-        <div class="dropdown">
-          <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" style={{ width: "11vw" }}>
-            {spaceNameNow}
-          </button>
-          <ul class="dropdown-menu">
-
-            {spaceArr.map(item => (
-              <li key={item.spaceId}><a class="dropdown-item" onClick={() => { changeSpaceParam(item.spaceId) }}>{item.title}</a></li>
-            ))}
-          </ul>
-        </div>
-
-        <button type="button" class="btn btn-secondary">View Control</button>
-
-
-      </nav>
-
-      <div className="layout">
-
-        <motion.div
-          initial={false}
-          animate={{ maxWidth: isOpen ? "300px" : "0px", opacity: isOpen ? 1 : 0 }}
-          transition={{ duration: 0.3, ease: "easeInOut" }}
-          className="overflow-hidden sideBarRec"
-        >
-          <div className="sideBar">
-            <div className='closeSideBar'>
-              {/*<button type="button" class = "btn btn-secondary closeSideBarButton" onClick={() => ChangeSideBar(sideBarOpened)}>←</button>*/}
+            <div class="inter-bold-text" style={{ color: '#3366CC',cursor: 'default',userSelect: 'none' }} >
+              HiMind
             </div>
+            {/*<button type="button" class = "btn btn-secondary closeSideBarButton" onClick={() => ChangeSideBar(sideBarOpened)}>←</button>*/}
+          </div>
 
-            <div className="sideSpaceRec">
-              {/* Space modifying */}
-              {spaceNameModify === false &&
-                <>
-                  <div className="sideSpaceName">
-                    {spaceNameNow}
-                  </div>
+          <div className="sideSpaceRec">
+            {/* Space modifying */}
+            {spaceNameModify === false &&
+              <>
+                <div className="sideSpaceName">
+                  {spaceNameNow}
+                </div>
 
-                  <div class="dropdown">
-                    <button class="btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                      <FontAwesomeIcon icon={faEllipsisV} size="x" style={{ justify_content: 'center', align_items: 'center' }} />
-                    </button>
-                    <ul class="dropdown-menu">
-                      <li onClick={() => { setSpaceNameModify(true); }} ><a class="dropdown-item">Rename</a></li>
-                      <li onClick={() => {
-                        const axiosInstance = createAxiosInstance(auth);
-                        axiosInstance.delete(`/spaces/${space_id}`).then((result) => {
-                          console.log(result)
-                          console.log('delete')
-                          if (spaceArr.length === 1) {
-                            //홈으로
-                            console.log('1')
-                            navigate("/");
-                          }
-                          else if (spaceArr[0].spaceId === space_id) {
-                            console.log('2')
-                            changeSpaceParam(spaceArr[1].spaceId);
-                          }
-                          else {
-                            console.log('3')
-                            changeSpaceParam(spaceArr[0].spaceId);
-                          }
-                        }).catch((e) => { console.log(e) });
-                      }}><a class="dropdown-item">Delete</a></li>
-                      <li><a class="dropdown-item">Something else here</a></li>
-                    </ul>
-                  </div>
-                </>
-              }
-              {/* Space not modifying*/}
-              {spaceNameModify === true && <input onBlur={ModifyNewSpaceName}
-                onKeyDown={(e) => { if (e.key === 'Enter') ModifyNewSpaceName() }}
-                ref={spaceNameinputRef} className="sideSpaceName"></input>
-              }
+                <div class="dropdown">
+                  <button class="btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <FontAwesomeIcon icon={faEllipsisV} size="x" style={{ justify_content: 'center', align_items: 'center' }} />
+                  </button>
+                  <ul class="dropdown-menu">
+                    <li onClick={() => { setSpaceNameModify(true); }} ><a class="dropdown-item">Rename</a></li>
+                    <li onClick={() => {
+                      const axiosInstance = createAxiosInstance(auth);
+                      axiosInstance.delete(`/spaces/${space_id}`).then((result) => {
+                        console.log(result)
+                        console.log('delete')
+                        if (spaceArr.length === 1) {
+                          //홈으로
+                          console.log('1')
+                          navigate("/");
+                        }
+                        else if (spaceArr[0].spaceId === space_id) {
+                          console.log('2')
+                          changeSpaceParam(spaceArr[1].spaceId);
+                        }
+                        else {
+                          console.log('3')
+                          changeSpaceParam(spaceArr[0].spaceId);
+                        }
+                      }).catch((e) => { console.log(e) });
+                    }}><a class="dropdown-item">Delete</a></li>
+                    <li><a class="dropdown-item">Something else here</a></li>
+                  </ul>
+                </div>
+              </>
+            }
+            {/* Space not modifying*/}
+            {spaceNameModify === true && <input onBlur={ModifyNewSpaceName}
+              onKeyDown={(e) => { if (e.key === 'Enter') ModifyNewSpaceName() }}
+              ref={spaceNameinputRef} className="sideSpaceName"></input>
+            }
 
 
 
+          </div>
+
+          <div className="findTextRec">
+            <div className="findTextTab">
+              <div classNAme="emptyBoxForFindTab"></div>
+              <input className="inputText_f"></input>
+              <button className="findTextButton">
+                <FontAwesomeIcon icon={faMagnifyingGlass} size="x" style={{ justify_content: 'center', align_items: 'center' }} />
+              </button>
             </div>
-
-            <div className="findTextRec">
-              <div className="findTextTab">
-                <div classNAme="emptyBoxForFindTab"></div>
-                <input className="inputText_f"></input>
-                <button className="findTextButton">
-                  <FontAwesomeIcon icon={faMagnifyingGlass} size="x" style={{ justify_content: 'center', align_items: 'center' }} />
-                </button>
-              </div>
-            </div>
+          </div>
 
 
-            <div className="threadRec">
-              <div className="threadEmpt" style={{ width: '5%', height: '100%' }}></div>
-              <div className="threadLists">
-                {
-                  threadArr.map(item => (
+          <div className="threadRec">
+            <div className="threadEmpt" style={{ width: '5%', height: '100%' }}></div>
+            <div className="threadLists">
+              {
+                threadArr.map(item => (
 
-                    <>
-                      {/* Thread modifying */}
-                      {((modifiedThread.modifying === false) || (modifiedThread.modifying === true && modifiedThread.ThreadId !== item.threadId)) &&
-                        <>
-                          <div className="threadListRec" style={{ backgroundColor: colorEventOfSelecting(item.threadId, threadId) }}>
-                            <div key={item.threadId} className="threadList" onClick={() => { setSearchParams({ threadId: item.threadId }) }}>{item.title}</div>
-                            <div class="dropdown">
-                              <button class="btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                <FontAwesomeIcon icon={faEllipsisV} size="x" style={{ justify_content: 'center', align_items: 'center' }} />
-                              </button>
-                              <ul class="dropdown-menu">
-                                <li onClick={() => { setModifiedThread(({ modifying: true, ThreadId: item.threadId })) }} ><a class="dropdown-item">Rename</a></li>
-                                <li onClick={async () => {
+                  <>
+                    {/* Thread modifying */}
+                    {((modifiedThread.modifying === false) || (modifiedThread.modifying === true && modifiedThread.ThreadId !== item.threadId)) &&
+                      <>
+                        <div className="threadListRec" style={{ backgroundColor: colorEventOfSelecting(item.threadId, threadId) }}>
+                          <div key={item.threadId} className="threadList" onClick={() => { setSearchParams({ threadId: item.threadId }) }}>{item.title}</div>
+                          <div class="dropdown">
+                            <button class="btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                              <FontAwesomeIcon icon={faEllipsisV} size="x" style={{ justify_content: 'center', align_items: 'center' }} />
+                            </button>
+                            <ul class="dropdown-menu">
+                              <li onClick={() => { setModifiedThread(({ modifying: true, ThreadId: item.threadId })) }} ><a class="dropdown-item">Rename</a></li>
+                              <li onClick={async () => {
 
-                                  const axiosInstance = createAxiosInstance(auth);
-                                  await axiosInstance.delete(`/threads/${item.threadId}`).then((result) => {
-                                    console.log(result)
-                                    console.log('delete')
-                                  }).catch((e) => { console.log(e) });
+                                const axiosInstance = createAxiosInstance(auth);
+                                await axiosInstance.delete(`/threads/${item.threadId}`).then((result) => {
+                                  console.log(result)
+                                  console.log('delete')
+                                }).catch((e) => { console.log(e) });
 
-                                  await axiosInstance.get(`/threads?spaceId=${space_id}`).then((result) => {
-                                    console.log(result.data);
-                                    setThreadArr(result.data);
+                                await axiosInstance.get(`/threads?spaceId=${space_id}`).then((result) => {
+                                  console.log(result.data);
+                                  setThreadArr(result.data);
 
-                                  })
+                                })
 
-                                }}><a class="dropdown-item">Delete</a></li>
-                                <li><a class="dropdown-item">Something else here</a></li>
-                              </ul>
-                            </div>
+                              }}><a class="dropdown-item">Delete</a></li>
+                              <li><a class="dropdown-item">Something else here</a></li>
+                            </ul>
                           </div>
-                        </>
-                      }
-                      {/* Thread not modifying */}
-                      {modifiedThread.modifying === true && modifiedThread.ThreadId === item.threadId &&
-                        <input onBlur={() => { ModifyNewThreadName(item.threadId) }}
-                          onKeyDown={(e) => { if (e.key === 'Enter') { ModifyNewThreadName(item.threadId); } }}
-                          ref={ThreadNameinputRef} className="threadList"></input>
-                      }
+                        </div>
+                      </>
+                    }
+                    {/* Thread not modifying */}
+                    {modifiedThread.modifying === true && modifiedThread.ThreadId === item.threadId &&
+                      <input onBlur={() => { ModifyNewThreadName(item.threadId) }}
+                        onKeyDown={(e) => { if (e.key === 'Enter') { ModifyNewThreadName(item.threadId); } }}
+                        ref={ThreadNameinputRef} className="threadList"></input>
+                    }
 
-                    </>
-                  ))
-                }
-
-
-
+                  </>
+                ))
+              }
 
 
-              </div>
+
+
+
             </div>
+          </div>
+
+          <div className="userInfo">
 
           </div>
-        </motion.div>
+
+        </div>
+      </motion.div>
+
+      <div className="workPlace">
+        <nav className="headerTabContainer">
 
 
+          <div class="dropdown">
+            <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" style={{ width: "11vw" }}>
+              {spaceNameNow}
+            </button>
+            <ul class="dropdown-menu">
 
-        <div className="threadViewRec">
-          {
-            <button type="button" class="btn btn-secondary floating_" onClick={() => setIsOpen(!isOpen)}>
-              {isOpen === true && "←"}{isOpen === false && "→"}</button>
-          }
-
-          {/*Chat View*/}
-          {ShowChatView(auth, questionInputValue, setquestioninputValue, qnAPairArr, setqnAPairArr, socket, setSocket, threadId)}
-
-          <div className="adjustBar">|</div>
-
-
-          <div className="hiLinkOrGraphRec">
-            <div className="hiLinkOrGraphView">
-              <div className="emptyBoxOnHiLinkOrGraph" style={{ width: '100%', height: '2%' }}></div>
-              <div className="selectHiLinkOrGraphRec">
-                <div className="emptyBoxOnLeft" style={{ width: '3%' }}></div>
-                <button className="selectOneOnHiLinkAndGraphView hiLinkButton"
-                  onClick={() => selectThreadOrGraphView("HiLink")}
-                  style={{ backgroundColor: colorEventOfSelecting("HiLink", hiLinkOrGraphView) }}
-                > 하이링크</button>
-                <button className="selectOneOnHiLinkAndGraphView GraphButton"
-                  onClick={() => selectThreadOrGraphView("Graph")}
-                  style={{ backgroundColor: colorEventOfSelecting("Graph", hiLinkOrGraphView) }}
-                >지식 그래프</button>
-              </div>
-              {hiLinkOrGraphView === "HiLink" && ShowHiLinkView(auth, hiLinks, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr, userSummaryTexts, hilinkColors, SetHilinkColors)}
-              {hiLinkOrGraphView === "Graph" && <ShowGraphView />}
-            </div>
-
+              {spaceArr.map(item => (
+                <li key={item.spaceId}><a class="dropdown-item" onClick={() => { changeSpaceParam(item.spaceId) }}>{item.title}</a></li>
+              ))}
+            </ul>
           </div>
+
+          <button type="button" class="btn btn-secondary">View Control</button>
+
+
+        </nav>
+
+        <div className="layout">
+
+
+
+
+
+          <div className="threadViewRec">
+            {
+              <button type="button" class="btn btn-secondary floating_" onClick={() => setIsOpen(!isOpen)}>
+                {isOpen === true && "←"}{isOpen === false && "→"}</button>
+            }
+
+            {/*Chat View*/}
+            {ShowChatView(auth, questionInputValue, setquestioninputValue, qnAPairArr, setqnAPairArr, socket, setSocket, threadId)}
+
+            <div className="adjustBar">|</div>
+
+
+            <div className="hiLinkOrGraphRec">
+              <div className="hiLinkOrGraphView">
+                <div className="emptyBoxOnHiLinkOrGraph" style={{ width: '100%', height: '2%' }}></div>
+                <div className="selectHiLinkOrGraphRec">
+                  <div className="emptyBoxOnLeft" style={{ width: '3%' }}></div>
+                  <button className="selectOneOnHiLinkAndGraphView hiLinkButton"
+                    onClick={() => selectThreadOrGraphView("HiLink")}
+                    style={{ backgroundColor: colorEventOfSelecting("HiLink", hiLinkOrGraphView) }}
+                  > 하이링크</button>
+                  <button className="selectOneOnHiLinkAndGraphView GraphButton"
+                    onClick={() => selectThreadOrGraphView("Graph")}
+                    style={{ backgroundColor: colorEventOfSelecting("Graph", hiLinkOrGraphView) }}
+                  >지식 그래프</button>
+                </div>
+                {hiLinkOrGraphView === "HiLink" && ShowHiLinkView(auth, hiLinks, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr, userSummaryTexts, hilinkColors, SetHilinkColors)}
+                {hiLinkOrGraphView === "Graph" && <ShowGraphView />}
+              </div>
+
+            </div>
+          </div>
+
+
         </div>
 
+      </div >
 
-      </div>
-
-    </div >
+    </div>
   );
 }
 

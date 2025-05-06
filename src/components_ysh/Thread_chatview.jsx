@@ -2,7 +2,7 @@ import React from "react";
 import { useState } from "react";
 import ReactMarkdown from 'react-markdown';
 
-function ShowChatView(auth, questionInputValue, setquestioninputValue, qnAPairArr, setqnAArr, socket, setSocket, threadId) {
+function ShowChatView(auth, questionInputValue, setquestioninputValue, qnAPairArr, setqnAArr, qnAPairArrRecent, setqnAPairArrRecent, qnAPairArrRecentRef, socket, setSocket, threadId) {
 
 
     // open이 아니면 열기
@@ -68,23 +68,12 @@ function ShowChatView(auth, questionInputValue, setquestioninputValue, qnAPairAr
     };
 
 
-
+    // 새로 입력하는 사용자 질문정보 Box화 해서 하단에 노출시키기기
     const addQnAPair = (input) => {
         if (input.trim() === '') return
 
         // socket 닫혀있을 때 엶
         controlWebSocket(auth, socket);
-
-        const questionBody = {
-            "service": "thread",
-            "action": "new-chat",
-            "payload": {
-                "threadId": threadId,
-                "content": input
-            }
-        }
-
-        socket.send(JSON.stringify(questionBody));
 
         const questionBox = {
             "chatId": "empty",
@@ -94,18 +83,26 @@ function ShowChatView(auth, questionInputValue, setquestioninputValue, qnAPairAr
             "createdAt": new Date()
         }
 
+        qnAPairArrRecentRef.current=qnAPairArrRecent;
+        setqnAPairArrRecent((prevItems) => [...prevItems, questionBox]);
+        
 
-        setqnAArr(prevItems => prevItems.concat(
-            questionBox
-        ));
+        const questionBody = {
+            "service": "thread",
+            "action": "new-chat",
+            "payload": {
+                "threadId": threadId,
+                "content": input
+            }
+        }
+        socket.send(JSON.stringify(questionBody));
 
 
 
-
-        console.log(input);
     };
 
     console.log(qnAPairArr);
+    console.log(qnAPairArrRecent);
 
 
     return <div className="chatRec">
@@ -122,18 +119,56 @@ function ShowChatView(auth, questionInputValue, setquestioninputValue, qnAPairAr
                                 <div className="answerRec">
 
                                     {
-                                        item.reference!=null &&
+                                        item.references != null && item.references != undefined &&
                                         item.references.map(reference => (
                                             <>
                                                 <div>
-                                                    Title : {reference.title}  <a href = {reference.url} target="_blank" rel="noopener noreferrer">[{reference.referenceNum}]</a>  <br/>
+                                                    Title : {reference.title}  <a href={reference.url} target="_blank" rel="noopener noreferrer">[{reference.referenceNum}]</a>  <br />
                                                 </div>
                                             </>
                                         )
 
                                         )
                                     }
+                                    <ReactMarkdown>{item.content}</ReactMarkdown>
+                                </div>
+                            </>
+                        }
 
+                        {item.type === "USER" &&
+                            <>
+                                <div className="questionBubbleInnerRec">
+                                    <div className="questionBubble">
+                                        {item.content}
+                                    </div>
+                                </div>
+                            </>
+                        }
+
+
+                    </>
+
+
+                ))}
+
+                {Array.isArray(qnAPairArrRecent) && qnAPairArrRecent.map(item => (
+                    <>
+                        {item.type === "AI" &&
+                            <>
+                                <div className="answerRec">
+
+                                    {
+                                        Array.isArray(item.references) &&
+                                        item.references.map(reference => (
+                                            <>
+                                                <div>
+                                                    Title : {reference.title}  <a href={reference.url} target="_blank" rel="noopener noreferrer">[{reference.referenceNum}]</a>  <br />
+                                                </div>
+                                            </>
+                                        )
+
+                                        )
+                                    }
                                     <ReactMarkdown>{item.content}</ReactMarkdown>
                                 </div>
                             </>

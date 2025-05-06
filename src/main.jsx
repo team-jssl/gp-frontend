@@ -16,10 +16,12 @@ const cognitoAuthConfig = {
   client_id: "52cd73hi67cb3a86kl0e6gqgov",
   /* merge할때 : 위 주석 제거 , test할때 : 아래 주석 제거 */
   //redirect_uri: "https://gp.jssl.kr/",
-  redirect_uri: "http://localhost:5173/",
+  redirect_uri: "https://localhost:5173/",
   response_type: "code",
   scope: "email openid profile",
 };
+
+
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

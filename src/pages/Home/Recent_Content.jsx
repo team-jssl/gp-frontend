@@ -1,4 +1,5 @@
 import Recent_Card from "./Recent_Card";
+import Thread_Card from "./Thread_Card";
 
 function Recent_Content() {
   const recentCardsData = [
@@ -13,6 +14,16 @@ function Recent_Content() {
             "데이터를 작은 패킷으로 나누어 전송하는 방식",
             "IP는 패킷 전달을, TCP는 패킷의 순서 보장을 관리",
             "연결 지향적인 기술이 되는 핵심 통신 프로토콜",
+          ],
+        },
+        {
+          title: "WebSocket",
+          points: [
+            "클라이언트와 서버 간의 양방향 통신",
+            "HTTP와 달리, 연결을 한 번 수립하면 계속 유지",
+            "실시간 애플리케이션에 적합",
+            "기존 HTTP의 단방향 통신의 한계를 극복",
+            "효율적으로 서버 접근 지원",
           ],
         },
         {
@@ -54,9 +65,22 @@ function Recent_Content() {
     },
   ];
 
+  const threadCardsData = [
+    {
+      title: "NAT의 필요성 및 작동 원리",
+      date: "2025.05.03. 21:03",
+      content: "NAT는 왜 필요하고, 어떻게 작동해?",
+    },
+    {
+      title: "TCP/IP의 구성 요소",
+      date: "2025.05.03. 21:01",
+      content: "TCP/IP의 구성 요소에 대해 알려줘",
+    },
+  ];
+
   return (
-    <div className="flex-1 flex flex-col">
-      <div className="bg-white rounded p-[32px] flex-col">
+    <div className="flex-1 flex flex-col gap-[20px]">
+      <div className="bg-white rounded p-[32px] flex-col max-w-[1000px]">
         <div className="text-[20px] text-[#333] font-semibold mb-[24px]">
           최근 학습 활동
         </div>
@@ -69,11 +93,20 @@ function Recent_Content() {
         ))}
       </div>
 
-      <div className="bg-white rounded-[12px] p-[32px] flex-col">
+      <div className="bg-white rounded p-[32px] flex-col max-w-[1000px]">
         <div className="text-[20px] text-[#333] font-semibold mb-[24px]">
           최근 스레드
         </div>
-        {/* This section was labeled in the mockup but didn't have visible content */}
+        <div className="flex flex-col gap-4">
+          {threadCardsData.map((card, idx) => (
+            <Thread_Card
+              key={idx}
+              title={card.title}
+              date={card.date}
+              content={card.content}
+            />
+          ))}
+        </div>
       </div>
     </div>
   );

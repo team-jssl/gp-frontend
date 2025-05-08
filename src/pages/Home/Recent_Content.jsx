@@ -79,8 +79,8 @@ function Recent_Content() {
   ];
 
   return (
-    <div className="flex-1 flex flex-col gap-[20px]">
-      <div className="bg-white rounded p-[32px] flex-col max-w-[1000px]">
+    <div className="w-full max-w-[1000px] flex-1 flex flex-col gap-[20px]">
+      <div className="bg-white rounded p-[32px] flex-col">
         <div className="text-[20px] text-[#333] font-semibold mb-[24px]">
           최근 학습 활동
         </div>
@@ -93,7 +93,7 @@ function Recent_Content() {
         ))}
       </div>
 
-      <div className="bg-white rounded p-[32px] flex-col max-w-[1000px]">
+      <div className="bg-white rounded p-[32px] flex-col">
         <div className="text-[20px] text-[#333] font-semibold mb-[24px]">
           최근 스레드
         </div>

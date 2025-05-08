@@ -11,11 +11,11 @@ export default function HiMind_Home() {
       <Sidebar></Sidebar>
 
       {/* Main content - Blue outlined areas */}
-      <div className="flex-1 flex flex-col">
+      <div className="flex-1 flex flex-col min-h-screen">
         {/* Content area */}
-        <div className="flex-1 p-4 flex space-x-4 overflow-y-auto">
+        <div className="flex-1 p-4 flex gap-3 overflow-y-auto">
           <div 
-          className="flex-1 max-h-[calc(100vh-100px)] overflow-y-auto"
+          className="flex-1 overflow-y-auto flex justify-center" 
           style={{
             scrollbarWidth: 'none',
              msOverflowStyle: 'none',

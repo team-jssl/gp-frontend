@@ -1,8 +1,8 @@
 function Querybar(){
 
     return(
-      <div className="p-4">
-        <div className="flex items-center w-full rounded-lg border px-4 py-2 bg-[#FFF]">
+      <div className="p-4 flex sticky bottom-0 left-0 right-0">
+        <div className="shadow flex items-center w-full max-w-screen-lg rounded-lg border px-4 py-2 bg-[#FFF]">
           <input 
             type="text" 
             placeholder="AI에게 질문하여 새로운 지식 추가하기" 

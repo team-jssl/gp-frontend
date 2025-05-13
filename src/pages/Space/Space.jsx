@@ -1,12 +1,13 @@
 import Querybar from "../Home/Querybar";
 import Sidebar from "../Home/Sidebar";
 import Tabs from "./Tabs";
+import Space_Header from "./Space_Header";
+
 import { useNavigate } from "react-router-dom";
 
 function Space() {
   return (
     <div className="flex min-w-screen max-h-screen bg-gray-100">
-      {/* Sidebar - Red outlined area */}
       <Sidebar></Sidebar>
 
       <div
@@ -17,7 +18,9 @@ function Space() {
           className="flex-1 p-4 flex flex-col gap-3 overflow-y-auto "
           data-section="content flex area"
         >
-          <div className="bg-amber-200 h-16">space header</div>
+          <div className="h-10 ">
+            <Space_Header></Space_Header>
+          </div>
           <div className="flex-1">
             <Tabs></Tabs>
           </div>

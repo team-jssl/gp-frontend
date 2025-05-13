@@ -1,7 +1,7 @@
 import React from "react";
-import Graph_navbar from "./components/Graph_navbar";
-import Graph_graph_section from "./components/Graph_graph_section";
-import Graph_hilink_section from "./components/Graph_hilink_section";
+import Graph_navbar from "../../components/Graph_navbar";
+import Graph_graph_section from "../../components/Graph_graph_section";
+import Graph_hilink_section from "../../components/Graph_hilink_section";
 import { useState, useRef, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { useSelector } from "react-redux";

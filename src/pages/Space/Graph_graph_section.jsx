@@ -3,7 +3,7 @@ import vis from "vis";
 import { Network } from "vis-network";
 import { DataSet } from "vis-data";
 import { React, useEffect, useRef, useState } from "react";
-import folderIcon from "../assets/folder.png";
+import folderIcon from "../../assets/folder.png";
 
 function Graph_graph_section(props) {
   const [activeButton, setActiveButton] = useState(null);
@@ -253,7 +253,7 @@ function Graph_graph_section(props) {
 
   return (
     <div
-      className="bg-blue-200 min-w-xl p-2"
+      className="bg-blue-200 p-2"
       style={{ width: `${props.leftWidth}%`, height: "100%" }}
     >
       <div

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Querybar from "../Home/Querybar";
 import Sidebar from "../Home/Sidebar";
+import Graph from "./Graph";
 import { useNavigate } from "react-router-dom";
 
 function Tabs() {
@@ -13,7 +14,7 @@ function Tabs() {
   ];
 
   return (
-    <div className="w-full h-full shadow rounded-lg">
+    <div className="w-full h-full shadow-md rounded-lg flex flex-col">
       <div className="flex border-b border-[#626262] ">
         {tabs.map((tab) => (
           <div
@@ -40,9 +41,9 @@ function Tabs() {
         ))}
       </div>
 
-      <div className="p-4">
+      <div className="flex-1 p-2 overflow-hidden">
         {activeTab === 0 && <div>Cards Content</div>}
-        {activeTab === 1 && <div>Graph Content</div>}
+        {activeTab === 1 && <div className="h-full w-full"><Graph/></div>}
         {activeTab === 2 && <div>Threads Content</div>}
       </div>
     </div>

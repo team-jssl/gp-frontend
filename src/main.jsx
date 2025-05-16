@@ -7,14 +7,8 @@ import ReactDOM from "react-dom/client";
 import { Provider } from "react-redux";
 import store from "./store.js";
 
-import fs from 'node:fs'
-
 // ID: team.jssl.gp@gmail.com
 // PW: LqoTc&4zqgcJwcye9^wi
-
-const hasCertFiles =
-  fs.existsSync('./cert/localhost.key') &&
-  fs.existsSync('./cert/localhost.crt')
 
 const cognitoAuthConfig = {
   authority:
@@ -26,7 +20,11 @@ const cognitoAuthConfig = {
 
 
   // https로 하면 깃에 업로드가 안돼서, 임시로 http로 바꿔서 올림. https로 작업할거면 나중에 1) 'https:'로 바꾸고 2) cert에 localhost.crt / localhost.key를 추가하기
-  silent_redirect_uri: hasCertFiles ? "https://gp.jssl.kr/" : "http://gp.jssl.kr/",
+
+
+  //silent_redirect_uri: "https://gp.jssl.kr/",
+  silent_redirect_uri: "https://localhost:5173/",
+  //silent_redirect_uri: "http://gp.jssl.kr/",
   //silent_redirect_uri: "http://localhost:5173/",
 
   response_type: "code",

@@ -23,8 +23,8 @@ const cognitoAuthConfig = {
 
 
   //silent_redirect_uri: "https://gp.jssl.kr/",
-  silent_redirect_uri: "https://localhost:5173/",
-  //silent_redirect_uri: "http://gp.jssl.kr/",
+  //silent_redirect_uri: "https://localhost:5173/",
+  silent_redirect_uri: "http://gp.jssl.kr/",
   //silent_redirect_uri: "http://localhost:5173/",
 
   response_type: "code",

@@ -5,6 +5,10 @@ import fs from 'node:fs'
 
 import path from 'path';
 
+const hasCertFiles =
+  fs.existsSync('./cert/localhost.key') &&
+  fs.existsSync('./cert/localhost.crt')
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
@@ -15,11 +19,13 @@ export default defineConfig({
     },
     port: 5173
   }*/
-    server: {
+ 
+    server: hasCertFiles
+    ? {
       https: {
         key: fs.readFileSync(path.resolve(__dirname, 'cert/localhost.key')),
         cert: fs.readFileSync(path.resolve(__dirname, 'cert/localhost.crt')),
       },
       port: 5173
-    }
+    } : {https: false}
 })

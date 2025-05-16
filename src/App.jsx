@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
 import Home from "./Home";
 import Thread from "./Thread";
 import ThreadBeta from "./Thread_beta";
+import ThreadTest from "./Thread_chat_test";
 import Graph from "./Graph";
 import Act2ForTest from "./Act2ForTest";
 import Test from "./Test";
@@ -14,12 +15,14 @@ import './components_ysh/Act.css'
 
 function App() {
 
+
   return (
     <BrowserRouter>
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/threadview_beta" element={<ThreadBeta />} />
       <Route path="/threadview/:space_id" element={<Thread />} />
+      <Route path="/threadview_chat_test/:space_id" element={<ThreadTest />} />
       <Route path="/act2" element={<Act2ForTest />} />
       <Route path="/test" element={<Test />} />
       <Route path="/graph/:space_id" element={<Graph />} />

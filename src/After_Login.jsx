@@ -129,6 +129,10 @@ function After_Login() {
     navigate("/threadview_beta");
   };
 
+  const goToThreadTest = () => {
+    navigate("/threadview_chat_test/63c0a1c5-4b47-4646-8f2b-55db9a10f422");
+  };
+
   const goToGraph = () => {
     navigate("/graph/9149af56-9f36-4341-9338-7b38b229e45f");
   };
@@ -156,6 +160,7 @@ function After_Login() {
         <div>
           <button onClick={goToThread}>Go to Thread</button>
           <button onClick={goToThreadBeta}>Go to ThreadBeta</button>
+          <button onClick={goToThreadTest}>Go to ThreadTest</button>
           <button onClick={goToGraph}>Go to Graph</button>
           <button onClick={goToAct2}>Go to Act2</button>
           <button onClick={goToTest}>Go to Test</button>

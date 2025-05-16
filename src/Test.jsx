@@ -14,6 +14,7 @@ import { DataSet } from "vis-data";
 import createAxiosInstance from "./API/createAxiosInstance.jsx";
 
 
+
 function GetThreadsFromSpaceName(auth, spaceName) {
 
 
@@ -75,7 +76,52 @@ function Test() {
 
   const spaceId = "9149af56-9f36-4341-9338-7b38b229e45f";
 
-  const socketRef = useState(null);
+  //const socketRef = useState(null);
+  const [socket, setSocket] = useState();
+
+  const [Chatting, setChatting] = useState([]);
+
+
+  console.log(socket)
+
+
+  useEffect(() => {
+    if (!socket) return;
+  socket.onmessage = (event) => {
+    console.log("받은 메시지:", event.data);
+    const response = JSON.parse(event.data); // 서버 응답을 JSON으로 변환
+    // 응답 처리 로직 추가
+    if(response.event == "chat-response")
+    {
+      
+      setChatting((prevItems) => [...prevItems, response.data.partialContent])
+
+
+    }
+    if(response.event == "chat-info")
+    {
+
+
+    }
+
+  };
+
+},[socket]);
+
+  const ShowChat = (Chatting) => {
+
+    console.log(Chatting);
+    return <div>
+      {Chatting.map( (item,i) => {
+        return <p key = {i} >{item}</p>
+      })}
+    </div>
+
+  }
+
+
+
+  //socketRef.current = new WebSocket("wss://ws-dev.gp.jssl.kr");
 
   const PostSpaces = (axiosInstance) => {
     PostNewSpace(axiosInstance, "스페이스1");
@@ -103,24 +149,112 @@ function Test() {
 
   }
 
-  const TestWebSocket = (axiosInstance) => {
+  const TestWebSocketOpen = (auth, socket, axiosInstance, Chatting, setChatting) => {
+    // socketRef.current = new WebSocket("wss://ws-dev.gp.jssl.kr");
     console.log("소켓 테스트");
 
-    socketRef.current = new WebSocket("wss://ws-dev.gp.jssl.kr");
+    //socketRef.current = new WebSocket("wss://ws-dev.gp.jssl.kr");
+    //socketRef.current = new WebSocket("wss://ws-dev.gp.jssl.kr/", ["access_token", auth.user?.access_token]);
+    setSocket(new WebSocket("wss://ws-dev.gp.jssl.kr/", ["access_token", auth.user?.access_token]))
 
-    socketRef.current.onopen = () => {
-      console.log("웹소켓 연결 성공");
-      socketRef.current.send("Hello Server!");
+    /*socketRef.current.onmessage = (event) => {
+      console.log("받은 메시지:", event.data);
+      const response = JSON.parse(event.data); // 서버 응답을 JSON으로 변환
+      // 응답 처리 로직 추가
+
+      setChatting(`${Chatting} + ${response.data.partialContent}`);
+    };*/
+
+    socket.onerror = (err) => {
+      console.error("웹소켓 에러 발생!", err);
     };
 
-//    socketRef.current.onmessage = (event) => {
-//      console.log("받은 메시지:", event.data);
-//    };
+    /*socketRef.current.onopen = () => {
+      console.log("웹소켓 연결 성공");
 
-    socketRef.current.onclose = () => {
+      socketRef.current.send(JSON.stringify({
+        type: "authorization",  // 메시지 타입
+        token: auth.user?.access_token // 인증 토큰
+    }));
+
+    };*/
+
+    
+
+    socket.onclose = () => {
+      setSocket(null);
       console.log("웹소켓 연결 종료");
     };
+
+
+    //    socketRef.current.onmessage = (event) => {
+    //      console.log("받은 메시지:", event.data);
+    //    };
   }
+
+
+  const TestWebSocketSendJoin = (socket, axiosInstance) => {
+    console.log("소켓 Send 테스트");
+
+    //    socketRef.current.onmessage = (event) => {
+    //      console.log("받은 메시지:", event.data);
+    //    };
+
+    const body = {
+      "service": "thread",
+      "action": "join",
+      "payload": {
+        "threadId": "8fd6b268-228d-4f63-87a3-875b00044615"
+      }
+    }
+
+    console.log(socket);
+
+    socket.send(JSON.stringify(body));
+
+
+  }
+
+
+  const TestWebSocketSend = (socket, axiosInstance) => {
+    console.log("소켓 Send 테스트");
+
+    //    socketRef.current.onmessage = (event) => {
+    //      console.log("받은 메시지:", event.data);
+    //    };
+
+    const body = {
+      "service": "thread",
+      "action": "new-chat",
+      "payload": {
+        "threadId": "8fd6b268-228d-4f63-87a3-875b00044615",
+        "content": "생성형 ai가 무엇인지에 대해서 20줄 분량의 내용을 써줘"
+      }
+    }
+
+    console.log(socket);
+
+    socket.send(JSON.stringify(body));
+
+
+
+  }
+
+
+
+
+  const TestWebSocketClose = (socket, axiosInstance) => {
+    console.log("소켓 테스트");
+
+    //    socketRef.current.onmessage = (event) => {
+    //      console.log("받은 메시지:", event.data);
+    //    };
+
+    socket.close();
+    setSocket(socket);
+
+  }
+
 
 
   useEffect(() => {
@@ -155,17 +289,23 @@ function Test() {
   return (
     <>
 
-<input type="color" value="#ff5733"/>
+      <input type="color" value="#ff5733" />
       <button onClick={() => PostSpaces(axiosInstance)}>스페이스 생성</button>
       <button onClick={() => PostThreads(axiosInstance)}>스레드 생성</button>
       <button onClick={() => PostHilinks(axiosInstance)}>하이링크 생성</button>
       <button onClick={() => {
         axiosInstance.get(`/hilinks?spaceId=${spaceId}`).then((result) => { console.log(result.data) }).catch((e) => { console.log(e) });
       }}>특정 스페이스의 하이링크 확인</button>
-      <button onClick={()=>{TestWebSocket(axiosInstance)}}>웹소켓 테스트</button>
+      <button onClick={() => { TestWebSocketOpen(auth, socket, axiosInstance, Chatting, setChatting) }}>웹소켓 열기 테스트</button>
+      <button onClick={() => { TestWebSocketSendJoin(socket, axiosInstance) }}>웹소켓 통신 테스트(join)</button>
+      <button onClick={() => { TestWebSocketSend(socket, axiosInstance) }}>웹소켓 통신 테스트</button>
+      <button onClick={() => { TestWebSocketClose(socket, axiosInstance) }}>웹소켓 닫기 테스트</button>
 
-
-      <button onClick={()=>{}}>웹소켓 테스트</button>
+      <button onClick={() => { }}>웹소켓 테스트</button>
+      <button onClick={() => {console.log(auth.user?.access_token) }}>토큰보기</button>
+      <div>
+        {ShowChat(Chatting)}
+      </div>
     </>
   );
 }

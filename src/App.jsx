@@ -12,6 +12,7 @@ import { useState } from 'react'
 import reactLogo from './assets/react.svg'
 import viteLogo from '/vite.svg'
 import './components_ysh/Act.css'
+import After_Login from "./After_Login";
 
 function App() {
 
@@ -26,6 +27,7 @@ function App() {
       <Route path="/act2" element={<Act2ForTest />} />
       <Route path="/test" element={<Test />} />
       <Route path="/graph/:space_id" element={<Graph />} />
+      <Route path="/access" element={<After_Login />} />
     </Routes>
   </BrowserRouter>
   )

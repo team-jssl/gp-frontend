@@ -17,8 +17,8 @@ function Home_navbar() {
   };
 
   return (
-    <nav className="p-1 shadow bg-neutral-200 dark:bg-gray-900">
-      <div className="flex justify-end p-1 dark:bg-gray-900">
+    <nav className="p-1 shadow bg-neutral-200 ">
+      <div className="flex justify-end p-1 ">
         {/* 버튼 클릭 시 dropdownOpen 상태 변경 */}
         <button
           onClick={() => setDropdownOpen(!dropdownOpen)}

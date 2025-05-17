@@ -32,6 +32,8 @@ import axios from "axios";
 
 import { motion } from "framer-motion";
 
+import Study_Card from "./pages/Home/Study_Card.jsx";
+
 // spaceId : b66aed52-9cb0-4e51-8587-1b295a026a44
 
 // ID: team.jssl.gp@gmail.com
@@ -58,7 +60,9 @@ function Thread() {
 
   const [spaceId, setSpaceId] = useState("");
   const [threadId, setThreadId] = useState("");
-  const [scope_, setScope] = useState("");
+
+  const [cards, setCards] = useState(data.cards_data);
+
 
   // 웹소켓
 
@@ -83,8 +87,7 @@ function Thread() {
   // Space 관련
   const [spaceArr, setSpaceArr] = useState([]);
   const [spaceNameNow, setSpaceNameNow] = useState();
-  const [spaceNameModify, setSpaceNameModify] = useState(false);
-  const spaceNameinputRef = useRef(null);
+  const [threadNameNow, setThreadNameNow] = useState();
 
   //thread 관련
   const [threadArr, setThreadArr] = useState([]);
@@ -93,13 +96,7 @@ function Thread() {
   const ThreadNameinputRef = useRef(null);
 
 
-  // hilinkId , spaceId , title , color , createdAt
-  const [hiLinks, setHiLinks] = useState([])
-  // Hilink의 modify를 위한 변수 추가
-  const [modifyHiLinkArr, SetModifyHiLinkArr] = useState([]);
-  // Hilink의 userSummary modify를 위한 메모공간 추가
-  const userSummaryTexts = useRef([]);
-  const [hilinkColors, SetHilinkColors] = useState([]);
+
 
 
   // questionInput 관련
@@ -111,78 +108,12 @@ function Thread() {
   const [questionInvalid, setQuestionInvalid] = useState(false);
 
 
-
-
-  // Space 이름 변경시
-  const ModifyNewSpaceName = async () => {
-    console.log(spaceNameModify)
-
-    // patch를 함 -> 결괏값을 받아옴 -> 
-    const axiosInstance = createAxiosInstance(auth);
-
-    if (spaceNameinputRef.current) {
-      const inputValue = spaceNameinputRef.current.value; // 입력된 값
-      const patchInput = { title: inputValue };
-      console.log(inputValue);
-      await axiosInstance.patch(`/spaces/${space_id}`, patchInput).then((result) => { console.log(result.data) }).catch((e) => { console.log(e) });
-      spaceNameinputRef.current.value = ""; // 전송 후 input 초기화
-      setSpaceNameNow(inputValue);
-
-      await axiosInstance.get(`/spaces`).then((result) => {
-        console.log(result.data);
-        setSpaceArr(result.data);
-      }).catch((e) => { console.log(e) });
-
-      setSpaceNameModify(false);
-    }
-
-  }
-
-  const ModifyNewThreadName = async (threadId) => {
-    const axiosInstance = createAxiosInstance(auth);
-
-    if (ThreadNameinputRef.current) {
-      const inputValue = ThreadNameinputRef.current.value; // 입력된 값
-      const patchInput = { title: inputValue };
-      console.log(inputValue);
-      await axiosInstance.patch(`/threads/${threadId}`, patchInput).then((result) => {
-        console.log(result.data)
-        ThreadNameinputRef.current.value = ""; // 전송 후 input 초기화
-      })
-        .catch((e) => { console.log(e) });
-
-      await axiosInstance.get(`/threads?spaceId=${space_id}`).then((result) => {
-        console.log(`space_id: ${space_id}`)
-        console.log(result.data);
-        setThreadArr(result.data);
-
-        setModifiedThread(({ modifying: false, modifyId: 0 }))
-        //console.log(modifyThreadArr);
-
-      }).catch((e) => { console.log(e) });
-
-    }
-
-  }
-
-
   const resetqnArrRecent = () => {
     setqnAPairArrRecent([]);
+    setqnAPairArr([]);
     qnAPairArrRecentRef.current = [];
   }
 
-
-  // 하이링크뷰, 그래프뷰 결정 관련
-  const [hiLinkOrGraphView, sethiLinkOrGraphView] = useState("HiLink");
-  const colorEventOfSelecting = (my, what) => {
-    if (my == what) {
-      return "#ccc";
-    }
-    else return "white";
-  };
-  const selectThreadOrGraphView = (name) => {
-    sethiLinkOrGraphView(name);
-  };
 
 
   //**************       useEffect들       ****************/
@@ -204,7 +135,6 @@ function Thread() {
     socket.send(JSON.stringify(joinBody));
   }
 
-
   // (초기) space_id 정보 새롭게 가져오기 & threadArr 가져오기기
   useEffect(() => {
     const getSpaceNameAndThreadsArr = async () => {
@@ -213,11 +143,7 @@ function Thread() {
         /* 1) auth, space_id가 없다면 return. */
         if (!auth || !space_id) return;
         console.log("space_id 정보 새롭게 가져오기")
-        //console.log(auth)
-        //console.log(space_id)
-        //console.log(searchParams)
 
-        //console.log("hihi");
         const axiosInstance = createAxiosInstance(auth);
 
         /* 2) spaceName 가져오기 */
@@ -281,198 +207,25 @@ function Thread() {
     qnAPairArrRecentRef.current = qnAPairArrRecent;
   }, [qnAPairArrRecent])
 
-  useEffect(() => { console.log(qnAPairArr) }, [qnAPairArr])
-
   // (초기) space_id에 대응하는 thread들 불러오기
   useEffect(() => {
     console.log("space_id에 대응하는 thread들 불러오기")
     const axiosInstance = createAxiosInstance(auth);
     console.log(space_id);
     axiosInstance.get(`/threads?spaceId=${space_id}`).then((result) => {
-      console.log(`space_id: ${space_id}`)
-      console.log(result.data);
       setThreadArr(result.data);
-
       setModifiedThread(({ modifying: false, modifyId: 0 }))
-      //console.log(modifyThreadArr);
-
-
-
+      const changedThreadName = result.data.find((element) => element.threadId === thread_id)?.title
+      console.log(changedThreadName);
+      if (changedThreadName == undefined) {
+        setThreadNameNow("미지정");
+      }
+      else {
+        setThreadNameNow(changedThreadName)
+      }
     }).catch((e) => { console.log(e) });
-    // auth 추가 안하면 thread list가 갱신이 안됨. 근데 useSearchParam 하기 전엔 잘 됐는데, 뭐가 다른건지 모르겠(25-03-03)
-  }, [spaceId])
-
-
-  /*SpaceNameModify가 true-> false로 바꼈을 때 spaceName fatch하기.*/
-  useEffect(() => {
-    console.log("spaceNameModify 바뀜")
-
-
-  }, [spaceNameNow])
-
-
-  //searchParams를 받아온 이후, 그 searchParam들을 useState로 관리하는 목적 
-  /*useEffect(() => {
-    setThreadId(thread_id);
-    setScope(scope);
-
-  }, [searchParams])*/
-
-
-
-
-  // (초기) 하이링크 조회하기
-  useEffect(() => {
-    console.log("초기 하이링크 조회하기")
-    const axiosInstance = createAxiosInstance(auth);
-    const GetHilinks_Global = async () => {
-
-      let wholeHilinksOfSpace = [];
-      let hilinkLists = [];
-
-      const setHiLinksF = () => {
-        console.log(hilinkLists)
-        setHiLinks(hilinkLists);
-      }
-
-      await axiosInstance.get(`/hilinks?spaceId=${space_id}`).then(
-        (result) => {
-          //console.log(result)
-          console.log(1)
-          wholeHilinksOfSpace = result.data;
-        }).catch((e) => { console.log(e) });
-
-      const promises = wholeHilinksOfSpace.map(async item => {
-        await axiosInstance.get(`/hilinks/${item.hilinkId}`).then(
-          (data_element) => {
-            //console.log(result)
-            console.log(2)
-            hilinkLists.push(data_element.data)
-          }
-        ).catch((e) => { console.log(e) });
-      })
-      const results = await Promise.all(promises);
-      console.log(results);
-
-      console.log(3)
-      setHiLinksF();
-
-    }
-
-    const GetHilinks_Local = async () => {
-
-      let HilinksOfThread = [];
-      let hilinkLists = [];
-
-      const setHiLinksF = () => {
-        console.log(hilinkLists)
-        setHiLinks(hilinkLists);
-      }
-
-      await axiosInstance.get(`/hilinks/thread/${thread_id}`).then(
-        (result) => {
-          console.log(result)
-          console.log(1)
-          HilinksOfThread = result.data;
-        }).catch((e) => { console.log(e) });
-
-
-
-      const promises = HilinksOfThread.map(async item => {
-        await axiosInstance.get(`/hilinks/${item.hilinkId}`).then(
-          (data_element) => {
-            //console.log(result)
-            console.log(2)
-            hilinkLists.push(data_element.data)
-          }
-        ).catch((e) => { console.log(e) });
-      })
-      const results = await Promise.all(promises);
-      console.log(results);
-
-      console.log(3)
-      setHiLinksF();
-
-
-    }
-
-    console.log("하이링크 조회중?")
-
-
-
-    if (scope == "global") {
-      if (!spaceId) return;
-      GetHilinks_Global();
-    }
-    else {
-      if (scope == "local" || scope === null) {
-        console.log(spaceId);
-        console.log(!spaceId);
-        console.log(threadId);
-        console.log(!threadId);
-        console.log(!spaceId || !threadId);
-        // spaceId
-
-        if (thread_id === null) {
-          console.log("threadId===null이 true")
-          setHiLinks([]);
-          return;
-        }
-
-        if (!spaceId || !thread_id) return;
-
-
-
-        GetHilinks_Local();
-      }
-    }
-
-
   }, [spaceId, searchParams])
 
-
-  // 초기 hilink 설정 및 hiLink목록이 바뀔때 => userSummaryTexts, color 초기설정
-  useEffect(() => {
-    console.log("사이지점 2")
-    console.log(hiLinks)
-    SetModifyHiLinkArr(Array.from({ length: hiLinks.length }, (_, i) => ({
-      hilink_id: hiLinks[i].hilinkId,
-      modifyContentMode: false,
-      modifyTitleMode: false,
-    })));
-
-    userSummaryTexts.current = (Array.from({ length: hiLinks.length }, (_, i) => ({
-      hilink_id: hiLinks[i].hilinkId,
-      userSummaryText: hiLinks[i].userSummary
-    })));
-
-    /*console.log(
- 
-      (Array.from({ length: hiLinks.length }, (_, i) => ({
-        hilink_id: hiLinks[i].hilinkId,
-        color: hiLinks[i].color
-      })))
-    )*/
-
-    SetHilinkColors((Array.from({ length: hiLinks.length }, (_, i) => ({
-      hilink_id: hiLinks[i].hilinkId,
-      color: hiLinks[i].color
-    }))));
-    //console.log(hilinkColors);
-
-    console.log(userSummaryTexts.current);
-
-  }, [hiLinks])
-
-  // modify를 '취소'할 때 => 해당 hilink의 color를 원본의 color로 다시 바꿔옴.
-  useEffect(() => {
-
-  }, [/*modify를 중지하고자 하는 hilink의 ID*/])
-
-  const createBox = (qnAPairArr, setqnAPairArr) => {
-    console.log();
-
-  }
 
   // 통신을 통해 얻는 대화 내용들은 Recent에 담기
   useEffect(() => {
@@ -569,17 +322,6 @@ function Thread() {
 
   }, [socket]);
 
-
-
-
-
-
-
-
-
-
-
-
   const changeSpaceParam = (spaceId) => {
     const newSpaceId = spaceId;
     // 새로운 URL로 이동 (Params 변경)
@@ -616,20 +358,21 @@ function Thread() {
             <div className="text-sm text-gray-500">스페이스</div>
 
             {/* Space items */}
-            {spaceArr.map(item => {
-              return <div className="mt-2 p-2 flex items-center hover:bg-gray-100 rounded cursor-pointer" 
-              onClick={() => { changeSpaceParam(item.spaceId); resetqnArrRecent(); }}>
-                <div>{item.title}</div>
-              </div>
-            })}
 
             <div className="mt-2 p-2 flex items-center hover:bg-gray-100 rounded cursor-pointer">
               <div>💻네트워크</div>
             </div>
-
             <div className="mt-1 p-2 flex items-center hover:bg-gray-100 rounded cursor-pointer">
               <div>🤖딥러닝</div>
             </div>
+
+            {spaceArr.map(item => {
+              return <div className="mt-2 p-2 flex items-center hover:bg-gray-100 rounded cursor-pointer"
+                onClick={() => { changeSpaceParam(item.spaceId); resetqnArrRecent(); }}>
+                <div>{item.title}</div>
+              </div>
+            })}
+
           </div>
 
           {/* User section - bottom of sidebar */}
@@ -651,7 +394,7 @@ function Thread() {
                 />
               </svg>
             </div>
-            <div className="text-[#000] text-[20px] font-[400]">홍길동</div>
+            <div className="text-[#000] text-[20px] font-[400]">{auth.isAuthenticated==true && auth.user.profile.name}</div>
           </div>
         </div>
       </motion.div>
@@ -659,21 +402,27 @@ function Thread() {
       <div className="workPlace">
         <nav className="headerTabContainer">
 
-
-          <div class="dropdown">
-            <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" style={{ width: "11vw" }}>
-              {spaceNameNow}
+          <div className="w-1/2 h-[5vh] flex items-center justify-start">
+            <div className="h-[90%] ml-4 mr-4  rounded flex items-center justify-center text-center min-w-[150px] max-w-[300px] px-3  border select-none cursor-default text-gray-600 truncate overflow-hidden whitespace-nowrap">
+                {spaceNameNow}
+            </div>
+            <button className="bg-transparent pl-[30px] min-w-[150px] max-w-[500px] h-[90%] ml-4 mr-4 rounded flex items-center justify-center text-center truncate overflow-hidden whitespace-nowrap " data-bs-toggle="dropdown" aria-expanded="false" style={{ fontWeight: 'bold' }}>
+              {threadNameNow}
             </button>
             <ul class="dropdown-menu">
 
-              {spaceArr.map(item => (
-                <li key={item.spaceId}><a class="dropdown-item" onClick={() => { changeSpaceParam(item.spaceId); resetqnArrRecent(); }}>{item.title}</a></li>
+              {threadArr.map(item => (
+                <li key={item.threadId} className="cursor-default"><a class="dropdown-item" onClick={() => { setSearchParams({ threadId: item.threadId }); resetqnArrRecent(); }}>{item.title}</a></li>
               ))}
             </ul>
+            <div>
+
+            </div>
           </div>
 
-          <button type="button" class="btn btn-secondary">View Control</button>
-
+          <div className="w-1/2 h-[5vh] flex justify-end items-center">
+            <button type="button" className="btn btn-secondary !mr-2 !ml-2" style={{ backgroundColor: '#3366CC', fontWeight: 'bold' }}>그래프 뷰로 이동</button>
+          </div>
 
         </nav>
 
@@ -692,25 +441,51 @@ function Thread() {
             {/*Chat View*/}
             {ShowChatView(auth, questionInputValue, setquestioninputValue, qnAPairArr, setqnAPairArr, qnAPairArrRecent, setqnAPairArrRecent, qnAPairArrRecentRef, socket, setSocket, thread_id)}
 
-            <div className="adjustBar">|</div>
+            <div className="adjustBar"> </div>
 
 
             <div className="hiLinkOrGraphRec">
               <div className="hiLinkOrGraphView">
                 <div className="emptyBoxOnHiLinkOrGraph" style={{ width: '100%', height: '2%' }}></div>
-                <div className="selectHiLinkOrGraphRec">
-                  <div className="emptyBoxOnLeft" style={{ width: '3%' }}></div>
-                  <button className="selectOneOnHiLinkAndGraphView hiLinkButton"
-                    onClick={() => selectThreadOrGraphView("HiLink")}
-                    style={{ backgroundColor: colorEventOfSelecting("HiLink", hiLinkOrGraphView) }}
-                  > 하이링크</button>
-                  <button className="selectOneOnHiLinkAndGraphView GraphButton"
-                    onClick={() => selectThreadOrGraphView("Graph")}
-                    style={{ backgroundColor: colorEventOfSelecting("Graph", hiLinkOrGraphView) }}
-                  >지식 그래프</button>
+
+
+                <div className="w-full h-[80%] flex flex-col items-start">
+
+                  {cards.map((cards, idx) => (
+                    <div className="w-full bg-white p-[21px] rounded-lg flex-col ">
+                      <div className="text-[20px] text-[#000] font-[700] mb-[20px] break-words whitespace-normal">
+                        {cards.title}
+                      </div>
+                      <ul className="list-disc text-[14px] text-[#000] font-[400] break-words whitespace-normal">
+                        {cards.cardlinks.map((link, idx) => (
+                          <li key={idx}>{link.content}</li>
+                        ))}
+                      </ul>
+
+                      <div className="w-full flex justify-end">
+                        <button className="px-4 py-1 border border-gray-300 rounded text-gray-500 text-sm">
+                          요약 생성
+                        </button>
+                        <button className="px-4 py-1 border border-gray-300 rounded text-gray-500 text-sm">
+                          수정
+                        </button>
+                      </div>
+
+                    </div>
+
+
+                  ))}
+
+
+
                 </div>
-                {hiLinkOrGraphView === "HiLink" && ShowHiLinkView(auth, hiLinks, setHiLinks, modifyHiLinkArr, SetModifyHiLinkArr, userSummaryTexts, hilinkColors, SetHilinkColors)}
-                {hiLinkOrGraphView === "Graph" && <ShowGraphView />}
+
+
+
+
+
+
+
               </div>
 
             </div>

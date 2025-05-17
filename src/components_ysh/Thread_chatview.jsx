@@ -7,8 +7,6 @@ function ShowChatView(auth, questionInputValue, setquestioninputValue, qnAPairAr
 
     // open이 아니면 열기
     const controlWebSocket = (auth, socket) => {
-
-        console.log(auth);
         // socket 닫혀있거나 뭐가 없으면 연결하고 test.
         if (!socket || socket.readyState === WebSocket.CLOSED) {
 
@@ -83,9 +81,9 @@ function ShowChatView(auth, questionInputValue, setquestioninputValue, qnAPairAr
             "createdAt": new Date()
         }
 
-        qnAPairArrRecentRef.current=qnAPairArrRecent;
+        qnAPairArrRecentRef.current = qnAPairArrRecent;
         setqnAPairArrRecent((prevItems) => [...prevItems, questionBox]);
-        
+
 
         const questionBody = {
             "service": "thread",
@@ -117,19 +115,39 @@ function ShowChatView(auth, questionInputValue, setquestioninputValue, qnAPairAr
                         {item.type === "AI" &&
                             <>
                                 <div className="answerRec">
+                                    <div className="max-w-[100%] overflow-x-auto flex">
+                                        <div class="bg-white w-[50px] h-[50px] rounded border-1 mr-3
+                                                    flex items-center justify-center shrink-0 border-gray-300">
+                                            출처
+                                        </div>
+                                        {
+                                            item.references != null && item.references != undefined &&
+                                            item.references.map(reference => (
+                                                <>
+                                                    <a title={reference.title} class="bg-white w-[150px] h-[50px] rounded border-1 border-gray-200 mr-3 cursor-pointer
+                                                    !text-inherit !no-underline !hover:text-inherit !active:text-inherit !visited:text-inherit"
+                                                        href={reference.url} target="_blank" rel="noopener noreferrer"
+                                                    >
+                                                        <div className="w-[100%] flex flex-row">
+                                                            <div className="mr-1">
+                                                                [{reference.referenceNum}]
+                                                            </div>
+                                                            <div className="w-[90%] truncate">
+                                                                {reference.title}
+                                                            </div>
+                                                        </div>
+                                                        <div className="w-[90%] truncate text-gray-500 text-sm">
+                                                                {reference.url}
+                                                            </div>
 
-                                    {
-                                        item.references != null && item.references != undefined &&
-                                        item.references.map(reference => (
-                                            <>
-                                                <div>
-                                                    Title : {reference.title}  <a href={reference.url} target="_blank" rel="noopener noreferrer">[{reference.referenceNum}]</a>  <br />
-                                                </div>
-                                            </>
-                                        )
+                                                    </a>
 
-                                        )
-                                    }
+                                                </>
+                                            )
+
+                                            )
+                                        }
+                                    </div>
                                     <ReactMarkdown>{item.content}</ReactMarkdown>
                                 </div>
                             </>
@@ -211,7 +229,7 @@ function ShowChatView(auth, questionInputValue, setquestioninputValue, qnAPairAr
 
 
 
-    </div>
+    </div >
 }
 
 

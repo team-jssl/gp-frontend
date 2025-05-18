@@ -1,5 +1,5 @@
 import React from "react";
-import link_icon from "../../assets/link_icon.png";
+import link_icon from "../../../assets/link_icon.png";
 import { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
 

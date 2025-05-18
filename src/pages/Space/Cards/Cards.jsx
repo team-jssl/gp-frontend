@@ -17,7 +17,7 @@ function Cards(props) {
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-sm overflow-hidden border border-gray-100 h-full flex flex-col">
+    <div className="bg-white rounded-lg shadow-md overflow-hidden border border-gray-100 h-full flex flex-col">
       {/* 카드 헤더 - 제목과 케밥 메뉴 */}
       <div className="flex justify-between items-center pt-2 pl-3 pb-2">
         {isEditing ? (

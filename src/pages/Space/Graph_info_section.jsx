@@ -38,6 +38,26 @@ function Graph_info_section({ leftWidth }) {
     createdAt: "2025-02-01T12:00:00+09:00",
   });
 
+  // 요약 표시 여부 상태
+  const [showSummary, setShowSummary] = useState(false);
+
+  // 요약 내용 상태
+  const [summary, setSummary] = useState({
+    title: "요약",
+    items: [
+      "내부 IP와 외부 IP의 상호 변환",
+      "공인 IP 절약, 보안 강화, 네트워크 유연성 제공",
+      "라우터, 방화벽 등 네트워크 경계 장비에서 작동",
+    ],
+  });
+
+  // 요약 생성/재생성 함수
+  const handleGenerateSummary = () => {
+    // 실제로는 여기서 API 호출 등을 통해 요약을 생성할 수 있음
+    console.log("요약 생성/재생성 버튼 클릭됨");
+    setShowSummary(true);
+  };
+
   let axiosInstance = useSelector((state) => {
     return state.axiosInstance;
   });
@@ -86,8 +106,10 @@ function Graph_info_section({ leftWidth }) {
           </div>
           {/* 지식 카드 내용 컨테이너 */}
           <div className="flex-grow min-h-0 h-0 min-w-0 overflow-y-auto">
-            {/* 지식 카드 내용 컨테이너 */}
-            <div>
+            {/* 지식 카드 섹션 */}
+            <div className="flex flex-col justify-between h-full flex-grow min-h-0 min-w-0 overflow-y-auto">
+              
+              {/* 지식 카드 섹션 (위쪽) */}
               <div className="p-1 text-base break-words">
                 <ul className="list-disc list-inside space-y-2">
                   {hilinkContent.highlights.map((highlight) => (
@@ -106,6 +128,21 @@ function Graph_info_section({ leftWidth }) {
                   ))}
                 </ul>
               </div>
+
+              {/* 요약 섹션 (아래쪽) */}
+              {showSummary && (
+                <div className="bg-[#F2F7FF] rounded-md p-[20px] m-4">
+                  <div className="text-[16px] font-[600]">{summary.title}</div>
+                  <ul className="list-disc">
+                    {summary.items.map((item, index) => (
+                      <li key={index} className="text-[16px] font-[400]">
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              
             </div>
           </div>
 
@@ -113,10 +150,10 @@ function Graph_info_section({ leftWidth }) {
           <div className="flex gap-3 justify-end items-center p-3">
             <div
               className="w-28 h-8 border border-[#ABABAB] rounded-md flex justify-center items-center hover:bg-gray-100"
-              onClick={() => console.log("요약 생성 버튼 클릭됨")}
+              onClick={handleGenerateSummary}
             >
               <div className="text-[14px] font-[600] text-[#A6A6A6]">
-                요약 생성
+                {showSummary ? "요약 재생성" : "요약 생성"}
               </div>
             </div>
             <div

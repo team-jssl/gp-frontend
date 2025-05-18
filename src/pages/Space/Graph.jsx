@@ -78,6 +78,7 @@ function Graph() {
 
 
         {/* 하이링크 섹션 */}
+        <Graph_info_section leftWidth={leftWidth}></Graph_info_section>
         {/* <Graph_hilink_section leftWidth={leftWidth} hilinks={hilinks} hilinkContent={hilinkContent} setHilinkContent={setHilinkContent}/> */}
         
       </div>

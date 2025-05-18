@@ -15,7 +15,7 @@ function Space() {
         data-section="Main content area"
       >
         <div
-          className="flex-1 p-4 flex flex-col gap-3 overflow-y-auto "
+          className="flex-1 p-3 flex flex-col gap-3 overflow-y-auto "
           data-section="content flex area"
         >
           <div className="h-10 ">

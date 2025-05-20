@@ -87,33 +87,31 @@ function Test() {
 
   useEffect(() => {
     if (!socket) return;
-  socket.onmessage = (event) => {
-    console.log("받은 메시지:", event.data);
-    const response = JSON.parse(event.data); // 서버 응답을 JSON으로 변환
-    // 응답 처리 로직 추가
-    if(response.event == "chat-response")
-    {
-      
-      setChatting((prevItems) => [...prevItems, response.data.partialContent])
+    socket.onmessage = (event) => {
+      console.log("받은 메시지:", event.data);
+      const response = JSON.parse(event.data); // 서버 응답을 JSON으로 변환
+      // 응답 처리 로직 추가
+      if (response.event == "chat-response") {
+
+        setChatting((prevItems) => [...prevItems, response.data.partialContent])
 
 
-    }
-    if(response.event == "chat-info")
-    {
+      }
+      if (response.event == "chat-info") {
 
 
-    }
+      }
 
-  };
+    };
 
-},[socket]);
+  }, [socket]);
 
   const ShowChat = (Chatting) => {
 
     console.log(Chatting);
     return <div>
-      {Chatting.map( (item,i) => {
-        return <p key = {i} >{item}</p>
+      {Chatting.map((item, i) => {
+        return <p key={i} >{item}</p>
       })}
     </div>
 
@@ -179,7 +177,7 @@ function Test() {
 
     };*/
 
-    
+
 
     socket.onclose = () => {
       setSocket(null);
@@ -302,10 +300,24 @@ function Test() {
       <button onClick={() => { TestWebSocketClose(socket, axiosInstance) }}>웹소켓 닫기 테스트</button>
 
       <button onClick={() => { }}>웹소켓 테스트</button>
-      <button onClick={() => {console.log(auth.user?.access_token) }}>토큰보기</button>
+      <button onClick={() => { console.log(auth.user?.access_token) }}>토큰보기</button>
       <div>
         {ShowChat(Chatting)}
       </div>
+
+      <button onClick={() => {
+        const spaceId= "00271f15-2e81-41fa-b77e-de7d6f9a8f8b";
+        const title="NAT(Network Address Transiation)";
+        const cardBody = {
+          "spaceId": spaceId,
+          "title": title
+        }
+
+        axiosInstance.post("/cards", cardBody).then((result) => { console.log(result.data) }).catch((e) => { console.log(e) });
+      }}>card 생성 테스트</button>
+
+
+
     </>
   );
 }

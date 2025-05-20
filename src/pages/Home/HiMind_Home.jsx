@@ -1,32 +1,64 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Sidebar from "./Sidebar";
 import Querybar from "./Querybar";
 import Today_Content from "./Today_Content";
 import Recent_Content from "./Recent_Content";
 import After_Login from "../../After_Login";
 
+import createAxiosInstance from "../../API/createAxiosInstance";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "react-oidc-context";
 
 export default function HiMind_Home() {
-    const navigate = useNavigate();
+
+  const auth = useAuth();
+  const navigate = useNavigate();
+
+  const [spaceArr, setSpaceArr] = useState([]);
+
+  useEffect(() => {
+    const fetchHomeData = async () => {
+      const axiosInstance = createAxiosInstance(auth);
+
+      /* 1) space 데이터 로드 */
+      const result1 = await axiosInstance.get("/spaces").then((result) => {
+        setSpaceArr(result.data);
+      });
+
+      /* 2) recentcards 데이터 로드 */
+
+      /* 3) 최근 thread 데이터 로드*/
+    }
+
+
+
+
+    fetchHomeData()
+  }, [auth])
+
+
+
   return (
     <div className="flex min-w-screen max-h-screen bg-gray-100">
       {/* Sidebar - Red outlined area */}
-      <Sidebar></Sidebar>
-      <button onClick={()=>{navigate("/access");}}>Go to Access</button>
+      <Sidebar
+        spaceArr={spaceArr}
+        navigate={navigate}
+      ></Sidebar>
+      <button onClick={() => { navigate("/access"); }}>Go to Access</button>
 
       {/* Main content - Blue outlined areas */}
       <div className="flex-1 flex flex-col min-h-screen">
         {/* Content area */}
         <div className="flex-1 p-4 flex gap-3 overflow-y-auto">
-          <div 
-          className="flex-1 overflow-y-auto flex justify-center" 
-          style={{
-            scrollbarWidth: 'none',
-             msOverflowStyle: 'none',
+          <div
+            className="flex-1 overflow-y-auto flex justify-center"
+            style={{
+              scrollbarWidth: 'none',
+              msOverflowStyle: 'none',
             }}
           >
-            
+
             <Recent_Content></Recent_Content>
           </div>
 

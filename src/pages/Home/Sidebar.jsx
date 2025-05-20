@@ -1,4 +1,4 @@
-function Querybar() {
+function Sidebar(props) {
   return (
     <div className="w-64 min-h-screen bg-white shadow-md flex flex-col">
       {/* Logo */}
@@ -25,7 +25,16 @@ function Querybar() {
         <div className="mt-1 p-2 flex items-center hover:bg-gray-100 rounded cursor-pointer">
           <div>🤖딥러닝</div>
         </div>
+
+        {props.spaceArr.map(item => {
+          return <div className="mt-2 p-2 flex items-center hover:bg-gray-100 rounded cursor-pointer"
+            onClick={() => { props.navigate(`/threadview/${item.spaceId}`) }}>
+            <div>{item.title}</div>
+          </div>
+        })}
       </div>
+
+
 
       {/* User section - bottom of sidebar */}
       <div className="mt-auto p-4 flex items-center gap-[18px]">
@@ -52,4 +61,4 @@ function Querybar() {
   );
 }
 
-export default Querybar;
+export default Sidebar;

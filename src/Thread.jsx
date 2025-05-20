@@ -17,22 +17,22 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 
 import * as data from "./data";
-import { height, width } from "@fortawesome/free-solid-svg-icons/fa0";
 
 import ShowChatView from "./components_ysh/Thread_chatview"
 import ShowHiLinkView from "./components_ysh/Thread_hilinkview/Show_HilinkView"
 
-import vis from 'vis';
 
 import createAxiosInstance from "./API/createAxiosInstance.jsx";
 
 import { useAuth } from "react-oidc-context";
 
-import axios from "axios";
-
 import { motion } from "framer-motion";
 
+import Card_Modal from "./components_ysh/Thread_hilinkview/Card_Modal";
+
 import Study_Card from "./pages/Home/Study_Card.jsx";
+
+
 
 // spaceId : b66aed52-9cb0-4e51-8587-1b295a026a44
 
@@ -52,7 +52,7 @@ function Thread() {
   const auth = useAuth();
   const navigate = useNavigate();
   console.log(auth);
-  console.log(auth.user?.access_token);
+  //console.log(auth.user?.access_token);
   const { space_id } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const thread_id = searchParams.get("threadId");
@@ -71,7 +71,7 @@ function Thread() {
   // 홈 화면 쿼리바를 통해서 넘어온 질문 내용_2025/3/10 추가
   const location = useLocation();
   const initialChat = location.state?.initialChat;
-  console.log(initialChat); // state로 받은 값 출력
+  //console.log(initialChat); // state로 받은 값 출력
 
 
   ///// 너비 관련 컨트롤
@@ -115,6 +115,22 @@ function Thread() {
   }
 
 
+  // Card 관련
+  const [isCardModalOpen, setIsCardModalOpen] = useState(false);
+  const cardId = useRef("");
+
+  // CardModal
+  const [cardModal,setCardModal] = useState(
+    {
+      title: "",
+      aiSummary: "",
+      cardlinks: []
+    }
+  );
+
+  const [isCardTitleEditting,setIsCardTitleEditting] = useState(false)
+  const [newCardTitle, setNewCardTitle] = useState("");
+
 
   //**************       useEffect들       ****************/
 
@@ -130,7 +146,7 @@ function Thread() {
       }
     }
 
-    console.log(socket);
+    //console.log(socket);
 
     socket.send(JSON.stringify(joinBody));
   }
@@ -148,24 +164,45 @@ function Thread() {
 
         /* 2) spaceName 가져오기 */
         const result1 = await axiosInstance.get("/spaces").then((result) => {
-          setSpaceArr(result.data); console.log(result.data);
+          setSpaceArr(result.data); //console.log(result.data);
           // setSpaceArr의 결과가 바로 반영되지 않으므로, 일단result.data.find(...) 로 함-
           setSpaceNameNow(result.data.find((element) => element.spaceId === space_id).title)
-          console.log(result.data.find((element) => element.spaceId === space_id));
-          console.log(space_id);
+          //console.log(result.data.find((element) => element.spaceId === space_id));
+          //console.log(space_id);
 
           if (space_id != spaceId) setSpaceId(space_id);
         });
 
-        /* 3) threadArr 가져올 수 있는지 확인하여, (가져올 수 있다면)가져오기*/
+
+        /* 3) space_id에 대응하는 thread들 불러오기 */
+        const result2 = await axiosInstance.get(`/threads?spaceId=${space_id}`).then((result) => {
+          setThreadArr(result.data);
+          setModifiedThread(({ modifying: false, modifyId: 0 }))
+          const changedThreadName = result.data.find((element) => element.threadId === thread_id)?.title
+          if (changedThreadName == undefined) {
+            setThreadNameNow("미지정");
+          }
+          else {
+            setThreadNameNow(changedThreadName)
+          }
+        }).catch((e) => { console.log(e) });
+
+
+        /* 4) cards 가져오기   */
+        const result3 = await axiosInstance.get(`/cards?spaceId=${space_id}`).then((result) => {
+          console.log(result.data);
+          setCards(result.data);
+        }).catch((e) => { console.log(e); setCards([]);});
+
+        /* 5) threadArr 가져올 수 있는지 확인하여, (가져올 수 있다면)가져오기*/
 
         // thread_id가 있는지 없는지 확인하여,
         // 1) 없다면 나가고 2) 있다면 데이터 가져오기
         if (thread_id == null) return;
         console.log("getSpaceNameAndThreadsArr 테스트")
-        const result2 = await axiosInstance.get(`/threads/${thread_id}/chats`).then((result) => {
+        const result4 = await axiosInstance.get(`/threads/${thread_id}/chats`).then((result) => {
 
-          console.log(result);
+          //console.log(result);
           setqnAPairArr(result.data.reverse())  // 일단 내가 임의로 뒤집음.
 
         });
@@ -173,7 +210,6 @@ function Thread() {
         //  if (thread_id != null) setThreadId(thread_id);
         //  console.log(thread_id)
         //}
-
 
         /* 웹소켓 처리 */
         const socket_ = new WebSocket("wss://ws-dev.gp.jssl.kr/", ["access_token", auth.user?.access_token])
@@ -203,28 +239,24 @@ function Thread() {
   }, [auth, space_id, searchParams]);
 
 
+
+  
+
+
   useEffect(() => {
     qnAPairArrRecentRef.current = qnAPairArrRecent;
   }, [qnAPairArrRecent])
 
   // (초기) space_id에 대응하는 thread들 불러오기
   useEffect(() => {
-    console.log("space_id에 대응하는 thread들 불러오기")
     const axiosInstance = createAxiosInstance(auth);
-    console.log(space_id);
-    axiosInstance.get(`/threads?spaceId=${space_id}`).then((result) => {
-      setThreadArr(result.data);
-      setModifiedThread(({ modifying: false, modifyId: 0 }))
-      const changedThreadName = result.data.find((element) => element.threadId === thread_id)?.title
-      console.log(changedThreadName);
-      if (changedThreadName == undefined) {
-        setThreadNameNow("미지정");
-      }
-      else {
-        setThreadNameNow(changedThreadName)
-      }
-    }).catch((e) => { console.log(e) });
+
+
+
+
   }, [spaceId, searchParams])
+
+  // space가 바뀔 때 card내용 갱신
 
 
   // 통신을 통해 얻는 대화 내용들은 Recent에 담기
@@ -235,12 +267,12 @@ function Thread() {
     // response가 chat-response일 때의 동작.
     const showAIChat = (response) => {
 
-      console.log(qnAPairArrRecent.length == 0);
+      //console.log(qnAPairArrRecent.length == 0);
       if (qnAPairArrRecent.length != 0) {
-        console.log(qnAPairArrRecent[qnAPairArrRecent.length - 1].type === "USER");
-        console.log(qnAPairArrRecent[qnAPairArrRecent.length - 1].chatId != response.data.chatId);
-        console.log(qnAPairArrRecent[qnAPairArrRecent.length - 1].chatId);
-        console.log(response.data.chatId);
+        //console.log(qnAPairArrRecent[qnAPairArrRecent.length - 1].type === "USER");
+        //console.log(qnAPairArrRecent[qnAPairArrRecent.length - 1].chatId != response.data.chatId);
+        //console.log(qnAPairArrRecent[qnAPairArrRecent.length - 1].chatId);
+        //console.log(response.data.chatId);
       }
 
       if (qnAPairArrRecent.length == 0 || qnAPairArrRecent[qnAPairArrRecent.length - 1].type === "USER"
@@ -257,10 +289,10 @@ function Thread() {
           type: "AI"
         }
 
-        console.log(newChat);
+        //console.log(newChat);
         qnAPairArrRecentRef.current = [...qnAPairArrRecentRef.current, newChat];
         setqnAPairArrRecent(() => [...qnAPairArrRecentRef.current, newChat])
-        console.log(qnAPairArrRecentRef.current)
+        //console.log(qnAPairArrRecentRef.current)
       }
 
       // if : 받은 애의 chatId가 바로 위의 배열과 같다면
@@ -285,7 +317,7 @@ function Thread() {
       const response = JSON.parse(event.data); // 서버 응답을 JSON으로 변환
       // 응답 처리 로직 추가
 
-      console.log(response)
+      //console.log(response)
 
       // 0) Join
       if (response.event == "join") {
@@ -296,7 +328,7 @@ function Thread() {
 
       // 1) 챗 답장
       if (response.event == "chat-response") {
-        console.log(response.partialContent);
+        //console.log(response.partialContent);
 
         showAIChat(response)
       }
@@ -305,13 +337,13 @@ function Thread() {
       if (response.event == "chat-info") {
         // 원래대로라면 chatId 확인해서 넣어야 하지만, 아직 프론트 미반영이므로 최근 AI챗에 넣도록 함.
         // (나중에 수정해야 함.)
-        console.log(qnAPairArrRecentRef.current);
+        //console.log(qnAPairArrRecentRef.current);
 
         const qnAPairArrCopied = [...qnAPairArrRecentRef.current];
         //qnAPairArrCopied[qnAPairArrCopied.length - 1].content += response.data.partialContent;
 
-        console.log(qnAPairArrCopied);
-        console.log(response.data);
+        //console.log(qnAPairArrCopied);
+        //console.log(response.data);
 
         qnAPairArrCopied[qnAPairArrCopied.length - 1].references = response.data.references;
         setqnAPairArrRecent(qnAPairArrCopied);
@@ -394,7 +426,7 @@ function Thread() {
                 />
               </svg>
             </div>
-            <div className="text-[#000] text-[20px] font-[400]">{auth.isAuthenticated==true && auth.user.profile.name}</div>
+            <div className="text-[#000] text-[20px] font-[400]">{auth.isAuthenticated == true && auth.user.profile.name}</div>
           </div>
         </div>
       </motion.div>
@@ -404,7 +436,7 @@ function Thread() {
 
           <div className="w-1/2 h-[5vh] flex items-center justify-start">
             <div className="h-[90%] ml-4 mr-4  rounded flex items-center justify-center text-center min-w-[150px] max-w-[300px] px-3  border select-none cursor-default text-gray-600 truncate overflow-hidden whitespace-nowrap">
-                {spaceNameNow}
+              {spaceNameNow}
             </div>
             <button className="bg-transparent pl-[30px] min-w-[150px] max-w-[500px] h-[90%] ml-4 mr-4 rounded flex items-center justify-center text-center truncate overflow-hidden whitespace-nowrap " data-bs-toggle="dropdown" aria-expanded="false" style={{ fontWeight: 'bold' }}>
               {threadNameNow}
@@ -451,13 +483,13 @@ function Thread() {
 
                 <div className="w-full h-[80%] flex flex-col items-start">
 
-                  {cards.map((cards, idx) => (
+                  {cards.map((card, idx) => (
                     <div className="w-full bg-white p-[21px] rounded-lg flex-col ">
                       <div className="text-[20px] text-[#000] font-[700] mb-[20px] break-words whitespace-normal">
-                        {cards.title}
+                        {card.title}
                       </div>
                       <ul className="list-disc text-[14px] text-[#000] font-[400] break-words whitespace-normal">
-                        {cards.cardlinks.map((link, idx) => (
+                        {card.cardlinks.map((link, idx) => (
                           <li key={idx}>{link.content}</li>
                         ))}
                       </ul>
@@ -466,7 +498,15 @@ function Thread() {
                         <button className="px-4 py-1 border border-gray-300 rounded text-gray-500 text-sm">
                           요약 생성
                         </button>
-                        <button className="px-4 py-1 border border-gray-300 rounded text-gray-500 text-sm">
+                        <button className="px-4 py-1 border border-gray-300 rounded text-gray-500 text-sm"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            cardId.current= card.cardId;
+                            console.log(cardId.current);
+
+                            setIsCardModalOpen(true); // 모달 열기
+                          }}
+                        >
                           수정
                         </button>
                       </div>
@@ -496,113 +536,28 @@ function Thread() {
 
       </div >
 
+      {isCardModalOpen && (
+        <Card_Modal
+          closeModal={() => setIsCardModalOpen(false)}
+          cardId={cardId.current}
+          axiosInstance={createAxiosInstance(auth)}
+          cardModal={cardModal}
+          setCardModal={setCardModal}
+          isCardModalOpen={isCardModalOpen}
+          setCards={setCards}
+          cards = {cards}
+          isCardTitleEditting = {isCardTitleEditting}
+          setIsCardTitleEditting = {setIsCardTitleEditting}
+          newCardTitle = {newCardTitle}
+          setNewCardTitle = {setNewCardTitle}
+          space_id={space_id}
+        />
+      )}
+
+
     </div>
   );
 }
-
-
-function ShowGraphView() {
-
-  var container = useRef(null);
-
-  var nodes = new vis.DataSet([
-    { id: 1, label: "Node 1" },
-    { id: 2, label: "Node 2" },
-    { id: 3, label: "Node 3" },
-    { id: 4, label: "Node 4" },
-    { id: 5, label: "Node 5" },
-  ]);
-
-  // create an array with edges
-  var edges = new vis.DataSet([
-    { from: 1, to: 3 },
-    { from: 1, to: 2 },
-    { from: 2, to: 4 },
-    { from: 2, to: 5 },
-    { from: 3, to: 3 },
-  ]);
-
-  // create a network
-  var data = {
-    nodes: nodes,
-    edges: edges,
-  };
-  var options = {
-    autoResize: true,
-    height: '549px',
-    width: '500px',
-    interaction: { hover: true },
-    manipulation: {
-      enabled: true,
-      initiallyActive: true,
-      addNode: true,
-      addEdge: true,
-      editNode: undefined,
-      editEdge: true,
-      deleteNode: true,
-      deleteEdge: true,
-    }
-  }
-
-
-
-  useEffect(() => {
-    if (container.current) {
-      // vis.Network 생성
-      new vis.Network(container.current, data, options);
-    }
-  }, []);
-
-  return (
-    <>
-      <div className="graphView">
-        <div ref={container}></div>
-      </div>
-    </>
-  );
-}
-
-
-function ShowHiLinkModifyView(item) {
-  return <div className="hiLinkContents">
-    <div className="hiLinkHighlightRec">
-      <div className="hiLinkHighlightMeta">
-
-        <div>
-          <span style={{ fontWeight: "bold", backgroundColor: item.hilinkColor }}>하이라이트</span>
-        </div>
-
-        <button type="button" class="btn btn-secondary btn-circle"> <FontAwesomeIcon icon={faPlus} style={{ fontSize: '15px' }} />
-        </button>
-      </div>
-      <div className="hiLinkHighlightContents">
-
-        {item.highlights.map(oneHighlight => (
-          <>
-            <div>{oneHighlight.content}</div>
-            <button type="button" class="btn btn-secondary"> 삭제 </button>
-          </>
-        ))}
-
-      </div>
-    </div>
-    <div className="hiLinkAiSummaryRec">
-      <div className="hiLinkAiSummaryMeta">
-        <p><span style={{ fontWeight: "bold", backgroundColor: item.hilinkColor }}>Ai 요약</span></p>
-      </div>
-      <div className="hiLinkAiSummaryContent">{item.hilinkAiSummary}</div>
-
-    </div>
-    <div className="hiLinkUserSummaryRec">
-      <div className="hiLinkUserSummaryMeta">
-        <p><span style={{ fontWeight: "bold", backgroundColor: item.hilinkColor }}>메모</span></p>
-      </div>
-      <div className="hiLinkUserSummaryContent">{item.hilinkUserSummary}</div>
-    </div>
-  </div>
-}
-
-
 
 
 

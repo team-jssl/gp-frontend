@@ -1,7 +1,8 @@
 import Recent_Card from "./Recent_Card";
 import Thread_Card from "./Thread_Card";
 
-function Recent_Content() {
+function Recent_Content(props) {
+  //console.log(props);
   const recentCardsData = [
     {
       title: "네트워크",
@@ -98,14 +99,17 @@ function Recent_Content() {
           최근 스레드
         </div>
         <div className="flex flex-col gap-4">
-          {threadCardsData.map((card, idx) => (
-            <Thread_Card
-              key={idx}
-              title={card.title}
-              date={card.date}
-              content={card.content}
-            />
-          ))}
+          {/*threadRecents : createdAt, spaceId, threadId, title, updatedAt,
+            userRecentChat(chatId, content, creadtedAt, references, spaceId, threadId, type)*/}
+            {
+              props.threadRecentArr.map((card, idx) => (
+                <Thread_Card
+                  key={idx}
+                  card={card}
+                  navigate={props.navigate}
+                />
+              ))
+            }
         </div>
       </div>
     </div>

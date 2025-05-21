@@ -8,6 +8,7 @@ import After_Login from "../../After_Login";
 import createAxiosInstance from "../../API/createAxiosInstance";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "react-oidc-context";
+import Thread from "../../Thread";
 
 export default function HiMind_Home() {
 
@@ -15,10 +16,12 @@ export default function HiMind_Home() {
   const navigate = useNavigate();
 
   const [spaceArr, setSpaceArr] = useState([]);
+  const [threadRecentArr, SetThreadRecentArr] = useState([]);
 
   useEffect(() => {
     const fetchHomeData = async () => {
       const axiosInstance = createAxiosInstance(auth);
+      let threadRecents = [];
 
       /* 1) space 데이터 로드 */
       const result1 = await axiosInstance.get("/spaces").then((result) => {
@@ -28,6 +31,21 @@ export default function HiMind_Home() {
       /* 2) recentcards 데이터 로드 */
 
       /* 3) 최근 thread 데이터 로드*/
+      const result3 = await axiosInstance.get("/threads?count=3&sortBy=updatedAt").then((result) => {
+        threadRecents = result.data;
+        //console.log(threadRecents);
+      });
+
+      for (const thread of threadRecents) {
+        const result = await axiosInstance.get(`/threads/${thread.threadId}/chats`);
+        //console.log(result.data);
+        const userChat = result.data.filter(thrd => thrd.type === "USER");
+        thread.userRecentChat = userChat;
+      }
+
+      SetThreadRecentArr(threadRecents);
+      //threadRecents : createdAt, spaceId, threadId, title, updatedAt,
+      // userRecentChat(chatId, content, creadtedAt, references, spaceId, threadId, type)
     }
 
 
@@ -59,7 +77,10 @@ export default function HiMind_Home() {
             }}
           >
 
-            <Recent_Content></Recent_Content>
+            <Recent_Content
+              threadRecentArr={threadRecentArr}
+              navigate={navigate}
+            ></Recent_Content>
           </div>
 
           <Today_Content></Today_Content>

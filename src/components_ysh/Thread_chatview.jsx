@@ -98,11 +98,6 @@ function ShowChatView(auth, questionInputValue, setquestioninputValue, qnAPairAr
 
 
     };
-
-    console.log(qnAPairArr);
-    console.log(qnAPairArrRecent);
-
-
     return <div className="chatRec">
         <div className="chatView relative">
             <div className="emptyBoxOnChatViewRec">

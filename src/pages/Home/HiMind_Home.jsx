@@ -12,11 +12,19 @@ import Thread from "../../Thread";
 
 export default function HiMind_Home() {
 
+
+
+
   const auth = useAuth();
   const navigate = useNavigate();
 
   const [spaceArr, setSpaceArr] = useState([]);
-  const [threadRecentArr, SetThreadRecentArr] = useState([]);
+  const [threadRecentArr, setThreadRecentArr] = useState([]);
+
+  //Query용
+  const [questionContent, setQuestionContent] = useState("");
+
+  const [socket, setSocket] = useState();
 
   useEffect(() => {
     const fetchHomeData = async () => {
@@ -43,7 +51,7 @@ export default function HiMind_Home() {
         thread.userRecentChat = userChat;
       }
 
-      SetThreadRecentArr(threadRecents);
+      setThreadRecentArr(threadRecents);
       //threadRecents : createdAt, spaceId, threadId, title, updatedAt,
       // userRecentChat(chatId, content, creadtedAt, references, spaceId, threadId, type)
     }
@@ -86,7 +94,12 @@ export default function HiMind_Home() {
           <Today_Content></Today_Content>
         </div>
 
-        <Querybar></Querybar>
+        <Querybar
+          axiosInstance={createAxiosInstance(auth)}
+          questionContent={questionContent}
+          setQuestionContent={setQuestionContent}
+          navigate={navigate}
+        ></Querybar>
       </div>
     </div>
   );

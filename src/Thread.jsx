@@ -51,7 +51,7 @@ function Thread() {
 
   const auth = useAuth();
   const navigate = useNavigate();
-  console.log(auth);
+  //console.log(auth);
   //console.log(auth.user?.access_token);
   const { space_id } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -202,7 +202,7 @@ function Thread() {
         console.log("getSpaceNameAndThreadsArr 테스트")
         const result4 = await axiosInstance.get(`/threads/${thread_id}/chats`).then((result) => {
 
-          //console.log(result);
+          console.log(result);
           setqnAPairArr(result.data.reverse())  // 일단 내가 임의로 뒤집음.
 
         });
@@ -337,17 +337,9 @@ function Thread() {
       if (response.event == "chat-info") {
         // 원래대로라면 chatId 확인해서 넣어야 하지만, 아직 프론트 미반영이므로 최근 AI챗에 넣도록 함.
         // (나중에 수정해야 함.)
-        //console.log(qnAPairArrRecentRef.current);
-
         const qnAPairArrCopied = [...qnAPairArrRecentRef.current];
-        //qnAPairArrCopied[qnAPairArrCopied.length - 1].content += response.data.partialContent;
-
-        //console.log(qnAPairArrCopied);
-        //console.log(response.data);
-
         qnAPairArrCopied[qnAPairArrCopied.length - 1].references = response.data.references;
         setqnAPairArrRecent(qnAPairArrCopied);
-
       }
 
     };

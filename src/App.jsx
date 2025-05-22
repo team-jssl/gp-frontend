@@ -3,10 +3,10 @@ import Home from "./Home";
 import Thread from "./Thread";
 import ThreadBeta from "./Thread_beta";
 import ThreadTest from "./Thread_chat_test";
-import Graph from "./Graph";
+//import Graph from "./Graph";
 import Act2ForTest from "./Act2ForTest";
 import Test from "./Test";
-import Space from "./pages/Space/Space"
+import Space from "./pages/Space/Space";
 
 import axios from 'axios';
 import { useState } from 'react'
@@ -28,7 +28,7 @@ function App() {
       <Route path="/threadview_chat_test/:space_id" element={<ThreadTest />} />
       <Route path="/act2" element={<Act2ForTest />} />
       <Route path="/test" element={<Test />} />
-      <Route path="/graph/:space_id" element={<Graph />} />
+      {/* <Route path="/graph/:space_id" element={<Graph />} /> */}
       <Route path="/access" element={<After_Login />} />
     </Routes>
   </BrowserRouter>

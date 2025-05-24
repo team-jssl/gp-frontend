@@ -2,9 +2,9 @@ import Kebab from "./Cards_Kebab";
 import Cards_Info from "./Cards_Info";
 import { useState } from "react";
 
-function Cards({cardId, title, cardlinks, handleDelete, handleEdit} ) {
+function Cards({card, handleDelete, handleEdit} ) {
   const [isEditing, setIsEditing] = useState(false);
-  const [newTitle, setNewTitle] = useState(title);
+  const [newTitle, setNewTitle] = useState(card.title);
   const [isModalOpen, setIsModalOpen] = useState(false);
   
   // 제목 변경 핸들러
@@ -14,7 +14,7 @@ function Cards({cardId, title, cardlinks, handleDelete, handleEdit} ) {
 
   // 제목 저장 핸들러
   const saveNewTitle = () => {
-    handleEdit(cardId, newTitle);
+    handleEdit(card.cardId, newTitle);
     setIsEditing(false);
   };
 
@@ -48,11 +48,11 @@ function Cards({cardId, title, cardlinks, handleDelete, handleEdit} ) {
             autoFocus
           />
         ) : (
-          <div className="font-[700] text-[16px]">{title}</div>
+          <div className="font-[700] text-[16px]">{card.title}</div>
         )}
         <div onClick={(e) => e.stopPropagation()}>
           <Kebab
-            cardId={cardId}
+            cardId={card.cardId}
             handleDelete={handleDelete}
             setIsEditing={setIsEditing}
           />
@@ -65,7 +65,7 @@ function Cards({cardId, title, cardlinks, handleDelete, handleEdit} ) {
         style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
       >
         <ul className="text-[15px] font-[400] list-disc list-inside">
-          {cardlinks.map((cardlink, index) => (
+          {card.cardlinks.map((cardlink, index) => (
             <li key={index} className="text-gray-700">
               {cardlink}
             </li>
@@ -82,9 +82,10 @@ function Cards({cardId, title, cardlinks, handleDelete, handleEdit} ) {
       {isModalOpen && (
         <Cards_Info
           card={{
-            title: title,
-            items: cardlinks,
+            title: card.title,
+            items: card.cardlinks,
           }}
+          cardId={card.cardId}
           closeModal={closeModal}
         />
       )}

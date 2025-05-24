@@ -14,7 +14,7 @@ function Cards({cardId, title, cardlinks, handleDelete, handleEdit} ) {
 
   // 제목 저장 핸들러
   const saveNewTitle = () => {
-    props.handleEdit(cardId, newTitle);
+    handleEdit(cardId, newTitle);
     setIsEditing(false);
   };
 
@@ -52,7 +52,7 @@ function Cards({cardId, title, cardlinks, handleDelete, handleEdit} ) {
         )}
         <div onClick={(e) => e.stopPropagation()}>
           <Kebab
-            itemId={cardId}
+            cardId={cardId}
             handleDelete={handleDelete}
             setIsEditing={setIsEditing}
           />

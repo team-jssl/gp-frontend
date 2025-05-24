@@ -3,7 +3,8 @@ import { useState } from "react";
 import Cards_delete_modal from "./Cards_delete_modal";
 import { useSelector } from "react-redux";
 
-function Cards_Kebab(props) {
+function Cards_Kebab({cardId, handleDelete, setIsEditing }) {
+
   let [dropdownOpen, setDropdownOpen] = useState(false);
   let [isModalOpen, setIsModalOpen] = useState(false); // 모달 상태 추가
 
@@ -57,7 +58,7 @@ function Cards_Kebab(props) {
               //onClick={()=>{axiosInstance.get("/threads").then((result) => {console.log(result.data);}).catch((e) => {console.log(e);});}}
               onClick={(event) => {
                 event.stopPropagation();
-                props.setIsEditing(true); // 제목 편집 모드 활성화
+                setIsEditing(true); // 제목 편집 모드 활성화
                 setDropdownOpen(false);
               }}
             >
@@ -101,8 +102,8 @@ function Cards_Kebab(props) {
       {isModalOpen && (
         <Cards_delete_modal
           closeModal={() => setIsModalOpen(false)}
-          handleDelete={props.handleDelete}
-          itemId={props.itemId}
+          handleDelete={handleDelete}
+          cardId={cardId}
         />
       )}
     </div>

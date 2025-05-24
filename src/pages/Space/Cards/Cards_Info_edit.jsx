@@ -1,6 +1,7 @@
 import React from "react";
 import link_icon from "../../../assets/link_icon.png";
 import { useState } from "react";
+import { useSelector } from "react-redux";
 
 function Cards_Info_edit({
   card,
@@ -9,6 +10,7 @@ function Cards_Info_edit({
   closeModal,
   exitEditMode,
 }) {
+  const axiosInstance = useSelector((state) => state.axiosInstance);
 
   const handleDeleteReference = (indexToDelete) => {
     const newReferences = references.filter((_, idx) => idx !== indexToDelete);

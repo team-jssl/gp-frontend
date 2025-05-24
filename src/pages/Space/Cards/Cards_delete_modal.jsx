@@ -1,6 +1,6 @@
-function Cards_delete_modal({ closeModal, handleDelete, itemId }) {
+function Cards_delete_modal({ closeModal, handleDelete, cardId }) {
   const handleDeleteClick = () => {
-    handleDelete(itemId); // 전달된 `onConfirm` 함수 호출
+    handleDelete(cardId); // 전달된 `onConfirm` 함수 호출
     closeModal(); // 모달 닫기
   };
     return (

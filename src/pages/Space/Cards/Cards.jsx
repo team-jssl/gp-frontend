@@ -83,6 +83,7 @@ function Cards({card, handleDelete, handleEdit} ) {
         <Cards_Info
           card={card}
           closeModal={closeModal}
+          handleDelete={handleDelete}
         />
       )}
     </div>

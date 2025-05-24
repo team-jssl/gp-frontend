@@ -54,8 +54,6 @@ function Cards_Content() {
             <div key={idx} className="h-[250px]">
               <Cards
                 card={card}
-                cardId={card.cardId}
-                title={card.title}
                 cardlinks={card.cardlinks}
                 handleDelete={handleDeleteCard}
                 handleEdit={handleEditCard}

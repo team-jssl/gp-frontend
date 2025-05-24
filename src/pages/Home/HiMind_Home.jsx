@@ -1,25 +1,89 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Sidebar from "./Sidebar";
 import Querybar from "./Querybar";
 import Today_Content from "./Today_Content";
 import Recent_Content from "./Recent_Content";
 import After_Login from "../../After_Login";
 
+import createAxiosInstance from "../../API/createAxiosInstance";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "react-oidc-context";
+import Thread from "../../Thread";
 
 export default function HiMind_Home() {
+
+
+
+
+
+  const auth = useAuth();
   const navigate = useNavigate();
+
+  const [spaceArr, setSpaceArr] = useState([]);
+  const [threadRecentArr, setThreadRecentArr] = useState([]);
+
+  //Query용
+  const [questionContent, setQuestionContent] = useState("");
+
+  const [socket, setSocket] = useState();
+
+  useEffect(() => {
+    const fetchHomeData = async () => {
+      const axiosInstance = createAxiosInstance(auth);
+      let threadRecents = [];
+
+      /* 1) space 데이터 로드 */
+      const result1 = await axiosInstance.get("/spaces").then((result) => {
+        setSpaceArr(result.data);
+      });
+
+      /* 2) recentcards 데이터 로드 */
+
+      /* 3) 최근 thread 데이터 로드*/
+      const result3 = await axiosInstance.get("/threads?count=3&sortBy=updatedAt").then((result) => {
+        threadRecents = result.data;
+        //console.log(threadRecents);
+      });
+
+      for (const thread of threadRecents) {
+        const result = await axiosInstance.get(`/threads/${thread.threadId}/chats`);
+        //console.log(result.data);
+        const userChat = result.data.filter(thrd => thrd.type === "USER");
+        thread.userRecentChat = userChat;
+      }
+
+      /*const chatPromises = threadRecents.map(async (thread) => {
+  const result = await axiosInstance.get(`/threads/${thread.threadId}/chats`);
+  const userChat = result.data.filter(thrd => thrd.type === "USER");
+  thread.userRecentChat = userChat;
+});
+
+// 모든 요청이 끝날 때까지 기다림
+await Promise.all(chatPromises);*/
+
+
+
+      setThreadRecentArr(threadRecents);
+      //threadRecents : createdAt, spaceId, threadId, title, updatedAt,
+      // userRecentChat(chatId, content, creadtedAt, references, spaceId, threadId, type)
+    }
+
+
+
+
+    fetchHomeData()
+  }, [auth])
+
+
+
   return (
     <div className="flex min-w-screen max-h-screen bg-gray-100">
       {/* Sidebar - Red outlined area */}
-      <Sidebar></Sidebar>
-      <button
-        onClick={() => {
-          navigate("/access");
-        }}
-      >
-        Go to Access
-      </button>
+      <Sidebar
+        spaceArr={spaceArr}
+        navigate={navigate}
+      ></Sidebar>
+      <button onClick={() => { navigate("/access"); }}>Go to Access</button>
 
       {/* 스페이스뷰 작업을 위한 임시 네비게이트 */}
       <button
@@ -39,17 +103,26 @@ export default function HiMind_Home() {
           <div
             className="flex-1 overflow-y-auto flex justify-center"
             style={{
-              scrollbarWidth: "none",
-              msOverflowStyle: "none",
+              scrollbarWidth: 'none',
+              msOverflowStyle: 'none',
             }}
           >
-            <Recent_Content></Recent_Content>
+
+            <Recent_Content
+              threadRecentArr={threadRecentArr}
+              navigate={navigate}
+            ></Recent_Content>
           </div>
 
           <Today_Content></Today_Content>
         </div>
 
-        <Querybar></Querybar>
+        <Querybar
+          axiosInstance={createAxiosInstance(auth)}
+          questionContent={questionContent}
+          setQuestionContent={setQuestionContent}
+          navigate={navigate}
+        ></Querybar>
       </div>
     </div>
   );

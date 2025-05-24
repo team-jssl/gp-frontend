@@ -54,7 +54,7 @@ function PostNewSpace(axiosInstance, spaceName) {
 function PostNewThread(axiosInstance, spaceId, initialChat) {
   const threadBody =
   {
-    "spaceId": `${spaceId}`,
+    //"spaceId": `${spaceId}`,
     "_initialChat": `${initialChat}`
   }
 
@@ -74,7 +74,7 @@ function Test() {
   const auth = useAuth();
   const axiosInstance = createAxiosInstance(auth);
 
-  const spaceId = "9149af56-9f36-4341-9338-7b38b229e45f";
+  const spaceId = "00271f15-2e81-41fa-b77e-de7d6f9a8f8b";
 
   //const socketRef = useState(null);
   const [socket, setSocket] = useState();
@@ -87,33 +87,31 @@ function Test() {
 
   useEffect(() => {
     if (!socket) return;
-  socket.onmessage = (event) => {
-    console.log("받은 메시지:", event.data);
-    const response = JSON.parse(event.data); // 서버 응답을 JSON으로 변환
-    // 응답 처리 로직 추가
-    if(response.event == "chat-response")
-    {
-      
-      setChatting((prevItems) => [...prevItems, response.data.partialContent])
+    socket.onmessage = (event) => {
+      console.log("받은 메시지:", event.data);
+      const response = JSON.parse(event.data); // 서버 응답을 JSON으로 변환
+      // 응답 처리 로직 추가
+      if (response.event == "chat-response") {
+
+        setChatting((prevItems) => [...prevItems, response.data.partialContent])
 
 
-    }
-    if(response.event == "chat-info")
-    {
+      }
+      if (response.event == "chat-info") {
 
 
-    }
+      }
 
-  };
+    };
 
-},[socket]);
+  }, [socket]);
 
   const ShowChat = (Chatting) => {
 
     console.log(Chatting);
     return <div>
-      {Chatting.map( (item,i) => {
-        return <p key = {i} >{item}</p>
+      {Chatting.map((item, i) => {
+        return <p key={i} >{item}</p>
       })}
     </div>
 
@@ -131,11 +129,11 @@ function Test() {
   }
 
   const PostThreads = (axiosInstance) => {
-    PostNewThread(axiosInstance, "9149af56-9f36-4341-9338-7b38b229e45f", "반환하는 내용을 '스레드1'로 해줘");
-    PostNewThread(axiosInstance, "9149af56-9f36-4341-9338-7b38b229e45f", "반환하는 내용을 '스레드2'로 해줘");
-    PostNewThread(axiosInstance, "9149af56-9f36-4341-9338-7b38b229e45f", "반환하는 내용을 '스레드3'로 해줘");
-    PostNewThread(axiosInstance, "9149af56-9f36-4341-9338-7b38b229e45f", "반환하는 내용을 '스레드4'로 해줘");
-    PostNewThread(axiosInstance, "9149af56-9f36-4341-9338-7b38b229e45f", "반환하는 내용을 '스레드5'로 해줘");
+    PostNewThread(axiosInstance, spaceId, "12345");
+    PostNewThread(axiosInstance, spaceId, "67890");
+    PostNewThread(axiosInstance, spaceId, "abcde");
+    PostNewThread(axiosInstance, spaceId, "fghij");
+    PostNewThread(axiosInstance, spaceId, "klmno");
   }
 
   const PostHilinks = (axiosInstance) => {
@@ -179,7 +177,7 @@ function Test() {
 
     };*/
 
-    
+
 
     socket.onclose = () => {
       setSocket(null);
@@ -302,10 +300,37 @@ function Test() {
       <button onClick={() => { TestWebSocketClose(socket, axiosInstance) }}>웹소켓 닫기 테스트</button>
 
       <button onClick={() => { }}>웹소켓 테스트</button>
-      <button onClick={() => {console.log(auth.user?.access_token) }}>토큰보기</button>
+      <button onClick={() => { console.log(auth.user?.access_token) }}>토큰보기</button>
       <div>
         {ShowChat(Chatting)}
       </div>
+
+      <button onClick={() => {
+        const spaceId= "df5f846d-1d60-4969-85e4-6ccc28419f6f";
+        const title="NAT(Network Address Transiation)";
+        const cardBody = {
+          "spaceId": spaceId,
+          "title": title
+        }
+
+        axiosInstance.post("/cards", cardBody).then((result) => { console.log(result.data) }).catch((e) => { console.log(e) });
+      }}>card 생성 테스트</button>
+
+      <button onClick={()=>{
+        const cardId= 'bd2363e8-d402-4665-a209-2467cf348278';
+        const content=Math.floor(10000 + Math.random() * 90000).toString;
+        const Body = {
+          "chatId": "a814b603-40d9-43df-9569-8c2b7c4e5320",
+          "content": "ddddddddddddddddddddddd"
+        }
+
+        axiosInstance.post(`/cards/${cardId}/cardlinks`, Body).then((result) =>
+          { console.log(result.data) }).catch((e) => { console.log(e) });
+
+      }}></button>
+
+
+
     </>
   );
 }

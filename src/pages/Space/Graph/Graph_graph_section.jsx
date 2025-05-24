@@ -3,7 +3,7 @@ import vis from "vis";
 import { Network } from "vis-network";
 import { DataSet } from "vis-data";
 import { React, useEffect, useRef, useState } from "react";
-import folderIcon from "../assets/folder.png";
+import folderIcon from "../../../assets/folder.png";
 
 function Graph_graph_section(props) {
   const [activeButton, setActiveButton] = useState(null);
@@ -160,8 +160,8 @@ function Graph_graph_section(props) {
 
         // 새 노드 입력 상자 위치 설정
         setNewNodeInputPosition({
-          top: domPosition.y + 90,
-          left: domPosition.x - 10,
+          top: domPosition.y + 130,
+          left: domPosition.x + 200,
         });
 
         // 새 노드 생성 모드 활성화 및 위치 저장
@@ -180,8 +180,8 @@ function Graph_graph_section(props) {
 
           // 모달 위치 설정
           setDeleteModalPosition({
-            top: canvasPosition.y - 30, // 노드 위에 위치하도록 조정
-            left: canvasPosition.x - 125, // 중앙에 위치하도록 조정
+            top: canvasPosition.y + 50, // 노드 위에 위치하도록 조정
+            left: canvasPosition.x + 125, // 중앙에 위치하도록 조정
           });
 
           // 삭제할 노드 ID 저장 및 모달 표시
@@ -253,7 +253,7 @@ function Graph_graph_section(props) {
 
   return (
     <div
-      className="bg-blue-200 min-w-xl p-2"
+      className="bg-blue-200 p-2"
       style={{ width: `${props.leftWidth}%`, height: "100%" }}
     >
       <div
@@ -401,8 +401,8 @@ function Graph_graph_section(props) {
           <div
             style={{
               position: "absolute",
-              top: inputPosition.top,
-              left: inputPosition.left,
+              top: inputPosition.top + 30,
+              left: inputPosition.left + 200,
               zIndex: 10,
               background: "#FFFFFF",
               padding: "8px",

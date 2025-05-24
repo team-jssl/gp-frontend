@@ -1,0 +1,56 @@
+import Querybar from "../Home/Querybar";
+import Sidebar from "../Home/Sidebar";
+import Tabs from "./Tabs";
+import Space_Header from "./Space_Header";
+
+import { useEffect, useState } from "react";
+import { useNavigate, useLocation, useParams } from "react-router-dom";
+import { useAuth } from "react-oidc-context";
+import { useDispatch } from "react-redux";
+import createAxiosInstance from "../../API/createAxiosInstance.jsx";
+import { setAxiosInstance } from "../../store.js";
+
+function Space() {
+  const auth = useAuth();
+  const axiosInstance = createAxiosInstance(auth);
+  let dispatch = useDispatch();
+  dispatch(setAxiosInstance(axiosInstance));
+
+  // 파라미터에서 space_id 받아옴
+  const { space_id } = useParams();
+  //console.log(space_id);
+
+  // space_title 받아옴 
+  // -> 지금은 하드 코딩된거라 추후에 홈화면측에서 타이틀도 같이 넘겨줄 것
+  const location = useLocation();
+  const space_title = location.state?.title;
+  //console.log(space_title);
+
+  
+
+  return (
+    <div className="flex min-w-screen max-h-screen bg-gray-100">
+      <Sidebar></Sidebar>
+
+      <div
+        className="flex-1 flex flex-col min-h-screen"
+        data-section="Main content area"
+      >
+        <div
+          className="flex-1 p-3 flex flex-col gap-3 overflow-y-auto "
+          data-section="content flex area"
+        >
+          <div className="h-10 ">
+            <Space_Header space_title={space_title}></Space_Header>
+          </div>
+          <div className="flex-1">
+            <Tabs></Tabs>
+          </div>
+        </div>
+        <Querybar></Querybar>
+      </div>
+    </div>
+  );
+}
+
+export default Space;

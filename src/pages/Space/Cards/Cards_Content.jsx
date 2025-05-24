@@ -53,9 +53,9 @@ function Cards_Content() {
           {cards.map((card, idx) => (
             <div key={idx} className="h-[250px]">
               <Cards
-                itemId={card.cardId}
+                cardId={card.cardId}
                 title={card.title}
-                items={card.cardlinks}
+                cardlinks={card.cardlinks}
                 handleDelete={handleDeleteCard}
                 handleEdit={handleEditCard}
               />

@@ -2,9 +2,9 @@ import Kebab from "./Cards_Kebab";
 import Cards_Info from "./Cards_Info";
 import { useState } from "react";
 
-function Cards(props) {
+function Cards({cardId, title, cardlinks, handleDelete, handleEdit} ) {
   const [isEditing, setIsEditing] = useState(false);
-  const [newTitle, setNewTitle] = useState(props.title);
+  const [newTitle, setNewTitle] = useState(title);
   const [isModalOpen, setIsModalOpen] = useState(false);
   
   // 제목 변경 핸들러
@@ -14,7 +14,7 @@ function Cards(props) {
 
   // 제목 저장 핸들러
   const saveNewTitle = () => {
-    props.handleEdit(props.itemId, newTitle);
+    props.handleEdit(cardId, newTitle);
     setIsEditing(false);
   };
 
@@ -48,12 +48,12 @@ function Cards(props) {
             autoFocus
           />
         ) : (
-          <div className="font-[700] text-[16px]">{props.title}</div>
+          <div className="font-[700] text-[16px]">{title}</div>
         )}
         <div onClick={(e) => e.stopPropagation()}>
           <Kebab
-            itemId={props.itemId}
-            handleDelete={props.handleDelete}
+            itemId={cardId}
+            handleDelete={handleDelete}
             setIsEditing={setIsEditing}
           />
         </div>
@@ -65,9 +65,9 @@ function Cards(props) {
         style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
       >
         <ul className="text-[15px] font-[400] list-disc list-inside">
-          {props.items.map((item, index) => (
+          {cardlinks.map((cardlink, index) => (
             <li key={index} className="text-gray-700">
-              {item}
+              {cardlink}
             </li>
           ))}
         </ul>
@@ -82,8 +82,8 @@ function Cards(props) {
       {isModalOpen && (
         <Cards_Info
           card={{
-            title: props.title,
-            items: props.items,
+            title: title,
+            items: cardlinks,
           }}
           closeModal={closeModal}
         />

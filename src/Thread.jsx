@@ -189,7 +189,7 @@ function Thread() {
 
 
         /* 4) cards 가져오기   */
-        const result3 = await axiosInstance.get(`/cards?spaceId=${space_id}`).then((result) => {
+        const result3 = await axiosInstance.get(`/cards/by-space?spaceId=${space_id}`).then((result) => {
           console.log(result.data);
           setCards(result.data);
         }).catch((e) => { console.log(e); setCards([]);});

@@ -19,6 +19,19 @@ function Cards_Content() {
       .catch((e) => {
         console.log(e);
       });
+
+    //   테스트용 지식링크
+    // axiosInstance
+    //   .post(`/cards/20aaa306-2c93-4ba5-8b80-0e18ddd93e4b/cardlinks`, {
+    //     chatId: null,
+    //     content: "test1",
+    //   })
+    //   .then((result) => {
+    //     console.log(result.data);
+    //   })
+    //   .catch((e) => {
+    //     console.log(e);
+    //   });
   }, []);
 
   const handleDeleteCard = (cardId) => {

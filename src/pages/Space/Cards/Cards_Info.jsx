@@ -11,6 +11,7 @@ function Cards_Info({ card, closeModal, handleDelete }) {
   const [isEditMode, setIsEditMode] = useState(false);
   const [references, setReferences] = useState(card.cardlinks); // 상태로 관리
   let [isModalOpen, setIsModalOpen] = useState(false); // 모달 상태 추가
+  let [aiSummary, setAiSummary] = useState(card.aiSummary);
 
   if (isEditMode) {
     return (
@@ -89,7 +90,7 @@ function Cards_Info({ card, closeModal, handleDelete }) {
                 <li className="flex items-start">
                   <span className="text-black mr-3">•</span>
                   <span className="text-black text-[16px] font-[400]">
-                    {card.aiSummary}
+                    {aiSummary}
                   </span>
                 </li>
               </ul>
@@ -120,11 +121,12 @@ function Cards_Info({ card, closeModal, handleDelete }) {
           {/* 모달 푸터 */}
           <div className="flex justify-between ">
             <div className="flex w-[120px] h-[30px] px-[20px] justify-center items-center border-[1px] border-[#D10000] rounded-[8px]">
-              <div className="text-[14px] text-[#D10000] font-[600] "
-              onClick={(event) => {
-                event.stopPropagation();
-                setIsModalOpen(true); // 모달 열기
-              }}
+              <div
+                className="text-[14px] text-[#D10000] font-[600] "
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setIsModalOpen(true); // 모달 열기
+                }}
               >
                 카드 삭제
               </div>
@@ -132,7 +134,18 @@ function Cards_Info({ card, closeModal, handleDelete }) {
 
             <div className="flex gap-[10px]">
               {/* 요약 재생성 버튼 */}
-              <div className="flex w-[120px] h-[30px] px-[20px] justify-center items-center border-[1px] border-[#ABABAB] rounded-[8px] ">
+              <div
+                className="flex w-[120px] h-[30px] px-[20px] justify-center items-center border-[1px] border-[#ABABAB] rounded-[8px] "
+                // 403 에러 떠서 주석처리
+                // onClick={() => {
+                //   axiosInstance
+                //     .put(`/cards/${card.cardId}/aiSummary`, { _update: true })
+                //     .then((response) => {
+                //       setAiSummary(response.data.aiSummary);
+                //     })
+                //     .catch((e) => console.log(e));
+                // }}
+              >
                 <div className="text-[14px] text-[#A6A6A6] hover:text-gray-600 font-[600] ">
                   요약 재생성
                 </div>

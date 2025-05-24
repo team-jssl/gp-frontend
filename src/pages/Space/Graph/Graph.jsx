@@ -6,52 +6,87 @@ import { useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 
 function Graph() {
-  // let axiosInstance = useSelector((state) => { return state.axiosInstance;});
-  // const { space_id } = useParams(); // url에서 space_id 가져옴
-
-  let [spaces, setSpaces] = useState([]);
-  let [hilinks, setHilinks] = useState([]);
-  let [hilinkContent, setHilinkContent] = useState([]);
+  const { space_id } = useParams();
+  const axiosInstance = useSelector((state) => state.axiosInstance);
 
   const [leftWidth, setLeftWidth] = useState(50); // 왼쪽 패널 너비 (%)
   const isResizing = useRef(false);
 
-  const handleMouseDown = () => {
-    isResizing.current = true;
+  const [graph, setGraph] = useState([]);
+
+  const patchGraph = {
+    graphId: "07f598f2-3d81-448e-ab3f-b757dddae383",
+    spaceId: "139b4fec-a707-43cd-ac3e-34fa69274912",
+    items: [
+      {
+        type: "group",
+        name: "Layer3: Network",
+        items: [
+          {
+            type: "group",
+            name: "IP",
+            items: [
+              {
+                type: "card",
+                name: "NAT",
+                cardId: "08932cde-fe85-49ed-b31a-8cf5aacc7f06",
+              },
+              {
+                type: "card",
+                name: "사설 IP",
+                cardId: "c880bc55-e293-41fd-b79b-cadf21d762ef",
+              },
+              {
+                type: "card",
+                name: "공인 IP",
+                cardId: "dd6b4306-d11a-46f8-bb03-4cdac862b33e",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        type: "group",
+        name: "Layer4: Transport",
+        items: [
+          {
+            type: "card",
+            name: "UDP",
+            cardId: "847d6260-768c-46ab-bc03-d123683c87b1",
+          },
+          {
+            type: "card",
+            name: "TCP",
+            cardId: "d3759fae-8036-4fdd-8e78-fa7075f6e20e",
+          },
+        ],
+      },
+    ],
   };
 
-  // useEffect(() => {
-  //     axiosInstance
-  //       .get("/spaces")
-  //       .then((result) => {
-  //         setSpaces(result.data);
-  //       })
-  //       .catch((e) => {
-  //         console.log(e);
-  //       });
-  //   }, []);
-
+  // 카드 작업할 때 쓰자
   //   useEffect(() => {
-  //     if (!space_id) return; // space_id가 없을 때는 실행 안함
-    
-  //     axiosInstance
-  //       .get(`/hilinks?spaceId=${space_id}`)
-  //       .then((result) => {
-  //         console.log(result.data);
-  //         setHilinks(result.data);
-  //         if (result.data.length === 0) {
-  //           setHilinkContent(""); // 하이링크가 없으면 내용도 초기화
-  //         }
-  //       })
-  //       .catch((e) => {
-  //         if (e.response && e.response.status === 404) {
-  //           setHilinks([]); // 404이면 빈 배열로 설정
-  //           setHilinkContent(""); // 하이링크가 없으므로 내용도 초기화
-  //         } else {
-  //           console.log(e);
-  //         }
-  //       });
-  //   }, [space_id]);  // space_id가 변경될 때만 실행
+  //   axiosInstance
+  //     .get(`/cards/by-space?spaceId=${space_id}`)
+  //     .then((result) => {
+  //       console.log(result.data);
+  //     })
+  //     .catch((e) => {
+  //       console.log(e);
+  //     });
+  // }, []);
+
+  // useEffect(() => {
+  //   axiosInstance
+  //     .get(`/graphs?spaceId=${space_id}`)
+  //     .then((result) => {
+  //       setGraph(result.data);
+  //       console.log(result.data);
+  //     })
+  //     .catch((e) => {
+  //       console.log(e);
+  //     });
+  // }, []);
 
   const handleMouseMove = (e) => {
     if (!isResizing.current) return;
@@ -64,9 +99,7 @@ function Graph() {
   };
 
   return (
-    <div
-      className="grid grid-rows-[1fr] h-full bg-gray-50"
-    >
+    <div className="grid grid-rows-[1fr] h-full bg-gray-50">
       <div
         className="flex flex-grow"
         id="body"
@@ -76,11 +109,8 @@ function Graph() {
         {/* 그래프 섹션 */}
         <Graph_graph_section leftWidth={leftWidth} />
 
-
         {/* 하이링크 섹션 */}
         <Graph_info_section leftWidth={leftWidth}></Graph_info_section>
-        {/* <Graph_hilink_section leftWidth={leftWidth} hilinks={hilinks} hilinkContent={hilinkContent} setHilinkContent={setHilinkContent}/> */}
-        
       </div>
     </div>
   );

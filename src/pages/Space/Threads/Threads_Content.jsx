@@ -34,6 +34,7 @@ function Threads_Content() {
             <Thread_Card
               key={idx}
               threadId = {thread.threadId}
+              spaceId = {thread.spaceId}
               title={thread.title}
               date={thread.updatedAt}
               content={thread.title}

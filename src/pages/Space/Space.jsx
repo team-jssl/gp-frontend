@@ -12,6 +12,7 @@ import { setAxiosInstance } from "../../store.js";
 
 function Space() {
   const auth = useAuth();
+  const navigate = useNavigate();
   const axiosInstance = createAxiosInstance(auth);
   let dispatch = useDispatch();
   dispatch(setAxiosInstance(axiosInstance));
@@ -20,17 +21,28 @@ function Space() {
   const { space_id } = useParams();
   //console.log(space_id);
 
-  // space_title 받아옴 
+  // space_title 받아옴
   // -> 지금은 하드 코딩된거라 추후에 홈화면측에서 타이틀도 같이 넘겨줄 것
   const location = useLocation();
   const space_title = location.state?.title;
   //console.log(space_title);
 
-  
+  const [spaceArr, setSpaceArr] = useState([]);
+  useEffect(() => {
+      axiosInstance
+        .get("/spaces")
+        .then((result) => {
+          setSpaceArr(result.data);
+          console.log(result.data);
+        })
+        .catch((e) => {
+          console.log(e);
+        });
+    }, []);
 
   return (
     <div className="flex min-w-screen max-h-screen bg-gray-100">
-      <Sidebar></Sidebar>
+      <Sidebar spaceArr={spaceArr} navigate={navigate}></Sidebar>
 
       <div
         className="flex-1 flex flex-col min-h-screen"

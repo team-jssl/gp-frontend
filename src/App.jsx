@@ -22,7 +22,7 @@ function App() {
     <BrowserRouter>
     <Routes>
       <Route path="/" element={<Home />} />
-      <Route path="/space" element={<Space/>} ></Route>
+      <Route path="/space/:space_id" element={<Space/>} ></Route>
       <Route path="/threadview_beta" element={<ThreadBeta />} />
       <Route path="/threadview/:space_id" element={<Thread />} />
       <Route path="/threadview_chat_test/:space_id" element={<ThreadTest />} />

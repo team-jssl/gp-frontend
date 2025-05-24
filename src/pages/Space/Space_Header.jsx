@@ -1,11 +1,11 @@
 import React from "react";
 
-function Space_Header() {
+function Space_Header({space_title}) {
   return (
     <div className="w-full flex justify-between items-center px-3 ">
       {/* 스페이스 라벨 */}
       <div className="border border-neutral-800 rounded px-[16px] py-[5px] text-[16px] text-[#666] font-[600]">
-        💻 네트워크
+        💻 {space_title}
       </div>
 
       {/* 버튼 */}

@@ -2,16 +2,18 @@ import React from "react";
 import link_icon from "../../../assets/link_icon.png";
 import Cards_Info_edit from "./Cards_Info_edit";
 import { useState } from "react";
+import { useSelector } from "react-redux";
 
-function Cards_Info({ card, closeModal }) {
+function Cards_Info({ card, cardId, closeModal }) {
+  const axiosInstance = useSelector((state) => state.axiosInstance);
   const [isEditMode, setIsEditMode] = useState(false);
-  const [references, setReferences] = useState(card.items); // 상태로 관리
+  const [references, setReferences] = useState(card.cardlinks); // 상태로 관리
 
   if (isEditMode) {
     return (
       <Cards_Info_edit
         card={card}
-        references = {references}
+        references={references}
         setReferences={setReferences}
         closeModal={closeModal}
         exitEditMode={() => setIsEditMode(false)}
@@ -29,8 +31,9 @@ function Cards_Info({ card, closeModal }) {
 
       {/* 모달 창 */}
       <div className="fixed inset-0 z-50 flex items-center justify-center">
-        <div className="bg-white p-[30px] flex flex-col justify-between gap-[18px] rounded-lg shadow-xl max-w-2xl w-full max-h-[60vh] h-full overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
+        <div
+          className="bg-white p-[30px] flex flex-col justify-between gap-[18px] rounded-lg shadow-xl max-w-2xl w-full max-h-[60vh] h-full overflow-hidden"
+          onClick={(e) => e.stopPropagation()}
         >
           <div className="flex flex-col gap-[18px] ">
             {/* 모달 헤더 */}
@@ -80,14 +83,12 @@ function Cards_Info({ card, closeModal }) {
                 </div>
               </div>
               <ul>
-                {card.items.map((item, index) => (
-                  <li key={index} className="flex items-start">
-                    <span className="text-black mr-3">•</span>
-                    <span className="text-black text-[16px] font-[400]">
-                      {item}
-                    </span>
-                  </li>
-                ))}
+                <li className="flex items-start">
+                  <span className="text-black mr-3">•</span>
+                  <span className="text-black text-[16px] font-[400]">
+                    {card.aiSummary}
+                  </span>
+                </li>
               </ul>
             </div>
 
@@ -104,7 +105,7 @@ function Cards_Info({ card, closeModal }) {
                         className="w-4 h-4"
                       />
                       <span className="text-black text-[16px] font-[400]">
-                        {reference}
+                        {reference.content}
                       </span>
                     </span>
                   </li>
@@ -130,8 +131,9 @@ function Cards_Info({ card, closeModal }) {
               </div>
 
               {/* 수정 버튼 */}
-              <div className="flex w-[120px] h-[30px] px-[20px] justify-center items-center border-[1px] border-[#ABABAB] rounded-[8px]"
-              onClick={() => setIsEditMode(true)}
+              <div
+                className="flex w-[120px] h-[30px] px-[20px] justify-center items-center border-[1px] border-[#ABABAB] rounded-[8px]"
+                onClick={() => setIsEditMode(true)}
               >
                 <div className="text-[14px] text-[#A6A6A6] hover:text-gray-600 font-[600]">
                   수정

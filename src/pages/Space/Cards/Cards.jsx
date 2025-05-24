@@ -81,11 +81,7 @@ function Cards({card, handleDelete, handleEdit} ) {
       {/* 모달 */}
       {isModalOpen && (
         <Cards_Info
-          card={{
-            title: card.title,
-            items: card.cardlinks,
-          }}
-          cardId={card.cardId}
+          card={card}
           closeModal={closeModal}
         />
       )}

@@ -22,28 +22,28 @@ function Cards_Content() {
   }, []);
 
   const handleDeleteCard = (cardId) => {
-    // axiosInstance
-    //   .delete(`/spaces/${spaceId}`)
-    //   .then(() => {
-    //     setSpaces((prevSpaces) =>
-    //       prevSpaces.filter((space) => space.spaceId !== spaceId)
-    //     );
-    //   })
-    //   .catch((e) => console.log(e));
+    axiosInstance
+      .delete(`/cards/${cardId}`)
+      .then(() => {
+        setCards((prevCards) =>
+          prevCards.filter((card) => card.cardId !== cardId)
+        );
+      })
+      .catch((e) => console.log(e));
   };
 
   const handleEditCard = (cardId, newTitle) => {
-    // const patchData = { title: newTitle };
-    // axiosInstance
-    //   .patch(`/spaces/${spaceId}`, patchData)
-    //   .then(() => {
-    //     setSpaces((prevSpaces) =>
-    //       prevSpaces.map((space) =>
-    //         space.spaceId === spaceId ? { ...space, title: newTitle } : space
-    //       )
-    //     );
-    //   })
-    //   .catch((e) => console.log(e));
+    const patchData = { title: newTitle };
+    axiosInstance
+      .patch(`/cards/${cardId}`, patchData)
+      .then(() => {
+        setCards((prevCards) =>
+          prevCards.map((card) =>
+            card.cardId === cardId ? { ...card, title: newTitle } : card
+          )
+        );
+      })
+      .catch((e) => console.log(e));
   };
 
   return (

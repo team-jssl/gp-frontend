@@ -51,6 +51,17 @@ export default function HiMind_Home() {
         thread.userRecentChat = userChat;
       }
 
+      /*const chatPromises = threadRecents.map(async (thread) => {
+  const result = await axiosInstance.get(`/threads/${thread.threadId}/chats`);
+  const userChat = result.data.filter(thrd => thrd.type === "USER");
+  thread.userRecentChat = userChat;
+});
+
+// 모든 요청이 끝날 때까지 기다림
+await Promise.all(chatPromises);*/
+
+
+
       setThreadRecentArr(threadRecents);
       //threadRecents : createdAt, spaceId, threadId, title, updatedAt,
       // userRecentChat(chatId, content, creadtedAt, references, spaceId, threadId, type)

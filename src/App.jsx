@@ -1,11 +1,11 @@
 import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
 import Home from "./Home";
-import Thread from "./Thread";
-import ThreadBeta from "./Thread_beta";
-import ThreadTest from "./Thread_chat_test";
+import Thread from "./components_ysh/Thread";
+import ThreadBeta from "./components_ysh/etc_ysh/Thread_beta";
+import ThreadTest from "./components_ysh/etc_ysh/Thread_chat_test";
 //import Graph from "./Graph";
 import Act2ForTest from "./Act2ForTest";
-import Test from "./Test";
+import Test from "./components_ysh/etc_ysh/Test";
 import Space from "./pages/Space/Space";
 
 import axios from 'axios';

@@ -16,21 +16,21 @@ import { faCaretDown } from '@fortawesome/free-solid-svg-icons';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 
-import * as data from "./data";
+import * as data from "../data.jsx";
 
-import ShowChatView from "./components_ysh/Thread_chatview"
-import ShowHiLinkView from "./components_ysh/Thread_hilinkview/Show_HilinkView"
+import ShowChatView from "./Thread_chatview.jsx"
+import ShowHiLinkView from "./Thread_hilinkview/Show_HilinkView.jsx"
 
 
-import createAxiosInstance from "./API/createAxiosInstance.jsx";
+import createAxiosInstance from "../API/createAxiosInstance.jsx";
 
 import { useAuth } from "react-oidc-context";
 
 import { motion } from "framer-motion";
 
-import Card_Modal from "./components_ysh/Thread_hilinkview/Card_Modal";
+import Card_Modal from "./Thread_hilinkview/Card_Modal.jsx";
 
-import Study_Card from "./pages/Home/Study_Card.jsx";
+import Study_Card from "../pages/Home/Study_Card.jsx";
 
 
 
@@ -95,7 +95,7 @@ function Thread() {
   const [modifiedThread, setModifiedThread] = useState(({ modifying: false, ThreadId: 0 }));
   const ThreadNameinputRef = useRef(null);
 
-
+  const srollRef = useRef(null);
 
 
 
@@ -497,6 +497,7 @@ function Thread() {
               socket={socket}
               setSocket={setSocket}
               thread_id={thread_id}
+              ref = {srollRef}
             ></ShowChatView>
             <div className="adjustBar"> </div>
 

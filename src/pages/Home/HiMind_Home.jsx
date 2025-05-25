@@ -8,7 +8,7 @@ import After_Login from "../../After_Login";
 import createAxiosInstance from "../../API/createAxiosInstance";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "react-oidc-context";
-import Thread from "../../Thread";
+import Thread from "../../components_ysh/Thread";
 
 export default function HiMind_Home() {
 

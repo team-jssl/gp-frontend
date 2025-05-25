@@ -75,7 +75,7 @@ function Graph() {
       .get(`/graphs?spaceId=${tempSpaceId}`)
       .then((result) => {
         console.log(result.data);
-        const parsed = parseGraphItems(result.data.items, null, [], [], { current: 1 }, space_title);
+        const parsed = parseGraphItems(result.data.items, null, [], [], { current: 1 }, space_title, space_id);
         setGraph(parsed);
         console.log(parsed);
       })

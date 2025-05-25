@@ -62,33 +62,6 @@ function Graph_info_section({ leftWidth }) {
     return state.axiosInstance;
   });
 
-  // 하이링크 목록이 변경될 때 hilinkContent 초기화
-  //   useEffect(() => {
-  //     if (hilinks.length === 0) {
-  //       setHilinkContent(""); // ✅ 초기화 (UI에서 사라지게)
-  //       setSelectedHilinkId(""); // ✅ 선택된 하이링크도 초기화
-  //     } else {
-  //       setSelectedHilinkId(hilinks[0].hilinkId); // ✅ 첫 번째 하이링크 선택
-  //     }
-  //   }, [hilinks]);
-
-  //   // 선택된 하이링크가 변경될 때 내용 로드
-  //   useEffect(() => {
-  //     if (selectedHilinkId) {
-  //       axiosInstance
-  //         .get(`/hilinks/${selectedHilinkId}`)
-  //         .then((result) => {
-  //           setHilinkContent(result.data);
-  //         })
-  //         .catch((e) => {
-  //           console.log(e);
-  //           setHilinkContent(""); // ✅ 요청 실패 시 초기화
-  //         });
-  //     } else {
-  //       setHilinkContent(""); // ✅ 선택된 게 없으면 초기화
-  //     }
-  //   }, [selectedHilinkId]);
-
   return (
     <div
       className="bg-green-200 flex-grow min-w-xl p-2"

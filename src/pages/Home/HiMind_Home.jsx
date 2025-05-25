@@ -88,8 +88,8 @@ export default function HiMind_Home() {
       {/* 스페이스뷰 작업을 위한 임시 네비게이트 */}
       <button
         onClick={() => {
-          navigate("/space/43479d53-292f-4ca9-9a00-8560ad077317", {
-            state: { title: "알파벳 문자" },
+          navigate("/space/df5f846d-1d60-4969-85e4-6ccc28419f6f", {
+            state: { title: "숫자 코드" },
           });
         }}
       >

@@ -29,10 +29,9 @@ function Graph_graph_section({ leftWidth, graph }) {
 
   // 🔄 그래프 데이터 반영
   useEffect(() => {
-    if (true) { // 오류 나서 length
-      nodes.current = new DataSet(graph.nodes);
-      edges.current = new DataSet(graph.edges);
-
+     nodes.current = new DataSet(graph.nodes);
+    edges.current = new DataSet(graph.edges);
+    if (nodes.current.get().length > 0 || edges.current.get().length > 0) {
       if (container.current) {
         networkRef.current = new Network(
           container.current,

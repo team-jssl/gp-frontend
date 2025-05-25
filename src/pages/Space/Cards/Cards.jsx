@@ -67,7 +67,7 @@ function Cards({card, handleDelete, handleEdit} ) {
         <ul className="text-[15px] font-[400] list-disc list-inside">
           {card.cardlinks.map((cardlink, index) => (
             <li key={index} className="text-gray-700">
-              {cardlink}
+              {cardlink.content}    {/*cardlink 자체가 object여서 화면 출력에 오류 있었음. (cardlink 하위항목 : cardlinkId, chatId, content)*/}
             </li>
           ))}
         </ul>

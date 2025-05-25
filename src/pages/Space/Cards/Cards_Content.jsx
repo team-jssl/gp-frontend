@@ -22,7 +22,7 @@ function Cards_Content() {
 
     //   테스트용 지식링크
     // axiosInstance
-    //   .post(`/cards/20aaa306-2c93-4ba5-8b80-0e18ddd93e4b/cardlinks`, {
+    //   .post(`/cards/dd6b4306-d11a-46f8-bb03-4cdac862b33e/cardlinks`, {
     //     chatId: null,
     //     content: "test1",
     //   })

@@ -16,6 +16,7 @@ function Cards_Info_edit({
   const [deletedIds, setDeletedIds] = useState([]);
 
   const handleDeleteReference = (indexToDelete) => {
+    const target = tempReferences[indexToDelete];
     const newReferences = tempReferences.filter(
       (_, idx) => idx !== indexToDelete
     );
@@ -92,7 +93,7 @@ function Cards_Info_edit({
             {/* 레퍼런스 내용 */}
             <div className="flex flex-col gap-[12px] overflow-y-auto max-h-[60vh] py-[10px]">
               <ul>
-                {references.map((reference, index) => (
+                {tempReferences.map((reference, index) => (
                   <li key={index} className="flex justify-between items-center">
                     {/* 왼쪽: 점 + 링크 + 텍스트 */}
                     <div className="flex items-center gap-2">

@@ -22,8 +22,26 @@ function Graph_graph_section({ leftWidth, graph }) {
   const container = useRef(null);
   const networkRef = useRef(null);
     // 더미데이터
-  const nodes  = useRef(initialNodes);
-  const edges = useRef(initialEdges);
+  // const nodes  = useRef(initialNodes);
+  // const edges = useRef(initialEdges);
+  const nodes = useRef(new DataSet([]));
+  const edges = useRef(new DataSet([]));
+
+  // 🔄 그래프 데이터 반영
+  useEffect(() => {
+    if (true) { // 오류 나서 length
+      nodes.current = new DataSet(graph.nodes);
+      edges.current = new DataSet(graph.edges);
+
+      if (container.current) {
+        networkRef.current = new Network(
+          container.current,
+          { nodes: nodes.current, edges: edges.current },
+          graphOptions
+        );
+      }
+    }
+  }, [graph]);
 
   // 버튼1: 추가
   const [isCreatingNode, setIsCreatingNode] = useState(false);

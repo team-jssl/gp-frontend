@@ -10,7 +10,7 @@ export function parseGraphItems(items, parentId = null, nodes = [], edges = [], 
       nodes.push({
         id: nodeId,
         label: item.name,
-        group: "hilink",
+        group: "card",
       });
     } else {
       nodeId = idMap.current++;  // 그룹은 계속 숫자 증가

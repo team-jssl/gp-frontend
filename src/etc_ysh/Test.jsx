@@ -11,7 +11,7 @@ import vis from 'vis';
 
 import { Network } from "vis-network";
 import { DataSet } from "vis-data";
-import createAxiosInstance from "./API/createAxiosInstance.jsx";
+import createAxiosInstance from "../API/createAxiosInstance.jsx";
 
 
 
@@ -318,7 +318,6 @@ function Test() {
 
       <button onClick={()=>{
         const cardId= 'bd2363e8-d402-4665-a209-2467cf348278';
-        const content=Math.floor(10000 + Math.random() * 90000).toString;
         const Body = {
           "chatId": "a814b603-40d9-43df-9569-8c2b7c4e5320",
           "content": "ddddddddddddddddddddddd"
@@ -328,6 +327,15 @@ function Test() {
           { console.log(result.data) }).catch((e) => { console.log(e) });
 
       }}></button>
+
+      <button onClick={()=>{
+        const cardId= 'bd2363e8-d402-4665-a209-2467cf348278';
+
+        axiosInstance.delete(`/cards/${cardId}/cardlinks/9ef9eebb-33be-43a1-845c-cb05c0719977`).then((result) =>
+          { console.log(result.data) }).catch((e) => { console.log(e) });}}
+        >
+
+      </button>
 
 
 

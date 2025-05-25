@@ -1,7 +1,7 @@
 import { DataSet } from "vis-data";
 import folderIcon from "../../../assets/folder.png";
 
-export function parseGraphItems(items, parentId = null, nodes = [], edges = [], idMap = { current: 1 }) {
+export function parseGraphItems(items, parentId = null, nodes = [], edges = [], idMap = { current: 1 }, space_title = "") {
   items.forEach((item) => {
     let nodeId;
 

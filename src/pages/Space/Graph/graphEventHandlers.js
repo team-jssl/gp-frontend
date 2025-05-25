@@ -43,7 +43,7 @@ export function handleClickRenameNode(params, network, setStateFns, nodes) {
     const canvasPosition = network.canvasToDOM(nodePosition);
 
     setSelectedNodeId(selectedNodeId);
-    setInputValue(nodes.get(selectedNodeId).label);
+    setInputValue(nodes.current.get(selectedNodeId).label);
     setInputPosition({
       top: canvasPosition.y + 70,
       left: canvasPosition.x - 30,

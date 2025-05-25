@@ -29,16 +29,32 @@ function Space() {
 
   const [spaceArr, setSpaceArr] = useState([]);
   useEffect(() => {
-      axiosInstance
-        .get("/spaces")
-        .then((result) => {
-          setSpaceArr(result.data);
-          console.log(result.data);
-        })
-        .catch((e) => {
-          console.log(e);
-        });
-    }, []);
+
+    const getInitialDataInSpaceView = async () => {
+      try {
+        console.log(auth);
+        console.log(space_id);
+        if (!auth || !space_id) return;
+        console.log("space_id 정보 새롭게 가져오기")
+
+        const axiosInstance = createAxiosInstance(auth);
+
+        console.log(axiosInstance);
+        axiosInstance.get("/spaces").then((result) => {
+            setSpaceArr(result.data);
+            console.log(result.data);
+          })
+          .catch((e) => {
+            console.log(e);
+          });
+
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+  getInitialDataInSpaceView();
+  }, [auth, space_id]);
 
   return (
     <div className="flex min-w-screen max-h-screen bg-gray-100">

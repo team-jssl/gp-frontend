@@ -445,7 +445,14 @@ function Thread() {
           </div>
 
           <div className="w-1/2 h-[5vh] flex justify-end items-center">
-            <button type="button" className="btn btn-secondary !mr-2 !ml-2" style={{ backgroundColor: '#3366CC', fontWeight: 'bold' }}>그래프 뷰로 이동</button>
+            <button type="button" className="btn btn-secondary !mr-2 !ml-2" style={{ backgroundColor: '#3366CC', fontWeight: 'bold' }}
+
+        onClick={() => {
+          navigate(`/space/${space_id}`, {
+            state: { title: spaceNameNow },
+          });
+        }}
+            >그래프 뷰로 이동</button>
           </div>
 
         </nav>

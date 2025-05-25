@@ -2,6 +2,7 @@ import Graph_toolbar from "./Graph_toolbar";
 import { Network } from "vis-network";
 import { DataSet } from "vis-data";
 import { useEffect, useRef, useState } from "react";
+import { useLocation, useParams } from "react-router-dom";
 
 import { parseGraphItems } from "./parseGraphItems";
 import graphOptions from "./graphOptions";
@@ -18,6 +19,7 @@ import Graph_DeleteConfirmModal from "./Graph_DeleteConfirmModal";
 import Graph_RenameNodeInput from "./Graph_RenameNodeInput";
 
 function Graph_graph_section({ leftWidth, graph }) {
+  const { space_id } = useParams();
   const [activeButton, setActiveButton] = useState(null);
   const container = useRef(null);
   const networkRef = useRef(null);
@@ -146,6 +148,7 @@ function Graph_graph_section({ leftWidth, graph }) {
           newNodePosition={newNodePosition}
           nodes={nodes.current}
           edges={edges.current}
+          rootNodeId={space_id}
         />
         )}
 

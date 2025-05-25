@@ -119,7 +119,7 @@ function Thread() {
   const [isCardModalOpen, setIsCardModalOpen] = useState(false);
   const cardId = useRef("");
 
-  const [intervalSpace,setIntervalSpace] = useState(null);
+  const [intervalSpace, setIntervalSpace] = useState(null);
   const intervalRef = useRef(null);
 
   // CardModal
@@ -249,7 +249,7 @@ function Thread() {
 
   useEffect(() => {
     const axiosInstance = createAxiosInstance(auth);
-    
+
     function fetchData() {
       axiosInstance.get(`/cards/by-space?spaceId=${intervalSpace}`).then((result) => {
         console.log(result.data);
@@ -483,8 +483,21 @@ function Thread() {
             }
 
             {/*Chat View*/}
-            {ShowChatView(auth, questionInputValue, setquestioninputValue, qnAPairArr, setqnAPairArr, qnAPairArrRecent, setqnAPairArrRecent, qnAPairArrRecentRef, socket, setSocket, thread_id)}
+            {/*ShowChatView(auth, questionInputValue, setquestioninputValue, qnAPairArr, setqnAPairArr, qnAPairArrRecent, setqnAPairArrRecent, qnAPairArrRecentRef, socket, setSocket, thread_id)*/}
 
+            <ShowChatView
+              auth={auth}
+              questionInputValue={questionInputValue}
+              setquestioninputValue={setquestioninputValue}
+              qnAPairArr={qnAPairArr}
+              setqnAPairArr={setqnAPairArr}
+              qnAPairArrRecent={qnAPairArrRecent}
+              setqnAPairArrRecent={setqnAPairArrRecent}
+              qnAPairArrRecentRef={qnAPairArrRecentRef}
+              socket={socket}
+              setSocket={setSocket}
+              thread_id={thread_id}
+            ></ShowChatView>
             <div className="adjustBar"> </div>
 
 
@@ -548,26 +561,28 @@ function Thread() {
 
       </div >
 
-      {isCardModalOpen && (
-        <Card_Modal
-          closeModal={() => setIsCardModalOpen(false)}
-          cardId={cardId.current}
-          axiosInstance={createAxiosInstance(auth)}
-          cardModal={cardModal}
-          setCardModal={setCardModal}
-          isCardModalOpen={isCardModalOpen}
-          setCards={setCards}
-          cards={cards}
-          isCardTitleEditting={isCardTitleEditting}
-          setIsCardTitleEditting={setIsCardTitleEditting}
-          newCardTitle={newCardTitle}
-          setNewCardTitle={setNewCardTitle}
-          space_id={space_id}
-        />
-      )}
+      {
+        isCardModalOpen && (
+          <Card_Modal
+            closeModal={() => setIsCardModalOpen(false)}
+            cardId={cardId.current}
+            axiosInstance={createAxiosInstance(auth)}
+            cardModal={cardModal}
+            setCardModal={setCardModal}
+            isCardModalOpen={isCardModalOpen}
+            setCards={setCards}
+            cards={cards}
+            isCardTitleEditting={isCardTitleEditting}
+            setIsCardTitleEditting={setIsCardTitleEditting}
+            newCardTitle={newCardTitle}
+            setNewCardTitle={setNewCardTitle}
+            space_id={space_id}
+          />
+        )
+      }
 
 
-    </div>
+    </div >
   );
 }
 

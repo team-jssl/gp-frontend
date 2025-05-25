@@ -1,9 +1,8 @@
 import React from "react";
-import { useState } from "react";
+import { useState, forwardRef } from "react";
 import ReactMarkdown from 'react-markdown';
 
-function ShowChatView(auth, questionInputValue, setquestioninputValue, qnAPairArr, setqnAArr, qnAPairArrRecent, setqnAPairArrRecent, qnAPairArrRecentRef, socket, setSocket, threadId) {
-
+const ShowChatView = forwardRef(function ShowChatView(props, ref) {
 
     // open이 아니면 열기
     const controlWebSocket = (auth, socket) => {
@@ -12,7 +11,7 @@ function ShowChatView(auth, questionInputValue, setquestioninputValue, qnAPairAr
 
             const socket_ = new WebSocket("wss://ws-dev.gp.jssl.kr/", ["access_token", auth.user?.access_token])
 
-            setSocket(socket_)
+            props.setSocket(socket_)
 
             TestWebSocketSendJoin(socket_)
 
@@ -28,7 +27,7 @@ function ShowChatView(auth, questionInputValue, setquestioninputValue, qnAPairAr
         };
 
         socket.onclose = () => {
-            setSocket(null);
+            props.setSocket(null);
             console.log("웹소켓 연결 종료");
         };
 
@@ -42,7 +41,7 @@ function ShowChatView(auth, questionInputValue, setquestioninputValue, qnAPairAr
             "service": "thread",
             "action": "join",
             "payload": {
-                "threadId": threadId
+                "threadId": props.threadId
             }
         }
 
@@ -54,15 +53,15 @@ function ShowChatView(auth, questionInputValue, setquestioninputValue, qnAPairAr
     }
 
     const handleInputChange = (e) => {
-        setquestioninputValue(e.target.value);
+        props.setquestioninputValue(e.target.value);
     };
 
     const handleSendButtonClick = () => {
 
-        addQnAPair(questionInputValue);
+        addQnAPair(props.questionInputValue);
 
 
-        setquestioninputValue("");
+        props.setquestioninputValue("");
     };
 
 
@@ -71,29 +70,29 @@ function ShowChatView(auth, questionInputValue, setquestioninputValue, qnAPairAr
         if (input.trim() === '') return
 
         // socket 닫혀있을 때 엶
-        controlWebSocket(auth, socket);
+        controlWebSocket(props.auth, props.socket);
 
         const questionBox = {
             "chatId": "empty",
-            "threadId": threadId,
+            "threadId": props.threadId,
             "type": "USER",
             "content": input,
             "createdAt": new Date()
         }
 
-        qnAPairArrRecentRef.current = qnAPairArrRecent;
-        setqnAPairArrRecent((prevItems) => [...prevItems, questionBox]);
+        props.qnAPairArrRecentRef.current = props.qnAPairArrRecent;
+        props.setqnAPairArrRecent((prevItems) => [...prevItems, questionBox]);
 
 
         const questionBody = {
             "service": "thread",
             "action": "new-chat",
             "payload": {
-                "threadId": threadId,
+                "threadId": props.threadId,
                 "content": input
             }
         }
-        socket.send(JSON.stringify(questionBody));
+        props.socket.send(JSON.stringify(questionBody));
 
 
 
@@ -105,7 +104,7 @@ function ShowChatView(auth, questionInputValue, setquestioninputValue, qnAPairAr
             </div>
             <div className="chatViewRec">
 
-                {qnAPairArr.map(item => (
+                {props.qnAPairArr.map(item => (
                     <>
                         {item.type === "AI" &&
                             <>
@@ -165,7 +164,7 @@ function ShowChatView(auth, questionInputValue, setquestioninputValue, qnAPairAr
 
                 ))}
 
-                {Array.isArray(qnAPairArrRecent) && qnAPairArrRecent.map(item => (
+                {Array.isArray(props.qnAPairArrRecent) && props.qnAPairArrRecent.map(item => (
                     <>
                         {item.type === "AI" &&
                             <>
@@ -212,7 +211,7 @@ function ShowChatView(auth, questionInputValue, setquestioninputValue, qnAPairAr
                         type="text"
                         placeholder="AI에게 질문하여 새로운 지식 추가하기"
                         className="flex-1 outline-none text-[16px] chatInput"
-                        value={questionInputValue}
+                        value={props.questionInputValue}
                         onChange={handleInputChange}
                     />
                     <svg
@@ -255,7 +254,7 @@ function ShowChatView(auth, questionInputValue, setquestioninputValue, qnAPairAr
 
 
     </div >
-}
+})
 
 
 

@@ -20,6 +20,22 @@ const graphOptions = {
     width: 2,
   },
   groups: {
+    space: {
+      shape: "box",
+      borderWidth: 1,
+      margin: 15,
+      widthConstraint: {
+        minimum: 30,
+      },
+      shapeProperties: {
+        borderRadius: 10,
+      },
+      color: {
+        border: "white",
+        background: "#51B1FF",
+      },
+      font: { color: "#000000", size: 16 },
+    },
     folder: {
       shape: "image",
       size: 35,

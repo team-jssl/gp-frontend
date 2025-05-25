@@ -2,6 +2,7 @@ import Graph_toolbar from "./Graph_toolbar";
 import { Network } from "vis-network";
 import { DataSet } from "vis-data";
 import { useEffect, useRef, useState } from "react";
+import { useLocation, useParams } from "react-router-dom";
 
 import { parseGraphItems } from "./parseGraphItems";
 import graphOptions from "./graphOptions";
@@ -18,12 +19,30 @@ import Graph_DeleteConfirmModal from "./Graph_DeleteConfirmModal";
 import Graph_RenameNodeInput from "./Graph_RenameNodeInput";
 
 function Graph_graph_section({ leftWidth, graph }) {
+  const { space_id } = useParams();
   const [activeButton, setActiveButton] = useState(null);
   const container = useRef(null);
   const networkRef = useRef(null);
     // 더미데이터
-  const nodes  = useRef(initialNodes);
-  const edges = useRef(initialEdges);
+  // const nodes  = useRef(initialNodes);
+  // const edges = useRef(initialEdges);
+  const nodes = useRef(new DataSet([]));
+  const edges = useRef(new DataSet([]));
+
+  // 🔄 그래프 데이터 반영
+  useEffect(() => {
+     nodes.current = new DataSet(graph.nodes);
+    edges.current = new DataSet(graph.edges);
+    if (nodes.current.get().length > 0 || edges.current.get().length > 0) {
+      if (container.current) {
+        networkRef.current = new Network(
+          container.current,
+          { nodes: nodes.current, edges: edges.current },
+          graphOptions
+        );
+      }
+    }
+  }, [graph]);
 
   // 버튼1: 추가
   const [isCreatingNode, setIsCreatingNode] = useState(false);
@@ -129,6 +148,7 @@ function Graph_graph_section({ leftWidth, graph }) {
           newNodePosition={newNodePosition}
           nodes={nodes.current}
           edges={edges.current}
+          rootNodeId={space_id}
         />
         )}
 

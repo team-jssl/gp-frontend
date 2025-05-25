@@ -1,4 +1,5 @@
 import React from "react";
+import folderIcon from "../../../assets/folder.png";
 
 const Graph_NewNodeInputBox = ({
   newNodeInputPosition,
@@ -8,18 +9,21 @@ const Graph_NewNodeInputBox = ({
   newNodePosition,
   nodes,
   edges,
+  rootNodeId,
 }) => {
   const handleConfirm = () => {
     const newNodeId = nodes.length + Math.floor(Math.random() * 1000);
     const newNode = {
       id: newNodeId,
       label: newNodeLabel || `New Node ${newNodeId}`,
-      group: "hilink",
+      group: "folder",
+      shape: "image",
+      image: folderIcon,
       x: newNodePosition.x,
       y: newNodePosition.y,
     };
     nodes.add(newNode);
-    edges.add({ from: 1, to: newNodeId });
+    edges.add({ from: rootNodeId, to: newNodeId });
     setIsCreatingNode(false);
   };
 

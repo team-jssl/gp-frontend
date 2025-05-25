@@ -2,12 +2,15 @@ import React from "react";
 import Graph_graph_section from "./Graph_graph_section";
 import Graph_info_section from "./Graph_info_section";
 import { useState, useRef, useEffect } from "react";
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
+import { parseGraphItems } from "./parseGraphItems";
 
 function Graph() {
   const { space_id } = useParams();
-  const tempSpaceId = "43479d53-292f-4ca9-9a00-8560ad077317"
+  const tempSpaceId = "43479d53-292f-4ca9-9a00-8560ad077317";
+  const location = useLocation();
+  const space_title = location.state?.title;
 
   const axiosInstance = useSelector((state) => state.axiosInstance);
 
@@ -15,6 +18,7 @@ function Graph() {
   const isResizing = useRef(false);
 
   const [graph, setGraph] = useState([]);
+  const [parsedGraph, setParsedGraph] = useState({ nodes: [], edges: [] });
 
   // const patchGraph = {
   //   graphId: "fc6e13ad-38ad-11f0-9692-0688493d6c91",
@@ -70,26 +74,28 @@ function Graph() {
     axiosInstance
       .get(`/graphs?spaceId=${tempSpaceId}`)
       .then((result) => {
-        setGraph(result.data);
         console.log(result.data);
+        const parsed = parseGraphItems(result.data.items, null, [], [], { current: 1 }, space_title, space_id);
+        setGraph(parsed);
+        console.log(parsed);
       })
       .catch((e) => {
         console.log(e);
       });
   }, []);
 
-//   작업용 그래프 patch
-//   useEffect(() => {
-//   axiosInstance
-//     .patch(`/graphs/fc6e13ad-38ad-11f0-9692-0688493d6c91`, patchGraph)
-//     .then((result) => {
-//       setGraph(result.data);
-//       console.log(result.data);
-//     })
-//     .catch((e) => {
-//       console.log(e);
-//     });
-// }, []);
+  //   작업용 그래프 patch
+  //   useEffect(() => {
+  //   axiosInstance
+  //     .patch(`/graphs/fc6e13ad-38ad-11f0-9692-0688493d6c91`, patchGraph)
+  //     .then((result) => {
+  //       setGraph(result.data);
+  //       console.log(result.data);
+  //     })
+  //     .catch((e) => {
+  //       console.log(e);
+  //     });
+  // }, []);
 
   const handleMouseMove = (e) => {
     if (!isResizing.current) return;
@@ -110,7 +116,7 @@ function Graph() {
         onMouseUp={handleMouseUp}
       >
         {/* 그래프 섹션 */}
-        <Graph_graph_section leftWidth={leftWidth} graph = {graph} />
+        <Graph_graph_section leftWidth={leftWidth} graph={graph} />
 
         {/* 하이링크 섹션 */}
         <Graph_info_section leftWidth={leftWidth}></Graph_info_section>

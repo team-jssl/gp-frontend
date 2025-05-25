@@ -119,8 +119,11 @@ function Thread() {
   const [isCardModalOpen, setIsCardModalOpen] = useState(false);
   const cardId = useRef("");
 
+  const [intervalSpace,setIntervalSpace] = useState(null);
+  const intervalRef = useRef(null);
+
   // CardModal
-  const [cardModal,setCardModal] = useState(
+  const [cardModal, setCardModal] = useState(
     {
       title: "",
       aiSummary: "",
@@ -128,7 +131,7 @@ function Thread() {
     }
   );
 
-  const [isCardTitleEditting,setIsCardTitleEditting] = useState(false)
+  const [isCardTitleEditting, setIsCardTitleEditting] = useState(false)
   const [newCardTitle, setNewCardTitle] = useState("");
 
 
@@ -153,6 +156,7 @@ function Thread() {
 
   // (초기) space_id 정보 새롭게 가져오기 & threadArr 가져오기기
   useEffect(() => {
+
     const getSpaceNameAndThreadsArr = async () => {
 
       try {
@@ -192,7 +196,9 @@ function Thread() {
         const result3 = await axiosInstance.get(`/cards/by-space?spaceId=${space_id}`).then((result) => {
           console.log(result.data);
           setCards(result.data);
-        }).catch((e) => { console.log(e); setCards([]);});
+        }).catch((e) => { console.log(e); setCards([]); });
+
+        setIntervalSpace(space_id);
 
         /* 5) threadArr 가져올 수 있는지 확인하여, (가져올 수 있다면)가져오기*/
 
@@ -236,11 +242,25 @@ function Thread() {
 
     getSpaceNameAndThreadsArr();
     console.log("QnA Arr 리셋")
+
+    //return () => clearInterval(intervalRef.current); // 컴포넌트 언마운트 시 정리
   }, [auth, space_id, searchParams]);
 
 
+  useEffect(() => {
+    const axiosInstance = createAxiosInstance(auth);
+    
+    function fetchData() {
+      axiosInstance.get(`/cards/by-space?spaceId=${intervalSpace}`).then((result) => {
+        console.log(result.data);
+        if (result.data != cards) setCards(result.data);
+      }).catch((e) => { console.log(e); setCards([]); });
+    }
 
-  
+    intervalRef.current = setInterval(fetchData, 20000); // 20초마다 호출
+
+    return () => clearInterval(intervalRef.current); // 컴포넌트 언마운트 시 정리
+  }, [intervalSpace]);
 
 
   useEffect(() => {
@@ -248,13 +268,6 @@ function Thread() {
   }, [qnAPairArrRecent])
 
   // (초기) space_id에 대응하는 thread들 불러오기
-  useEffect(() => {
-    const axiosInstance = createAxiosInstance(auth);
-
-
-
-
-  }, [spaceId, searchParams])
 
   // space가 바뀔 때 card내용 갱신
 
@@ -447,11 +460,11 @@ function Thread() {
           <div className="w-1/2 h-[5vh] flex justify-end items-center">
             <button type="button" className="btn btn-secondary !mr-2 !ml-2" style={{ backgroundColor: '#3366CC', fontWeight: 'bold' }}
 
-        onClick={() => {
-          navigate(`/space/${space_id}`, {
-            state: { title: spaceNameNow },
-          });
-        }}
+              onClick={() => {
+                navigate(`/space/${space_id}`, {
+                  state: { title: spaceNameNow },
+                });
+              }}
             >그래프 뷰로 이동</button>
           </div>
 
@@ -500,7 +513,7 @@ function Thread() {
                         <button className="px-4 py-1 border border-gray-300 rounded text-gray-500 text-sm"
                           onClick={(event) => {
                             event.stopPropagation();
-                            cardId.current= card.cardId;
+                            cardId.current = card.cardId;
                             console.log(cardId.current);
 
                             setIsCardModalOpen(true); // 모달 열기
@@ -544,11 +557,11 @@ function Thread() {
           setCardModal={setCardModal}
           isCardModalOpen={isCardModalOpen}
           setCards={setCards}
-          cards = {cards}
-          isCardTitleEditting = {isCardTitleEditting}
-          setIsCardTitleEditting = {setIsCardTitleEditting}
-          newCardTitle = {newCardTitle}
-          setNewCardTitle = {setNewCardTitle}
+          cards={cards}
+          isCardTitleEditting={isCardTitleEditting}
+          setIsCardTitleEditting={setIsCardTitleEditting}
+          newCardTitle={newCardTitle}
+          setNewCardTitle={setNewCardTitle}
           space_id={space_id}
         />
       )}

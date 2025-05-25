@@ -69,15 +69,17 @@ function Cards_Info({ card, closeModal, handleDelete }) {
             <div className="flex flex-col gap-[12px] overflow-y-auto max-h-[60vh] bg-[#E1E9F6] rounded p-[20px]">
               <div className="flex justify-between items-center ">
                 <div className="text-[16px] font-[600] text-black">요약</div>
-                <div className="text-gray-400 hover:text-gray-600 transition-colors"
-                onClick={() => {
-                  axiosInstance
-                    .delete(`/cards/${card.cardId}/aiSummary`)
-                    .then((result) => {
-                      console.log(result.data);
-                    })
-                    .catch((e) => console.log(e));
-                }}
+                <div
+                  className="text-gray-400 hover:text-gray-600 transition-colors"
+                  onClick={() => {
+                    axiosInstance
+                      .delete(`/cards/${card.cardId}/aiSummary`)
+                      .then((result) => {
+                        setAiSummary("");
+                        console.log(result.data);
+                      })
+                      .catch((e) => console.log(e));
+                  }}
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -95,13 +97,30 @@ function Cards_Info({ card, closeModal, handleDelete }) {
                   </svg>
                 </div>
               </div>
-              <ul>
+              {/* <ul>
                 <li className="flex items-start">
                   <span className="text-black mr-3">•</span>
                   <span className="text-black text-[16px] font-[400]">
                     {aiSummary}
                   </span>
                 </li>
+              </ul> */}
+              <ul>
+                {(aiSummary
+                  ? aiSummary
+                      .split("\n")
+                      .map((line) => line.trim())
+                      .filter((line) => line)
+                      .map((line) => line.replace(/^-\s*/, ""))
+                  : []
+                ).map((summary, index) => (
+                  <li key={index} className="flex items-start">
+                    <span className="text-black mr-3">•</span>
+                    <span className="text-black text-[16px] font-[400]">
+                      {summary}
+                    </span>
+                  </li>
+                ))}
               </ul>
             </div>
 

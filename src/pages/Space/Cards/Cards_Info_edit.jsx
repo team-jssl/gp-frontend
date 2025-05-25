@@ -12,9 +12,41 @@ function Cards_Info_edit({
 }) {
   const axiosInstance = useSelector((state) => state.axiosInstance);
 
+  const [tempReferences, setTempReferences] = useState([...references]);
+  const [deletedIds, setDeletedIds] = useState([]);
+
   const handleDeleteReference = (indexToDelete) => {
-    const newReferences = references.filter((_, idx) => idx !== indexToDelete);
-    setReferences(newReferences); // 상위 상태 업데이트
+    const newReferences = tempReferences.filter(
+      (_, idx) => idx !== indexToDelete
+    );
+    setTempReferences(newReferences);
+
+    // 삭제할 ID 기억
+    if (target.cardlinkId) {
+      setDeletedIds((prev) => [...prev, target.cardlinkId]);
+    }
+  };
+
+  const handleSave = async () => {
+    const deletedReferences = references.filter(
+      (ref) =>
+        !tempReferences.find((tempRef) => tempRef.cardlinkId === ref.cardlinkId)
+    );
+    try {
+      // 삭제 요청 처리
+      await Promise.all(
+        deletedReferences.map((ref) =>
+          axiosInstance.delete(
+            `/cards/${card.cardId}/cardlinks/${ref.cardlinkId}`
+          )
+        )
+      );
+      // 실제 상태에 반영
+      setReferences(tempReferences);
+      exitEditMode();
+    } catch (err) {
+      console.error("삭제 실패:", err);
+    }
   };
 
   return (
@@ -71,7 +103,7 @@ function Cards_Info_edit({
                         className="w-4 h-4"
                       />
                       <span className="text-black text-[16px] font-[400]">
-                        {reference}
+                        {reference.content}
                       </span>
                     </div>
 
@@ -115,7 +147,10 @@ function Cards_Info_edit({
               className="flex w-[120px] h-[30px] px-[20px] justify-center items-center border-[1px] border-[#ABABAB] rounded-[8px] "
               onClick={exitEditMode}
             >
-              <div className="text-[14px] text-[#A6A6A6] hover:text-gray-600 font-[600] ">
+              <div
+                className="text-[14px] text-[#A6A6A6] hover:text-gray-600 font-[600] "
+                onClick={handleSave}
+              >
                 완료
               </div>
             </div>

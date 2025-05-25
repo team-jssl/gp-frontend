@@ -74,6 +74,7 @@ function Cards_Info({ card, closeModal, handleDelete }) {
                   axiosInstance
                     .delete(`/cards/${card.cardId}/aiSummary`)
                     .then((result) => {
+                      setAiSummary("");
                       console.log(result.data);
                     })
                     .catch((e) => console.log(e));

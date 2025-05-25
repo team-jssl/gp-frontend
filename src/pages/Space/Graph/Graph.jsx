@@ -7,6 +7,8 @@ import { useSelector } from "react-redux";
 
 function Graph() {
   const { space_id } = useParams();
+  const tempSpaceId = "43479d53-292f-4ca9-9a00-8560ad077317"
+
   const axiosInstance = useSelector((state) => state.axiosInstance);
 
   const [leftWidth, setLeftWidth] = useState(50); // 왼쪽 패널 너비 (%)
@@ -14,79 +16,80 @@ function Graph() {
 
   const [graph, setGraph] = useState([]);
 
-  const patchGraph = {
-    graphId: "07f598f2-3d81-448e-ab3f-b757dddae383",
-    spaceId: "139b4fec-a707-43cd-ac3e-34fa69274912",
-    items: [
-      {
-        type: "group",
-        name: "Layer3: Network",
-        items: [
-          {
-            type: "group",
-            name: "IP",
-            items: [
-              {
-                type: "card",
-                name: "NAT",
-                cardId: "08932cde-fe85-49ed-b31a-8cf5aacc7f06",
-              },
-              {
-                type: "card",
-                name: "사설 IP",
-                cardId: "c880bc55-e293-41fd-b79b-cadf21d762ef",
-              },
-              {
-                type: "card",
-                name: "공인 IP",
-                cardId: "dd6b4306-d11a-46f8-bb03-4cdac862b33e",
-              },
-            ],
-          },
-        ],
-      },
-      {
-        type: "group",
-        name: "Layer4: Transport",
-        items: [
-          {
-            type: "card",
-            name: "UDP",
-            cardId: "847d6260-768c-46ab-bc03-d123683c87b1",
-          },
-          {
-            type: "card",
-            name: "TCP",
-            cardId: "d3759fae-8036-4fdd-8e78-fa7075f6e20e",
-          },
-        ],
-      },
-    ],
-  };
+  // const patchGraph = {
+  //   graphId: "fc6e13ad-38ad-11f0-9692-0688493d6c91",
+  //   spaceId: "43479d53-292f-4ca9-9a00-8560ad077317",
+  //   items: [
+  //     {
+  //       type: "group",
+  //       name: "Layer3: Network",
+  //       items: [
+  //         {
+  //           type: "group",
+  //           name: "IP",
+  //           items: [
+  //             {
+  //               type: "card",
+  //               name: "NAT",
+  //               cardId: "08932cde-fe85-49ed-b31a-8cf5aacc7f06",
+  //             },
+  //             {
+  //               type: "card",
+  //               name: "사설 IP",
+  //               cardId: "c880bc55-e293-41fd-b79b-cadf21d762ef",
+  //             },
+  //             {
+  //               type: "card",
+  //               name: "공인 IP",
+  //               cardId: "dd6b4306-d11a-46f8-bb03-4cdac862b33e",
+  //             },
+  //           ],
+  //         },
+  //       ],
+  //     },
+  //     {
+  //       type: "group",
+  //       name: "Layer4: Transport",
+  //       items: [
+  //         {
+  //           type: "card",
+  //           name: "UDP",
+  //           cardId: "847d6260-768c-46ab-bc03-d123683c87b1",
+  //         },
+  //         {
+  //           type: "card",
+  //           name: "TCP",
+  //           cardId: "d3759fae-8036-4fdd-8e78-fa7075f6e20e",
+  //         },
+  //       ],
+  //     },
+  //   ],
+  // };
 
-  // 카드 작업할 때 쓰자
-  //   useEffect(() => {
-  //   axiosInstance
-  //     .get(`/cards/by-space?spaceId=${space_id}`)
-  //     .then((result) => {
-  //       console.log(result.data);
-  //     })
-  //     .catch((e) => {
-  //       console.log(e);
-  //     });
-  // }, []);
+  useEffect(() => {
+    axiosInstance
+      .get(`/graphs?spaceId=${tempSpaceId}`)
+      .then((result) => {
+        setGraph(result.data);
+        console.log(result.data);
+      })
+      .catch((e) => {
+        console.log(e);
+      });
+  }, []);
 
-  // useEffect(() => {
-  //   axiosInstance
-  //     .get(`/graphs?spaceId=${space_id}`)
-  //     .then((result) => {
-  //       setGraph(result.data);
-  //       console.log(result.data);
-  //     })
-  //     .catch((e) => {
-  //       console.log(e);
-  //     });
-  // }, []);
+//   작업용 그래프 patch
+//   useEffect(() => {
+//   axiosInstance
+//     .patch(`/graphs/fc6e13ad-38ad-11f0-9692-0688493d6c91`, patchGraph)
+//     .then((result) => {
+//       setGraph(result.data);
+//       console.log(result.data);
+//     })
+//     .catch((e) => {
+//       console.log(e);
+//     });
+// }, []);
 
   const handleMouseMove = (e) => {
     if (!isResizing.current) return;
@@ -107,7 +110,7 @@ function Graph() {
         onMouseUp={handleMouseUp}
       >
         {/* 그래프 섹션 */}
-        <Graph_graph_section leftWidth={leftWidth} />
+        <Graph_graph_section leftWidth={leftWidth} graph = {graph} />
 
         {/* 하이링크 섹션 */}
         <Graph_info_section leftWidth={leftWidth}></Graph_info_section>

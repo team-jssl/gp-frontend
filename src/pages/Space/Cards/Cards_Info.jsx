@@ -69,7 +69,18 @@ function Cards_Info({ card, closeModal, handleDelete }) {
             <div className="flex flex-col gap-[12px] overflow-y-auto max-h-[60vh] bg-[#E1E9F6] rounded p-[20px]">
               <div className="flex justify-between items-center ">
                 <div className="text-[16px] font-[600] text-black">요약</div>
-                <div className="text-gray-400 hover:text-gray-600 transition-colors">
+                <div
+                  className="text-gray-400 hover:text-gray-600 transition-colors"
+                  onClick={() => {
+                    axiosInstance
+                      .delete(`/cards/${card.cardId}/aiSummary`)
+                      .then((result) => {
+                        setAiSummary("");
+                        console.log(result.data);
+                      })
+                      .catch((e) => console.log(e));
+                  }}
+                >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     width="20"
@@ -86,13 +97,30 @@ function Cards_Info({ card, closeModal, handleDelete }) {
                   </svg>
                 </div>
               </div>
-              <ul>
+              {/* <ul>
                 <li className="flex items-start">
                   <span className="text-black mr-3">•</span>
                   <span className="text-black text-[16px] font-[400]">
                     {aiSummary}
                   </span>
                 </li>
+              </ul> */}
+              <ul>
+                {(aiSummary
+                  ? aiSummary
+                      .split("\n")
+                      .map((line) => line.trim())
+                      .filter((line) => line)
+                      .map((line) => line.replace(/^-\s*/, ""))
+                  : []
+                ).map((summary, index) => (
+                  <li key={index} className="flex items-start">
+                    <span className="text-black mr-3">•</span>
+                    <span className="text-black text-[16px] font-[400]">
+                      {summary}
+                    </span>
+                  </li>
+                ))}
               </ul>
             </div>
 
@@ -136,15 +164,15 @@ function Cards_Info({ card, closeModal, handleDelete }) {
               {/* 요약 재생성 버튼 */}
               <div
                 className="flex w-[120px] h-[30px] px-[20px] justify-center items-center border-[1px] border-[#ABABAB] rounded-[8px] "
-                // 403 에러 떠서 주석처리
-                // onClick={() => {
-                //   axiosInstance
-                //     .put(`/cards/${card.cardId}/aiSummary`, { _update: true })
-                //     .then((response) => {
-                //       setAiSummary(response.data.aiSummary);
-                //     })
-                //     .catch((e) => console.log(e));
-                // }}
+                onClick={() => {
+                  axiosInstance
+                    .put(`/cards/${card.cardId}/aiSummary`, { _update: true })
+                    .then((result) => {
+                      setAiSummary(result.data.aiSummary);
+                      console.log(result.data);
+                    })
+                    .catch((e) => console.log(e));
+                }}
               >
                 <div className="text-[14px] text-[#A6A6A6] hover:text-gray-600 font-[600] ">
                   요약 재생성

@@ -12,7 +12,7 @@ import axios from 'axios';
 import { useState } from 'react'
 import reactLogo from './assets/react.svg'
 import viteLogo from '/vite.svg'
-import './components_ysh/Act.css'
+import './components_ysh/etc_ysh/Act.css'
 import After_Login from "./After_Login";
 
 function App() {

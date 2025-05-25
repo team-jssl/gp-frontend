@@ -11,17 +11,16 @@ import { faCaretDown } from '@fortawesome/free-solid-svg-icons';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 
-import * as data from "../data.jsx";
+import * as data from "./data.jsx";
 import { height, width } from "@fortawesome/free-solid-svg-icons/fa0";
 
-import ShowChatView from "../components_ysh/Thread_chatview.jsx"
-import ShowHiLinkView from "../components_ysh/Thread_hilinkview/Show_HilinkView.jsx"
+import ShowChatView from "./Thread_chatview.jsx";
+import ShowHiLinkView from "../Thread_hilinkview/Show_HilinkView.jsx";
 
 import vis from 'vis';
 
 
-import createAxiosInstance from "../API/createAxiosInstance.jsx";
-
+import createAxiosInstance from "../../API/createAxiosInstance.jsx";
 import { useAuth } from "react-oidc-context";
 import { useNavigate, useParams } from "react-router-dom";
 

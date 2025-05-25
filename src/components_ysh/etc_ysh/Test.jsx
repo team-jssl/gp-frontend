@@ -11,8 +11,7 @@ import vis from 'vis';
 
 import { Network } from "vis-network";
 import { DataSet } from "vis-data";
-import createAxiosInstance from "../API/createAxiosInstance.jsx";
-
+import createAxiosInstance from '../../API/createAxiosInstance.jsx';
 
 
 function GetThreadsFromSpaceName(auth, spaceName) {

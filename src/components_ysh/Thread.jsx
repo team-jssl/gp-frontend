@@ -16,9 +16,9 @@ import { faCaretDown } from '@fortawesome/free-solid-svg-icons';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 
-import * as data from "../data.jsx";
+import * as data from "./etc_ysh/data.jsx";
 
-import ShowChatView from "./Thread_chatview.jsx"
+import ShowChatView from "./etc_ysh/Thread_chatview.jsx"
 import ShowHiLinkView from "./Thread_hilinkview/Show_HilinkView.jsx"
 
 

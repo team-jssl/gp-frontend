@@ -1,5 +1,5 @@
 import React from "react";
-import { useState, forwardRef } from "react";
+import { useState, forwardRef, useEffect, useLayoutEffect } from "react";
 import ReactMarkdown from 'react-markdown';
 
 const ShowChatView = forwardRef(function ShowChatView(props, ref) {
@@ -97,8 +97,34 @@ const ShowChatView = forwardRef(function ShowChatView(props, ref) {
 
 
     };
+
+    useLayoutEffect(() => {
+        const handleScroll = () => {
+            const scrollElement = ref.current;
+
+            if (scrollElement) {
+                console.log('스크롤 위치:', scrollElement.scrollTop);
+            }
+        };
+
+        const el = ref.current;
+        if (el) {
+            el.addEventListener('scroll', handleScroll);
+        }
+                console.log(ref.current);
+
+        // 정리
+        return () => {
+            if (el) {
+                el.removeEventListener('scroll', handleScroll);
+            }
+        };
+    }, []);
+
+
+
     return <div className="chatRec">
-        <div className="chatView relative">
+        <div className="chatView relative" ref={ref}>
             <div className="emptyBoxOnChatViewRec">
 
             </div>

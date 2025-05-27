@@ -17,7 +17,7 @@ import * as data from "./data.jsx";
 import { height, width } from "@fortawesome/free-solid-svg-icons/fa0";
 
 import ShowChatView from "./Thread_chatview.jsx"
-import ShowHiLinkView from "../Thread_hilinkview/Show_HilinkView.jsx"
+import ShowHiLinkView from "../Never_Used/Show_HilinkView.jsx"
 
 import vis from 'vis';
 

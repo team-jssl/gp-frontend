@@ -1,8 +1,10 @@
 import React from "react";
-import { useState } from "react";
+import { useState, forwardRef, useEffect, useLayoutEffect } from "react";
 import ReactMarkdown from 'react-markdown';
+import createAxiosInstance from "../../API/createAxiosInstance.jsx";
 
-function ShowChatView(auth, questionInputValue, setquestioninputValue, qnAPairArr, setqnAArr, qnAPairArrRecent, setqnAPairArrRecent, qnAPairArrRecentRef, socket, setSocket, threadId) {
+const ShowChatView = forwardRef(function ShowChatView(props, ref) {
+
 
 
     // open이 아니면 열기
@@ -12,7 +14,7 @@ function ShowChatView(auth, questionInputValue, setquestioninputValue, qnAPairAr
 
             const socket_ = new WebSocket("wss://ws-dev.gp.jssl.kr/", ["access_token", auth.user?.access_token])
 
-            setSocket(socket_)
+            props.setSocket(socket_)
 
             TestWebSocketSendJoin(socket_)
 
@@ -28,7 +30,7 @@ function ShowChatView(auth, questionInputValue, setquestioninputValue, qnAPairAr
         };
 
         socket.onclose = () => {
-            setSocket(null);
+            props.setSocket(null);
             console.log("웹소켓 연결 종료");
         };
 
@@ -37,12 +39,14 @@ function ShowChatView(auth, questionInputValue, setquestioninputValue, qnAPairAr
     // join인지 확인
     const TestWebSocketSendJoin = (socket) => {
         console.log("소켓 Send 테스트");
+        console.log(props.thread_id)
+        console.log(1);
 
         const joinBody = {
             "service": "thread",
             "action": "join",
             "payload": {
-                "threadId": threadId
+                "threadId": props.thread_id
             }
         }
 
@@ -54,16 +58,28 @@ function ShowChatView(auth, questionInputValue, setquestioninputValue, qnAPairAr
     }
 
     const handleInputChange = (e) => {
-        setquestioninputValue(e.target.value);
+        props.setquestioninputValue(e.target.value);
     };
 
     const handleSendButtonClick = () => {
 
-        addQnAPair(questionInputValue);
-
-
-        setquestioninputValue("");
+        const axiosInstance = createAxiosInstance(props.auth);
+        if (props.newChat.current) {
+            axiosInstance.post(`/threads`,
+                {
+                    "spaceId": props.space_id,
+                    "_initialChat": props.questionInputValue
+                }
+            )
+                .then((result) => { props.navigate(`/threadview/${result.data.spaceId}?threadId=${result.data.threadId}`) })
+                .catch((e) => { console.log(e); });
+            props.newChat.current = false;
+        }
+        else { addQnAPair(props.questionInputValue); }
+        props.setquestioninputValue("");
     };
+
+
 
 
     // 새로 입력하는 사용자 질문정보 Box화 해서 하단에 노출시키기기
@@ -71,45 +87,120 @@ function ShowChatView(auth, questionInputValue, setquestioninputValue, qnAPairAr
         if (input.trim() === '') return
 
         // socket 닫혀있을 때 엶
-        controlWebSocket(auth, socket);
+        controlWebSocket(props.auth, props.socket);
 
         const questionBox = {
             "chatId": "empty",
-            "threadId": threadId,
+            "threadId": props.thread_id,
             "type": "USER",
             "content": input,
             "createdAt": new Date()
         }
 
-        qnAPairArrRecentRef.current = qnAPairArrRecent;
-        setqnAPairArrRecent((prevItems) => [...prevItems, questionBox]);
+        props.qnAPairArrRecentRef.current = props.qnAPairArrRecent;
+        props.setqnAPairArrRecent((prevItems) => [...prevItems, questionBox]);
 
 
         const questionBody = {
             "service": "thread",
             "action": "new-chat",
             "payload": {
-                "threadId": threadId,
+                "threadId": props.thread_id,
                 "content": input
             }
         }
-        socket.send(JSON.stringify(questionBody));
+        props.socket.send(JSON.stringify(questionBody));
 
 
 
     };
+
+
+
+    useLayoutEffect(() => {
+
+        if (props.auth == null || props.thread_id == null) return;
+
+        const handleScroll = () => {
+            const scrollElement = ref.current;
+
+            if (scrollElement) {
+                console.log('스크롤 위치:', scrollElement.scrollTop);
+            }
+        };
+
+        const paginationControl = async () => {
+            const scrollElement = ref.current;
+
+            if (scrollElement && scrollElement.scrollTop === 0 && !props.isPaginationLoading.current) {
+                props.isPaginationLoading.current = true; // 중복 호출 방지
+                const axiosInstance = createAxiosInstance(props.auth);
+
+                try {
+                    const result4 = await axiosInstance.get(`/threads/${props.thread_id}/chats?page=${props.chatPageRef.current}&offset=${props.offsetRef.current}`).then((result) => {
+                        /*console.log(props.zoomingChatIdRef.current.chatId)
+                        props.zoomingChatIdRef.current.chatId = props.qnAPairArrRef.current[props.qnAPairArrRef.current.length - 1].chatId;
+                        props.zoomingChatIdRef.current.count++;
+                        props.zoomingChatIdRef.current.behavior = "auto";
+                        props.setZoomingChatId(props.zoomingChatIdRef);*/
+
+                        console.log(result);
+                        props.qnAPairArrRef.current = [
+                            ...props.qnAPairArrRef.current,
+                            ...result.data
+                        ];
+                        props.setqnAPairArr(props.qnAPairArrRef.current);
+                        props.chatPageRef.current++;
+
+                    })
+                } catch (e) {
+                    console.error(e);
+                }
+                finally {
+                    props.isPaginationLoading.current = false;
+                }
+
+
+
+            }
+        }
+
+
+
+        const el = ref.current;
+        if (el) {
+            //el.addEventListener('scroll', handleScroll);
+        }
+        console.log(ref.current);
+
+        if (el) {
+            el.addEventListener('scroll', paginationControl);
+        }
+        console.log(ref.current);
+
+        // 정리
+        return () => {
+            if (el) {
+                //el.removeEventListener('scroll', handleScroll);
+                el.removeEventListener('scroll', paginationControl);
+            }
+        };
+    }, [props.auth, props.thread_id]);
+
+
+
     return <div className="chatRec">
         <div className="chatView relative">
             <div className="emptyBoxOnChatViewRec">
 
             </div>
-            <div className="chatViewRec">
+            <div className="chatViewRec" ref={ref}>
 
-                {qnAPairArr.map(item => (
+                {[...props.qnAPairArr].reverse().map(item => (//reverse 위치 바꿈( 데이터 가져올 때 정방향 -> 여기에서 뒤집기기)
                     <>
                         {item.type === "AI" &&
                             <>
-                                <div className="answerRec">
+                                <div className="answerRec" id={item.chatId}>
                                     <div className="max-w-[100%] overflow-x-auto flex">
                                         <div class="bg-white w-[50px] h-[50px] rounded border-1 mr-3
                                                     flex items-center justify-center shrink-0 border-gray-300 cursor-default">
@@ -152,7 +243,7 @@ function ShowChatView(auth, questionInputValue, setquestioninputValue, qnAPairAr
                         {item.type === "USER" &&
                             <>
                                 <div className="questionBubbleInnerRec">
-                                    <div className="questionBubble">
+                                    <div className="questionBubble" id={item.chatId}>
                                         {item.content}
                                     </div>
                                 </div>
@@ -165,11 +256,11 @@ function ShowChatView(auth, questionInputValue, setquestioninputValue, qnAPairAr
 
                 ))}
 
-                {Array.isArray(qnAPairArrRecent) && qnAPairArrRecent.map(item => (
+                {Array.isArray(props.qnAPairArrRecent) && props.qnAPairArrRecent.map(item => (
                     <>
                         {item.type === "AI" &&
                             <>
-                                <div className="answerRec">
+                                <div className="answerRec" id={item.chatId}>
 
                                     {
                                         Array.isArray(item.references) &&
@@ -191,7 +282,7 @@ function ShowChatView(auth, questionInputValue, setquestioninputValue, qnAPairAr
                         {item.type === "USER" &&
                             <>
                                 <div className="questionBubbleInnerRec">
-                                    <div className="questionBubble">
+                                    <div className="questionBubble" id={item.chatId}>
                                         {item.content}
                                     </div>
                                 </div>
@@ -212,7 +303,7 @@ function ShowChatView(auth, questionInputValue, setquestioninputValue, qnAPairAr
                         type="text"
                         placeholder="AI에게 질문하여 새로운 지식 추가하기"
                         className="flex-1 outline-none text-[16px] chatInput"
-                        value={questionInputValue}
+                        value={props.questionInputValue}
                         onChange={handleInputChange}
                     />
                     <svg
@@ -255,7 +346,7 @@ function ShowChatView(auth, questionInputValue, setquestioninputValue, qnAPairAr
 
 
     </div >
-}
+})
 
 
 

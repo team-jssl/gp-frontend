@@ -16,21 +16,22 @@ import { faCaretDown } from '@fortawesome/free-solid-svg-icons';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 
-import * as data from "./data";
+import * as data from "./etc_ysh/data.jsx";
 
-import ShowChatView from "./components_ysh/Thread_chatview"
-import ShowHiLinkView from "./components_ysh/Thread_hilinkview/Show_HilinkView"
+import ShowChatView from "./etc_ysh/Thread_chatview.jsx"
+import ShowHiLinkView from "./Never_Used/Show_HilinkView.jsx"
 
 
-import createAxiosInstance from "./API/createAxiosInstance.jsx";
+import createAxiosInstance from "../API/createAxiosInstance.jsx";
 
 import { useAuth } from "react-oidc-context";
 
 import { motion } from "framer-motion";
 
-import Card_Modal from "./components_ysh/Thread_hilinkview/Card_Modal";
+import Card_Modal from "./Thread_hilinkview/Card_Modal.jsx";
 
-import Study_Card from "./pages/Home/Study_Card.jsx";
+import Study_Card from "../pages/Home/Study_Card.jsx";
+import { Pagination } from "react-bootstrap";
 
 
 
@@ -95,32 +96,47 @@ function Thread() {
   const [modifiedThread, setModifiedThread] = useState(({ modifying: false, ThreadId: 0 }));
   const ThreadNameinputRef = useRef(null);
 
-
-
-
+  // Scroll 관련
+  const srollRef = useRef(null);
+  const isPaginationLoading = useRef(false);
+  const chatPageRef = useRef(1);
 
   // questionInput 관련
+  const newChat = useRef(false);
+
   const [questionInputValue, setquestioninputValue] = useState("");
   const [qnAPairArr, setqnAPairArr] = useState([]); // 나중에, 이전의 기록들을 []에 로드해와야 할듯.
+  const qnAPairArrRef = useRef([]);
   const [qnAPairArrRecent, setqnAPairArrRecent] = useState([]);
   const qnAPairArrRecentRef = useRef(qnAPairArrRecent);
+  const offsetRef = useRef(0);
 
   const [questionInvalid, setQuestionInvalid] = useState(false);
-
+  const [zoomingChatId, setZoomingChatId] = useState({
+    chatId: "", count: 0, behavior: "smooth"
+  });
+  const zoomingChatIdRef = useRef({
+    chatId: "", count: 0, behavior: "smooth"
+  })
 
   const resetqnArrRecent = () => {
     setqnAPairArrRecent([]);
     setqnAPairArr([]);
     qnAPairArrRecentRef.current = [];
+    qnAPairArrRef.current = [];
+    chatPageRef.current = 1;
+    offsetRef.current = 0;
   }
-
 
   // Card 관련
   const [isCardModalOpen, setIsCardModalOpen] = useState(false);
   const cardId = useRef("");
 
+  const [intervalSpace, setIntervalSpace] = useState(null);
+  const intervalRef = useRef(null);
+
   // CardModal
-  const [cardModal,setCardModal] = useState(
+  const [cardModal, setCardModal] = useState(
     {
       title: "",
       aiSummary: "",
@@ -128,7 +144,7 @@ function Thread() {
     }
   );
 
-  const [isCardTitleEditting,setIsCardTitleEditting] = useState(false)
+  const [isCardTitleEditting, setIsCardTitleEditting] = useState(false)
   const [newCardTitle, setNewCardTitle] = useState("");
 
 
@@ -151,14 +167,16 @@ function Thread() {
     socket.send(JSON.stringify(joinBody));
   }
 
-  // (초기) space_id 정보 새롭게 가져오기 & threadArr 가져오기기
+  // (초기) space_id 정보 새롭게 가져오기 & threadArr 가져오기
   useEffect(() => {
+
     const getSpaceNameAndThreadsArr = async () => {
 
       try {
         /* 1) auth, space_id가 없다면 return. */
         if (!auth || !space_id) return;
         console.log("space_id 정보 새롭게 가져오기")
+        resetqnArrRecent();
 
         const axiosInstance = createAxiosInstance(auth);
 
@@ -180,32 +198,55 @@ function Thread() {
           setModifiedThread(({ modifying: false, modifyId: 0 }))
           const changedThreadName = result.data.find((element) => element.threadId === thread_id)?.title
           if (changedThreadName == undefined) {
-            setThreadNameNow("미지정");
+            setThreadNameNow("new chat");
+            newChat.current = true;
           }
           else {
             setThreadNameNow(changedThreadName)
+            newChat.current = false;
           }
         }).catch((e) => { console.log(e) });
-
 
         /* 4) cards 가져오기   */
         const result3 = await axiosInstance.get(`/cards/by-space?spaceId=${space_id}`).then((result) => {
           console.log(result.data);
           setCards(result.data);
-        }).catch((e) => { console.log(e); setCards([]);});
+        }).catch((e) => { console.log(e); setCards([]); });
+
+        setIntervalSpace(space_id);
 
         /* 5) threadArr 가져올 수 있는지 확인하여, (가져올 수 있다면)가져오기*/
 
         // thread_id가 있는지 없는지 확인하여,
         // 1) 없다면 나가고 2) 있다면 데이터 가져오기
-        if (thread_id == null) return;
-        console.log("getSpaceNameAndThreadsArr 테스트")
-        const result4 = await axiosInstance.get(`/threads/${thread_id}/chats`).then((result) => {
 
-          console.log(result);
-          setqnAPairArr(result.data.reverse())  // 일단 내가 임의로 뒤집음.
+        if (location.state?.condition == "link_move") {
+          const chatId = location.state?.chatId;
+          const offset = location.state?.offset;
+          const result5 = await axiosInstance.get(`/threads/${thread_id}/chats?page=0&offset=${offset}`).then((result) => {
 
-        });
+            console.log(result);
+            setqnAPairArr(result.data)  // 뒤집었던거 정방향으로 받음. -> chatview에서 뒤집음
+            qnAPairArrRef.current = result.data;
+            chatPageRef.current = 1;
+          });
+
+
+        }
+        else {
+          if (thread_id == null) return;
+          console.log("getSpaceNameAndThreadsArr 테스트")
+          const result5 = await axiosInstance.get(`/threads/${thread_id}/chats`).then((result) => {
+
+            console.log(result);
+            setqnAPairArr(result.data)  // 뒤집었던거 정방향으로 받음. -> chatview에서 뒤집음
+            qnAPairArrRef.current = result.data;
+
+            chatPageRef.current++;
+          });
+
+
+        }
         //searchParams로부터 triger가 되어 thread_id를 얻게 된다면면
         //  if (thread_id != null) setThreadId(thread_id);
         //  console.log(thread_id)
@@ -236,11 +277,37 @@ function Thread() {
 
     getSpaceNameAndThreadsArr();
     console.log("QnA Arr 리셋")
+
+    //return () => clearInterval(intervalRef.current); // 컴포넌트 언마운트 시 정리
   }, [auth, space_id, searchParams]);
 
 
+  // 특정 chat으로 scrolling 할 때
+  useEffect(() => {
+    console.log(zoomingChatIdRef.current.chatId);
+    const targetDiv = document.getElementById(zoomingChatIdRef.current.chatId);
+    console.log(targetDiv);
+    if (targetDiv) {
+      targetDiv.scrollIntoView({ behavior: zoomingChatIdRef.current.behavior, block: "start" });
+    }
 
-  
+  }, [zoomingChatId])
+
+  // 카드 풀링
+  useEffect(() => {
+    const axiosInstance = createAxiosInstance(auth);
+
+    function fetchData() {
+      axiosInstance.get(`/cards/by-space?spaceId=${intervalSpace}`).then((result) => {
+        console.log(result.data);
+        if (result.data != cards) setCards(result.data);
+      }).catch((e) => { console.log(e); setCards([]); });
+    }
+
+    intervalRef.current = setInterval(fetchData, 60000); // 60초마다 호출
+
+    return () => clearInterval(intervalRef.current); // 컴포넌트 언마운트 시 정리
+  }, [intervalSpace]);
 
 
   useEffect(() => {
@@ -248,13 +315,6 @@ function Thread() {
   }, [qnAPairArrRecent])
 
   // (초기) space_id에 대응하는 thread들 불러오기
-  useEffect(() => {
-    const axiosInstance = createAxiosInstance(auth);
-
-
-
-
-  }, [spaceId, searchParams])
 
   // space가 바뀔 때 card내용 갱신
 
@@ -339,6 +399,7 @@ function Thread() {
         // (나중에 수정해야 함.)
         const qnAPairArrCopied = [...qnAPairArrRecentRef.current];
         qnAPairArrCopied[qnAPairArrCopied.length - 1].references = response.data.references;
+        qnAPairArrCopied[qnAPairArrCopied.length - 1].chatId = response.data.chatId;
         setqnAPairArrRecent(qnAPairArrCopied);
       }
 
@@ -352,7 +413,62 @@ function Thread() {
     navigate(`/threadview/${newSpaceId}`);
   };
 
+  const showCorrespondChat = async (chatId) => {
+    const axiosInstance = createAxiosInstance(auth);
+    let chatThreadId;
 
+    // chatId로부터 관련 정보 모음.(offset / chatThreadId)
+    const result1 = await axiosInstance.get(`/chats/${chatId}`).then((result) => {
+      console.log(result);
+      offsetRef.current = result.data.offset + 2; // 임시로 맞춰놓음.
+      chatThreadId = result.data.threadId;
+    }).catch((e) => { console.log(e) });
+
+    if (thread_id == chatThreadId) { // 현재 스레드를 뒤져야 하는 경우
+
+      // 1) 지금까지의 대화 내용에서 나왔는지
+      const exists1 = qnAPairArrRef.current.some(item => item.chatId === chatId);
+      const exists2 = qnAPairArrRecentRef.current.some(item => item.chatId === chatId);
+      if (exists1 || exists2) {
+        const targetDiv = document.getElementById(chatId);
+        console.log(targetDiv);
+        if (targetDiv) {
+          targetDiv.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+      // 2) 지금까지의 대화 내용에서 나왔지 않았다면
+      else {
+        const result2 = await axiosInstance.get(`/threads/${thread_id}/chats?page=0&offset=${offsetRef.current}`).then((result) => {
+          console.log(result);
+          setqnAPairArr(result.data);
+          qnAPairArrRef.current = result.data;
+          chatPageRef.current = 1;
+
+          zoomingChatIdRef.current.chatId = chatId;
+          zoomingChatIdRef.current.count++;
+          zoomingChatIdRef.current.behavior = "auto";
+          setZoomingChatId(zoomingChatIdRef.current);
+        }).catch((e) => { console.log(e) });
+
+      }
+    }
+    else {
+      // threadId를 옮기면서
+      navigate(`/threadview/${space_id}?threadId=${chatThreadId}`, {
+        state:
+        {
+          condition: "link_move",
+          chatId: chatId,
+          offset: offsetRef.current
+        }
+      });
+    }
+
+
+  }
+
+  //console.log(qnAPairArrRecentRef);
+  //console.log(qnAPairArrRef);
   return (
 
     <div className="background">
@@ -371,32 +487,32 @@ function Thread() {
           </div>
 
           {/* Home button */}
-          <div className="p-4 flex items-center ">
+          <div className="pt-3 px-4 flex items-center">
             <div className="w-full p-2 hover:bg-gray-100 rounded cursor-pointer" onClick={() => { navigate("/") }}>
               🏠홈
             </div>
           </div>
 
           {/* Spaces section */}
-          <div className="mt-4 px-4">
+          <div className="mt-4 px-4 ">
             <div className="text-sm text-gray-500">스페이스</div>
 
             {/* Space items */}
-
-            <div className="mt-2 p-2 flex items-center hover:bg-gray-100 rounded cursor-pointer">
-              <div>💻네트워크</div>
-            </div>
-            <div className="mt-1 p-2 flex items-center hover:bg-gray-100 rounded cursor-pointer">
-              <div>🤖딥러닝</div>
-            </div>
-
-            {spaceArr.map(item => {
-              return <div className="mt-2 p-2 flex items-center hover:bg-gray-100 rounded cursor-pointer"
-                onClick={() => { changeSpaceParam(item.spaceId); resetqnArrRecent(); }}>
-                <div>{item.title}</div>
+            <div className="h-[75%] flex flex-col overflow-y-auto overflow-hidden">
+              <div className="mt-2 p-2 flex items-center hover:bg-gray-100 rounded cursor-pointer">
+                <div>💻네트워크</div>
               </div>
-            })}
+              <div className="mt-1 p-2 flex items-center hover:bg-gray-100 rounded cursor-pointer">
+                <div>🤖딥러닝</div>
+              </div>
 
+              {spaceArr.map(item => {
+                return <div className="mt-2 p-2 flex items-center hover:bg-gray-100 rounded cursor-pointer"
+                  onClick={() => { changeSpaceParam(item.spaceId); resetqnArrRecent(); }}>
+                  <div>{item.title}</div>
+                </div>
+              })}
+            </div>
           </div>
 
           {/* User section - bottom of sidebar */}
@@ -439,6 +555,17 @@ function Thread() {
                 <li key={item.threadId} className="cursor-default"><a class="dropdown-item" onClick={() => { setSearchParams({ threadId: item.threadId }); resetqnArrRecent(); }}>{item.title}</a></li>
               ))}
             </ul>
+
+            <button className="w-8 h-8 bg-gray-800 text-black rounded-full flex items-center justify-center"
+              onClick={() => {
+                newChat.current = true; setThreadNameNow("new chat");
+                const newParams = new URLSearchParams(searchParams.toString());
+                newParams.delete("threadId");
+                setSearchParams(newParams);
+              }}>
+              +
+            </button>
+
             <div>
 
             </div>
@@ -447,11 +574,11 @@ function Thread() {
           <div className="w-1/2 h-[5vh] flex justify-end items-center">
             <button type="button" className="btn btn-secondary !mr-2 !ml-2" style={{ backgroundColor: '#3366CC', fontWeight: 'bold' }}
 
-        onClick={() => {
-          navigate(`/space/${space_id}`, {
-            state: { title: spaceNameNow },
-          });
-        }}
+              onClick={() => {
+                navigate(`/space/${space_id}`, {
+                  state: { title: spaceNameNow },
+                });
+              }}
             >그래프 뷰로 이동</button>
           </div>
 
@@ -470,13 +597,37 @@ function Thread() {
             }
 
             {/*Chat View*/}
-            {ShowChatView(auth, questionInputValue, setquestioninputValue, qnAPairArr, setqnAPairArr, qnAPairArrRecent, setqnAPairArrRecent, qnAPairArrRecentRef, socket, setSocket, thread_id)}
+            {/*ShowChatView(auth, questionInputValue, setquestioninputValue, qnAPairArr, setqnAPairArr, qnAPairArrRecent, setqnAPairArrRecent, qnAPairArrRecentRef, socket, setSocket, thread_id)*/}
 
+            <ShowChatView
+              auth={auth}
+              space_id={space_id}
+              questionInputValue={questionInputValue}
+              setquestioninputValue={setquestioninputValue}
+              qnAPairArr={qnAPairArr}
+              setqnAPairArr={setqnAPairArr}
+              qnAPairArrRecent={qnAPairArrRecent}
+              setqnAPairArrRecent={setqnAPairArrRecent}
+              qnAPairArrRecentRef={qnAPairArrRecentRef}
+              socket={socket}
+              setSocket={setSocket}
+              thread_id={thread_id}
+              ref={srollRef}
+              isPaginationLoading={isPaginationLoading}
+              chatPageRef={chatPageRef}
+              searchParams={searchParams}
+              qnAPairArrRef={qnAPairArrRef}
+              offsetRef={offsetRef}
+              zoomingChatIdRef={zoomingChatIdRef}
+              setZoomingChatId={setZoomingChatId}
+              newChat={newChat}
+              navigate={navigate}
+            ></ShowChatView>
             <div className="adjustBar"> </div>
 
 
             <div className="hiLinkOrGraphRec">
-              <div className="hiLinkOrGraphView">
+              <div className="hiLinkOrGraphView flex flex-wrap overflow-y-auto overscroll-contain">
                 <div className="emptyBoxOnHiLinkOrGraph" style={{ width: '100%', height: '2%' }}></div>
 
 
@@ -489,7 +640,7 @@ function Thread() {
                       </div>
                       <ul className="list-disc text-[14px] text-[#000] font-[400] break-words whitespace-normal">
                         {card.cardlinks.map((link, idx) => (
-                          <li key={idx}>{link.content}</li>
+                          <li className="cursor-pointer" key={idx} onClick={() => { showCorrespondChat(link.chatId) }}>{link.content}</li>
                         ))}
                       </ul>
 
@@ -500,7 +651,7 @@ function Thread() {
                         <button className="px-4 py-1 border border-gray-300 rounded text-gray-500 text-sm"
                           onClick={(event) => {
                             event.stopPropagation();
-                            cardId.current= card.cardId;
+                            cardId.current = card.cardId;
                             console.log(cardId.current);
 
                             setIsCardModalOpen(true); // 모달 열기
@@ -535,26 +686,28 @@ function Thread() {
 
       </div >
 
-      {isCardModalOpen && (
-        <Card_Modal
-          closeModal={() => setIsCardModalOpen(false)}
-          cardId={cardId.current}
-          axiosInstance={createAxiosInstance(auth)}
-          cardModal={cardModal}
-          setCardModal={setCardModal}
-          isCardModalOpen={isCardModalOpen}
-          setCards={setCards}
-          cards = {cards}
-          isCardTitleEditting = {isCardTitleEditting}
-          setIsCardTitleEditting = {setIsCardTitleEditting}
-          newCardTitle = {newCardTitle}
-          setNewCardTitle = {setNewCardTitle}
-          space_id={space_id}
-        />
-      )}
+      {
+        isCardModalOpen && (
+          <Card_Modal
+            closeModal={() => setIsCardModalOpen(false)}
+            cardId={cardId.current}
+            axiosInstance={createAxiosInstance(auth)}
+            cardModal={cardModal}
+            setCardModal={setCardModal}
+            isCardModalOpen={isCardModalOpen}
+            setCards={setCards}
+            cards={cards}
+            isCardTitleEditting={isCardTitleEditting}
+            setIsCardTitleEditting={setIsCardTitleEditting}
+            newCardTitle={newCardTitle}
+            setNewCardTitle={setNewCardTitle}
+            space_id={space_id}
+          />
+        )
+      }
 
 
-    </div>
+    </div >
   );
 }
 

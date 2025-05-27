@@ -11,8 +11,7 @@ import vis from 'vis';
 
 import { Network } from "vis-network";
 import { DataSet } from "vis-data";
-import createAxiosInstance from "./API/createAxiosInstance.jsx";
-
+import createAxiosInstance from '../../API/createAxiosInstance.jsx';
 
 
 function GetThreadsFromSpaceName(auth, spaceName) {
@@ -306,8 +305,8 @@ function Test() {
       </div>
 
       <button onClick={() => {
-        const spaceId= "df5f846d-1d60-4969-85e4-6ccc28419f6f";
-        const title="NAT(Network Address Transiation)";
+        const spaceId = "df5f846d-1d60-4969-85e4-6ccc28419f6f";
+        const title = "NAT(Network Address Transiation)";
         const cardBody = {
           "spaceId": spaceId,
           "title": title
@@ -316,18 +315,40 @@ function Test() {
         axiosInstance.post("/cards", cardBody).then((result) => { console.log(result.data) }).catch((e) => { console.log(e) });
       }}>card 생성 테스트</button>
 
-      <button onClick={()=>{
-        const cardId= 'bd2363e8-d402-4665-a209-2467cf348278';
-        const content=Math.floor(10000 + Math.random() * 90000).toString;
+      <button onClick={() => {
+        const cardId = 'bd2363e8-d402-4665-a209-2467cf348278';
         const Body = {
           "chatId": "a814b603-40d9-43df-9569-8c2b7c4e5320",
           "content": "ddddddddddddddddddddddd"
         }
 
-        axiosInstance.post(`/cards/${cardId}/cardlinks`, Body).then((result) =>
-          { console.log(result.data) }).catch((e) => { console.log(e) });
+        axiosInstance.post(`/cards/${cardId}/cardlinks`, Body).then((result) => { console.log(result.data) }).catch((e) => { console.log(e) });
 
-      }}></button>
+      }}>카드 링크 생성</button>
+
+      <button onClick={() => {
+        const cardId = '4aff2236-0c99-4d56-b926-a63afd0aac32';
+
+        axiosInstance.delete(`/cards/${cardId}/cardlinks`).then((result) => { console.log(result.data) }).catch((e) => { console.log(e) });
+      }}
+      >
+
+
+
+      </button>
+      <button onClick={() => {
+        axiosInstance.get(`/stats/latest-activities?filterByDate=range&groupBy=spaceId&from=2025-05-20&to=2025-05-26`)
+          .then((result) => { console.log(result.data) }).catch((e) => { console.log(e) });
+      }}
+      > 홈화면 최근 카드 조회
+      </button>
+
+      <button onClick={() => {
+        axiosInstance.get("/chats/9b1dba36-f290-492c-bed8-1a741b6a8eff")
+          .then((result) => { console.log(result.data) }).catch((e) => { console.log(e) });
+      }}
+      > offset 확인 테스트
+      </button>
 
 
 

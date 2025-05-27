@@ -3,7 +3,7 @@ import Thread_Card from "./Thread_Card";
 
 function Recent_Content(props) {
   //console.log(props);
-  const recentCardsData = [
+  /*const recentCardsData = [
     {
       title: "네트워크",
       description: "최근 5개의 지식 카드가 추가되거나 수정됨",
@@ -64,7 +64,9 @@ function Recent_Content(props) {
         },
       ],
     },
-  ];
+  ];*/
+
+console.log(props.recentCardsData);
 
   const threadCardsData = [
     {
@@ -87,9 +89,11 @@ function Recent_Content(props) {
         </div>
 
         {/* 반복 렌더링 */}
-        {recentCardsData.map((data, idx) => (
+        {props.recentCardsData.map((data, idx) => (
           <div key={idx} className="mb-6">
-            <Recent_Card {...data} />
+            <Recent_Card
+            data = {data}
+            />
           </div>
         ))}
       </div>

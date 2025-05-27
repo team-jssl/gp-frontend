@@ -1,13 +1,13 @@
 function Sidebar(props) {
   return (
-    <div className="w-64 min-h-screen bg-white shadow-md flex flex-col">
+    <div className="w-[300px] h-screen bg-white shadow-md flex flex-col">{/*min-h-screen -> h-screen*/}
       {/* Logo */}
       <div className="p-4">
         <div className="font-bold text-[#36C] text-[24px]">HiMind</div>
       </div>
 
       {/* Home button */}
-      <div className="p-4 flex items-center ">
+      <div className="pt-3 px-4 flex items-center">
         <div className="w-full p-2 hover:bg-gray-100 rounded cursor-pointer">
           🏠홈
         </div>
@@ -18,25 +18,23 @@ function Sidebar(props) {
         <div className="text-sm text-gray-500">스페이스</div>
 
         {/* Space items */}
-        <div className="mt-2 p-2 flex items-center hover:bg-gray-100 rounded cursor-pointer">
-          <div>💻네트워크</div>
-        </div>
-
-        <div className="mt-1 p-2 flex items-center hover:bg-gray-100 rounded cursor-pointer">
-          <div>🤖딥러닝</div>
-        </div>
-
-        {props.spaceArr.map(item => {
-          return <div className="mt-2 p-2 flex items-center hover:bg-gray-100 rounded cursor-pointer"
-            onClick={() => { props.navigate(`/threadview/${item.spaceId}`) }}>
-            <div>{item.title}</div>
+        <div className="h-[60%] flex flex-col overflow-y-auto overflow-hidden">
+          <div className="mt-2 p-2 flex items-center hover:bg-gray-100 rounded cursor-pointer">
+            <div>💻네트워크</div>
           </div>
-        })}
-      </div>
 
+          <div className="mt-1 p-2 flex items-center hover:bg-gray-100 rounded cursor-pointer">
+            <div>🤖딥러닝</div>
+          </div>
 
-
-      {/* User section - bottom of sidebar */}
+          {props.spaceArr.map(item => {
+            return <div className="mt-2 p-2 flex items-center hover:bg-gray-100 rounded cursor-pointer"
+              onClick={() => { props.navigate(`/threadview/${item.spaceId}`) }}>
+              <div>{item.title}</div>
+            </div>
+          })}
+        </div>
+              {/* User section - bottom of sidebar */}
       <div className="mt-auto p-4 flex items-center gap-[18px]">
         <div className="h-[45px] w-[45px] bg-[#C2D6FF] rounded-full flex items-center justify-center mr-2">
           <svg
@@ -57,6 +55,10 @@ function Sidebar(props) {
         </div>
         <div className="text-[#000] text-[20px] font-[400]">홍길동</div>
       </div>
+      </div>
+
+
+
     </div>
   );
 }

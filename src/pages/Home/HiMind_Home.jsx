@@ -8,19 +8,19 @@ import After_Login from "../../After_Login";
 import createAxiosInstance from "../../API/createAxiosInstance";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "react-oidc-context";
-import Thread from "../../Thread";
+import Thread from "../../components_ysh/Thread";
+
+import * as data from "../../components_ysh/etc_ysh/data"
 
 export default function HiMind_Home() {
-
-
-
-
 
   const auth = useAuth();
   const navigate = useNavigate();
 
   const [spaceArr, setSpaceArr] = useState([]);
   const [threadRecentArr, setThreadRecentArr] = useState([]);
+  const [recentCardsData, setRecentCardsData] = useState(data.recentCardsData);
+  const [recentCardCreated, setRecentCardCreated] = useState(data.recentCardCreated)
 
   //Query용
   const [questionContent, setQuestionContent] = useState("");
@@ -38,9 +38,26 @@ export default function HiMind_Home() {
       });
 
       /* 2) recentcards 데이터 로드 */
+      const today = new Date();
+      const yesterday = new Date(today); // today 복사
+      yesterday.setDate(yesterday.getDate() - 1);
+      //today.setDate(today.getDate() - 1); // 나중에 삭제 예정
+      const dateStr = today.toISOString().split('T')[0];
+      const result2 = await axiosInstance.get(`/stats/latest-activities?filterByDate=range&groupBy=spaceId&from=${yesterday}&to=${today}`).then((result) => {
+        console.log(result.data);
+        setRecentCardsData(result.data);
+      });
 
-      /* 3) 최근 thread 데이터 로드*/
-      const result3 = await axiosInstance.get("/threads?count=3&sortBy=updatedAt").then((result) => {
+      /* 3) 최근 추가된 카드 가져오기 */
+      const result3 = await axiosInstance.get(`/cards/by-date?createdAt=${today}`).then((result) => {
+        setRecentCardCreated[result.data];
+      });
+
+
+
+
+      /* 4) 최근 thread 데이터 로드*/
+      const result4 = await axiosInstance.get("/threads?count=3&sortBy=updatedAt").then((result) => {
         threadRecents = result.data;
         //console.log(threadRecents);
       });
@@ -77,7 +94,7 @@ export default function HiMind_Home() {
 
 
   return (
-    <div className="flex min-w-screen max-h-screen bg-gray-100">
+    <div className="flex min-w-screen max-h-screen bg-gray-100 relative">
       {/* Sidebar - Red outlined area */}
       <Sidebar
         spaceArr={spaceArr}
@@ -111,10 +128,15 @@ export default function HiMind_Home() {
             <Recent_Content
               threadRecentArr={threadRecentArr}
               navigate={navigate}
+              recentCardsData={recentCardsData}
+              setRecentCardsData={setRecentCardsData}
             ></Recent_Content>
           </div>
 
-          <Today_Content></Today_Content>
+          <Today_Content
+            recentCardCreated={recentCardCreated}
+            navigate={navigate}
+          ></Today_Content>
         </div>
 
         <Querybar

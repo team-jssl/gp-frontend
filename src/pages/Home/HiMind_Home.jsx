@@ -10,17 +10,16 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "react-oidc-context";
 import Thread from "../../components_ysh/Thread";
 
+import * as data from "../../components_ysh/etc_ysh/data"
+
 export default function HiMind_Home() {
-
-
-
-
 
   const auth = useAuth();
   const navigate = useNavigate();
 
   const [spaceArr, setSpaceArr] = useState([]);
   const [threadRecentArr, setThreadRecentArr] = useState([]);
+  const [recentCardsData,setRecentCardsData] = useState(data.recentCardsData);
 
   //Query용
   const [questionContent, setQuestionContent] = useState("");
@@ -38,6 +37,14 @@ export default function HiMind_Home() {
       });
 
       /* 2) recentcards 데이터 로드 */
+      const today = new Date();
+      today.setDate(today.getDate() - 1); // 나중에 삭제 예정
+      const dateStr = today.toISOString().split('T')[0];
+      const result2 = await axiosInstance.get(`/stats/latest-activities?filterByDate=range&groupBy=spaceId&from=2025-05-20&to=2025-05-26`).then((result) => {
+        console.log(result.data);
+        setRecentCardsData(result.data);
+      });
+
 
       /* 3) 최근 thread 데이터 로드*/
       const result3 = await axiosInstance.get("/threads?count=3&sortBy=updatedAt").then((result) => {
@@ -111,6 +118,8 @@ export default function HiMind_Home() {
             <Recent_Content
               threadRecentArr={threadRecentArr}
               navigate={navigate}
+              recentCardsData = {recentCardsData}
+              setRecentCardsData = {setRecentCardsData}
             ></Recent_Content>
           </div>
 

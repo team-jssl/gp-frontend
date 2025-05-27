@@ -305,8 +305,8 @@ function Test() {
       </div>
 
       <button onClick={() => {
-        const spaceId= "df5f846d-1d60-4969-85e4-6ccc28419f6f";
-        const title="NAT(Network Address Transiation)";
+        const spaceId = "df5f846d-1d60-4969-85e4-6ccc28419f6f";
+        const title = "NAT(Network Address Transiation)";
         const cardBody = {
           "spaceId": spaceId,
           "title": title
@@ -322,20 +322,26 @@ function Test() {
           "content": "ddddddddddddddddddddddd"
         }
 
-        axiosInstance.post(`/cards/${cardId}/cardlinks`, Body).then((result) =>
-          { console.log(result.data) }).catch((e) => { console.log(e) });
+        axiosInstance.post(`/cards/${cardId}/cardlinks`, Body).then((result) => { console.log(result.data) }).catch((e) => { console.log(e) });
 
-      }}></button>
+      }}>카드 링크 생성</button>
 
-      <button onClick={()=>{
-        const cardId= 'bd2363e8-d402-4665-a209-2467cf348278';
+      <button onClick={() => {
+        const cardId = '4aff2236-0c99-4d56-b926-a63afd0aac32';
 
-        axiosInstance.delete(`/cards/${cardId}/cardlinks/9ef9eebb-33be-43a1-845c-cb05c0719977`).then((result) =>
-          { console.log(result.data) }).catch((e) => { console.log(e) });}}
-        >
+        axiosInstance.delete(`/cards/${cardId}/cardlinks`).then((result) => { console.log(result.data) }).catch((e) => { console.log(e) });
+      }}
+      >
+
+
 
       </button>
-
+      <button onClick={() => {
+        axiosInstance.get(`/stats/latest-activities?filterByDate=range&groupBy=spaceId&from=2025-05-20&to=2025-05-26`)
+        .then((result) => { console.log(result.data) }).catch((e) => { console.log(e) });
+      }}
+      > 홈화면 최근 카드 조회
+      </button>
 
 
     </>

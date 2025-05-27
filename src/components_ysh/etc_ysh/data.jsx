@@ -166,5 +166,25 @@ const recentCardsData = [
   }
 ]
 
+const recentCardCreated = [
+	{
+		"cardId": "7c1192a8-1745-434f-acea-619214767e8c",
+		"spaceId": "7c1192a8-1745-434f-acea-619214767e8c",
+		"title": "NAT(Network Address Transiation)",
+	  "createdAt": "2025-02-01T12:00:00+09:00"
+	},
+	{
+		"cardId": "7c1192a8-1745-434f-acea-619214767e8c",
+		"spaceId": "7c1192a8-1745-434f-acea-619214767e8c",
+		"title": "사설 IP(Private IP)",
+		"createdAt": "2025-02-01T12:00:00+09:00"
+	},
+	{
+		"cardId": "7c1192a8-1745-434f-acea-619214767e8c",
+		"spaceId": "7c1192a8-1745-434f-acea-619214767e8c",
+		"title": "IPv4",
+		"createdAt": "2025-02-01T12:00:00+09:00"
+	}
+]
 
-export { cards_data , recentCardsData };
+export { cards_data , recentCardsData , recentCardCreated};

@@ -145,7 +145,7 @@ function Graph_graph_section({
             ({ firstSelectedNode }) => setFirstSelectedNode(firstSelectedNode),
             edges,
             nodes,
-            space_id,
+            spaceId,
             graphId,
             spaceId,
             space_title,
@@ -210,7 +210,7 @@ function Graph_graph_section({
             newNodePosition={newNodePosition}
             nodes={nodes.current}
             edges={edges.current}
-            rootNodeId={space_id}
+            rootNodeId={spaceId}
             graphId={graphId}
             spaceId={spaceId}
             setGraph={setGraph}
@@ -243,7 +243,7 @@ function Graph_graph_section({
             selectedNodeId={selectedNodeId}
             nodes={nodes.current}
             edges={edges.current}
-            rootNodeId={space_id}
+            rootNodeId={spaceId}
             graphId={graphId}
             spaceId={spaceId}
             setGraph={setGraph}

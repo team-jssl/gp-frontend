@@ -4,11 +4,11 @@ import { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
 import Cards_Info from "../Cards/Cards_Info";
 
-function Graph_info_section({ leftWidth, card, handleDelete, handleEdit }) {
+function Graph_info_section({ leftWidth, card, handleDelete, handleEdit, isModalOpen,setIsModalOpen, }) {
   let axiosInstance = useSelector((state) => {
     return state.axiosInstance;
   });
-  const [isModalOpen, setIsModalOpen] = useState(false);
+
   const handleCardClick = () => {
     setIsModalOpen(true);
   };

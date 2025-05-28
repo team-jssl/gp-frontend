@@ -5,6 +5,7 @@ import { useState, useRef, useEffect } from "react";
 import { useLocation, useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { parseGraphItems } from "./parseGraphItems";
+import { DataSet } from "vis-data";
 
 function Graph() {
   const { space_id } = useParams();
@@ -24,6 +25,9 @@ function Graph() {
 
   const [isCardSelected, setIsCardSelected] = useState(false);
   const [selectedCardInfo, setSelectedCardInfo] = useState(null);
+
+  const nodes = useRef(new DataSet([]));
+  const edges = useRef(new DataSet([]));
 
   //작업용 그래프 patch
   // const patchGraph = {
@@ -126,6 +130,9 @@ function Graph() {
       .delete(`/cards/${cardId}`)
       .then(() => {
         console.log("카드 삭제 완료");
+        // 카드 정보 패널도 닫기
+        setIsCardSelected(false);
+        setSelectedCardInfo(null);
       })
       .catch((e) => console.log(e));
   };
@@ -154,6 +161,8 @@ function Graph() {
       >
         {/* 그래프 섹션 */}
         <Graph_graph_section
+          nodes={nodes}
+          edges={edges}
           leftWidth={leftWidth}
           graph={graph}
           graphId={graphId}

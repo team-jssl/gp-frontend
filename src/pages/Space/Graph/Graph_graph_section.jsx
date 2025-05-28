@@ -20,6 +20,8 @@ import Graph_DeleteConfirmModal from "./Graph_DeleteConfirmModal";
 import Graph_RenameNodeInput from "./Graph_RenameNodeInput";
 
 function Graph_graph_section({
+  nodes,
+  edges,
   leftWidth,
   graph,
   graphId,
@@ -37,8 +39,6 @@ function Graph_graph_section({
   // 더미데이터
   // const nodes  = useRef(initialNodes);
   // const edges = useRef(initialEdges);
-  const nodes = useRef(new DataSet([]));
-  const edges = useRef(new DataSet([]));
 
   // 그래프 데이터 반영
   useEffect(() => {

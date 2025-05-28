@@ -1,5 +1,8 @@
 import React from "react";
 import folderIcon from "../../../assets/folder.png";
+import { useSelector } from "react-redux";
+import { convertGraphToServerFormat } from "./convertGraphToServerFormat";
+import { parseGraphItems } from "./parseGraphItems";
 
 const Graph_NewNodeInputBox = ({
   newNodeInputPosition,
@@ -10,8 +13,14 @@ const Graph_NewNodeInputBox = ({
   nodes,
   edges,
   rootNodeId,
+  graphId,
+  spaceId,
+  setGraph,
+  space_title,
 }) => {
-  const handleConfirm = () => {
+  const axiosInstance = useSelector((state) => state.axiosInstance);
+
+  const handleConfirm = async () => {
     const newNodeId = nodes.length + Math.floor(Math.random() * 1000);
     const newNode = {
       id: newNodeId,
@@ -23,7 +32,34 @@ const Graph_NewNodeInputBox = ({
       y: newNodePosition.y,
     };
     nodes.add(newNode);
-    edges.add({ from: rootNodeId, to: newNodeId });
+    edges.add({ from: newNodeId, to: rootNodeId });
+
+    const updatedGraphData = {
+      graphId: graphId,
+      spaceId: spaceId,
+      items: convertGraphToServerFormat(nodes, edges, rootNodeId),
+    };
+
+    try {
+      // Send PATCH request to the server
+      const response = await axiosInstance.patch(
+        `/graphs/${graphId}`,
+        updatedGraphData
+      );
+      // Update the local graph state with the response
+      const parsed = parseGraphItems(
+        response.data.items,
+        null,
+        [],
+        [],
+        { current: 1 },
+        space_title,
+        spaceId
+      );
+      setGraph(parsed);
+    } catch (error) {
+      console.error("Error updating graph:", error);
+    }
     setIsCreatingNode(false);
   };
 

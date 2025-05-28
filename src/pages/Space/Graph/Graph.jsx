@@ -24,8 +24,6 @@ function Graph() {
 
   const [isCardSelected, setIsCardSelected] = useState(false);
   const [selectedCardInfo, setSelectedCardInfo] = useState(null);
-  
-
 
   //작업용 그래프 patch
   // const patchGraph = {
@@ -96,7 +94,15 @@ function Graph() {
       .then((result) => {
         console.log(result.data);
         setGraphId(result.data.graphId);
-        const parsed = parseGraphItems(result.data.items, null, [], [], { current: 1 }, space_title, space_id);
+        const parsed = parseGraphItems(
+          result.data.items,
+          null,
+          [],
+          [],
+          { current: 1 },
+          space_title,
+          space_id
+        );
         setGraph(parsed);
         console.log(parsed);
       })
@@ -113,6 +119,31 @@ function Graph() {
 
   const handleMouseUp = () => {
     isResizing.current = false;
+  };
+
+  const handleDeleteCard = (cardId) => {
+    axiosInstance
+      .delete(`/cards/${cardId}`)
+      .then(() => {
+        setCards((prevCards) =>
+          prevCards.filter((card) => card.cardId !== cardId)
+        );
+      })
+      .catch((e) => console.log(e));
+  };
+
+  const handleEditCard = (cardId, newTitle) => {
+    const patchData = { title: newTitle };
+    axiosInstance
+      .patch(`/cards/${cardId}`, patchData)
+      .then(() => {
+        setCards((prevCards) =>
+          prevCards.map((card) =>
+            card.cardId === cardId ? { ...card, title: newTitle } : card
+          )
+        );
+      })
+      .catch((e) => console.log(e));
   };
 
   return (
@@ -136,7 +167,12 @@ function Graph() {
         />
 
         {/* 하이링크 섹션 */}
-        <Graph_info_section leftWidth={leftWidth}></Graph_info_section>
+        <Graph_info_section
+          leftWidth={leftWidth}
+          card={selectedCardInfo}
+          handleDelete={handleDeleteCard}
+          handleEdit={handleEditCard}
+        ></Graph_info_section>
       </div>
     </div>
   );

@@ -161,14 +161,17 @@ function Graph_graph_section({
 
             if (node.options.group === "card") {
               setIsCardSelected(true);
+              console.log("카드 선택됨: true");
               handleNodeClick(nodeId); // 카드 정보 요청
             } else {
               setIsCardSelected(false);
+              console.log("카드 선택 안됨: false (그룹이 card 아님)");
               setSelectedCardInfo(null); // 카드 정보 초기화
             }
           } else {
             setIsCardSelected(false);
             setSelectedCardInfo(null);
+            console.log("카드 선택 안됨: false (노드 없음)");
           }
           break;
       }

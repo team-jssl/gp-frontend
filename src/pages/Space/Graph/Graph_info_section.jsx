@@ -2,28 +2,19 @@ import React from "react";
 import link_icon from "../../../assets/link_icon.png";
 import { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
+import Cards_Info from "../Cards/Cards_Info";
 
 function Graph_info_section({ leftWidth, card, handleDelete, handleEdit }) {
   let axiosInstance = useSelector((state) => {
     return state.axiosInstance;
   });
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const handleCardClick = () => {
+    setIsModalOpen(true);
+  };
   const closeModal = () => {
     setIsModalOpen(false);
   };
-
-  // 요약 표시 여부 상태
-  const [showSummary, setShowSummary] = useState(false);
-
-  // 요약 내용 상태
-  const [summary, setSummary] = useState({
-    title: "요약",
-    items: [
-      "내부 IP와 외부 IP의 상호 변환",
-      "공인 IP 절약, 보안 강화, 네트워크 유연성 제공",
-      "라우터, 방화벽 등 네트워크 경계 장비에서 작동",
-    ],
-  });
 
   // 요약 생성/재생성 함수
   const handleGenerateSummary = () => {
@@ -71,14 +62,24 @@ function Graph_info_section({ leftWidth, card, handleDelete, handleEdit }) {
                 </ul>
               </div>
 
-              {/* 요약 섹션 (아래쪽) */}
-              {showSummary && (
+              {/* 요약 섹션 (아래쪽): 카드에 요약 존재시 보여주도록 */}
+              {card.aiSummary && card.aiSummary.length > 0 && (
                 <div className="bg-[#F2F7FF] rounded-md p-[20px] m-4">
-                  <div className="text-[16px] font-[600]">{summary.title}</div>
-                  <ul className="list-disc">
-                    {summary.items.map((item, index) => (
-                      <li key={index} className="text-[16px] font-[400]">
-                        {item}
+                  <div className="text-[16px] font-[600]">요약</div>
+                  <ul>
+                    {(card.aiSummary
+                      ? card.aiSummary
+                          .split("\n")
+                          .map((line) => line.trim())
+                          .filter((line) => line)
+                          .map((line) => line.replace(/^-\s*/, ""))
+                      : []
+                    ).map((summary, index) => (
+                      <li key={index} className="flex items-start">
+                        <span className="text-black mr-3">•</span>
+                        <span className="text-black text-[16px] font-[400]">
+                          {summary}
+                        </span>
                       </li>
                     ))}
                   </ul>
@@ -91,21 +92,26 @@ function Graph_info_section({ leftWidth, card, handleDelete, handleEdit }) {
           <div className="flex gap-3 justify-end items-center p-3">
             <div
               className="w-28 h-8 border border-[#ABABAB] rounded-md flex justify-center items-center hover:bg-gray-100"
-              onClick={handleGenerateSummary}
-            >
-              <div className="text-[14px] font-[600] text-[#A6A6A6]">
-                {showSummary ? "요약 재생성" : "요약 생성"}
-              </div>
-            </div>
-            <div
-              className="w-28 h-8 border border-[#ABABAB] rounded-md flex justify-center items-center hover:bg-gray-100"
               onClick={() => console.log("수정 버튼 클릭됨")}
             >
-              <div className="text-[14px] font-[600] text-[#A6A6A6]">수정</div>
+              <div
+                className="text-[14px] font-[600] text-[#A6A6A6]"
+                onClick={handleCardClick}
+              >
+                카드 보기
+              </div>
             </div>
           </div>
         </div>
       </div>
+      {/* 모달 */}
+      {isModalOpen && (
+        <Cards_Info
+          card={card}
+          closeModal={closeModal}
+          handleDelete={handleDelete}
+        />
+      )}
     </div>
   );
 }

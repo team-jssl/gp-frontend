@@ -125,9 +125,7 @@ function Graph() {
     axiosInstance
       .delete(`/cards/${cardId}`)
       .then(() => {
-        setCards((prevCards) =>
-          prevCards.filter((card) => card.cardId !== cardId)
-        );
+        console.log("카드 삭제 완료");
       })
       .catch((e) => console.log(e));
   };

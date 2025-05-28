@@ -3,6 +3,7 @@ import { Network } from "vis-network";
 import { DataSet } from "vis-data";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useParams } from "react-router-dom";
+import { useSelector } from "react-redux";
 
 import { parseGraphItems } from "./parseGraphItems";
 import graphOptions from "./graphOptions";
@@ -26,6 +27,7 @@ function Graph_graph_section({
   spaceId,
   space_title,
 }) {
+  const axiosInstance = useSelector((state) => state.axiosInstance);
   const { space_id } = useParams();
   const [activeButton, setActiveButton] = useState(null);
   const container = useRef(null);
@@ -73,6 +75,7 @@ function Graph_graph_section({
 
   // 노드 연결 기능을 위한 상태 추가
   const [firstSelectedNode, setFirstSelectedNode] = useState(null);
+  const firstSelectedNodeRef = useRef(null);
 
   useEffect(() => {
     if (container.current) {
@@ -116,9 +119,17 @@ function Graph_graph_section({
           handleClickConnectNode(
             params,
             network,
+            firstSelectedNodeRef,
             { firstSelectedNode },
             ({ firstSelectedNode }) => setFirstSelectedNode(firstSelectedNode),
-            edges
+            edges,
+            nodes,
+            space_id,
+            graphId,
+            spaceId,
+            space_title,
+            setGraph,
+            axiosInstance
           );
           break;
         default:
@@ -191,12 +202,12 @@ function Graph_graph_section({
             setSelectedNodeId={setSelectedNodeId}
             selectedNodeId={selectedNodeId}
             nodes={nodes.current}
-            edges={edges.current} 
-            rootNodeId={space_id} 
-            graphId={graphId} 
-            spaceId={spaceId} 
-            setGraph={setGraph} 
-            space_title={space_title} 
+            edges={edges.current}
+            rootNodeId={space_id}
+            graphId={graphId}
+            spaceId={spaceId}
+            setGraph={setGraph}
+            space_title={space_title}
           />
         )}
       </div>

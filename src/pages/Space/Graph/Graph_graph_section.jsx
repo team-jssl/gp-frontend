@@ -175,6 +175,10 @@ function Graph_graph_section({
             nodeToDelete={nodeToDelete}
             nodes={nodes.current}
             edges={edges.current}
+            graphId={graphId}
+            spaceId={spaceId}
+            setGraph={setGraph}
+            space_title={space_title}
           />
         )}
 

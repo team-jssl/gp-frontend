@@ -167,12 +167,14 @@ function Graph() {
         />
 
         {/* 하이링크 섹션 */}
-        <Graph_info_section
-          leftWidth={leftWidth}
-          card={selectedCardInfo}
-          handleDelete={handleDeleteCard}
-          handleEdit={handleEditCard}
-        ></Graph_info_section>
+        {isCardSelected && selectedCardInfo && (
+          <Graph_info_section
+            leftWidth={leftWidth}
+            card={selectedCardInfo}
+            handleDelete={handleDeleteCard}
+            handleEdit={handleEditCard}
+          />
+        )}
       </div>
     </div>
   );

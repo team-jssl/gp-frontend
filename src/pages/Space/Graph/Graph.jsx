@@ -125,16 +125,55 @@ function Graph() {
     isResizing.current = false;
   };
 
-  const handleDeleteCard = (cardId) => {
-    axiosInstance
-      .delete(`/cards/${cardId}`)
-      .then(() => {
-        console.log("카드 삭제 완료");
-        // 카드 정보 패널도 닫기
-        setIsCardSelected(false);
-        setSelectedCardInfo(null);
-      })
-      .catch((e) => console.log(e));
+  const handleDeleteCard = async (cardId) => {
+    try {
+      // 카드 삭제
+      await axiosInstance.delete(`/cards/${cardId}`);
+      console.log("카드 삭제 완료");
+
+      // vis 네트워크에서 카드 노드 및 엣지 삭제
+      const nodeToDelete = cardId;
+
+      // 해당 노드로 들어오는 엣지만 삭제 (부모 → 나)
+      const connectedEdges = edges.current.get({
+        filter: (edge) =>
+          edge.to === nodeToDelete || edge.from === nodeToDelete,
+      });
+
+      // 보통 리프 노드는 자식이 없지만, 방어적으로 둘 다 지워줌
+      edges.current.remove(connectedEdges.map((edge) => edge.id));
+      nodes.current.remove({ id: nodeToDelete });
+
+      // PATCH
+      const updatedGraphItems = convertGraphToServerFormat(
+        nodes.current.get(),
+        edges.current.get(),
+        space_id
+      );
+
+      const res = await axiosInstance.patch(`/graphs/${graphId}`, {
+        graphId,
+        spaceId: space_id,
+        items: updatedGraphItems,
+      });
+
+      const parsed = parseGraphItems(
+        res.data.items,
+        null,
+        [],
+        [],
+        { current: 1 },
+        space_title,
+        space_id
+      );
+      setGraph(parsed);
+
+      // 4. 카드 정보 패널 닫기
+      setIsCardSelected(false);
+      setSelectedCardInfo(null);
+    } catch (e) {
+      console.error("카드 삭제 또는 그래프 업데이트 실패:", e);
+    }
   };
 
   const handleEditCard = (cardId, newTitle) => {

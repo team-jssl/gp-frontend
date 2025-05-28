@@ -45,17 +45,17 @@ function Graph() {
   //             {
   //               type: "card",
   //               name: "NAT",
-  //               cardId: "08932cde-fe85-49ed-b31a-8cf5aacc7f06",
+  //               cardId: "2eb20a08-aa07-4118-b637-3250e775ad5b",
   //             },
   //             {
   //               type: "card",
   //               name: "사설 IP",
-  //               cardId: "c880bc55-e293-41fd-b79b-cadf21d762ef",
+  //               cardId: "0cc29f36-0251-460b-b43a-2282a6600391",
   //             },
   //             {
   //               type: "card",
   //               name: "공인 IP",
-  //               cardId: "dd6b4306-d11a-46f8-bb03-4cdac862b33e",
+  //               cardId: "91b925f5-ad97-4d7e-b499-dd6a2514c339",
   //             },
   //           ],
   //         },
@@ -68,12 +68,12 @@ function Graph() {
   //         {
   //           type: "card",
   //           name: "UDP",
-  //           cardId: "847d6260-768c-46ab-bc03-d123683c87b1",
+  //           cardId: "caf9c234-2552-4ba7-aaff-325ff2d74640",
   //         },
   //         {
   //           type: "card",
   //           name: "TCP",
-  //           cardId: "d3759fae-8036-4fdd-8e78-fa7075f6e20e",
+  //           cardId: "854ff1df-9ef3-4366-8280-cb5f18309f2e",
   //         },
   //       ],
   //     },
@@ -92,6 +92,20 @@ function Graph() {
   //     });
   // }, []);
 
+  // 작업용 임시 카드
+  // const cardTitles = ["NAT", "사설 IP", "공인 IP", "UDP", "TCP"];
+  // for (const title of cardTitles) {
+  //   axiosInstance
+  //     .post("/cards", { "spaceId": tempSpaceId, "title": title })
+  //     .then((res) => {
+  //       console.log(res.data);
+  //     })
+  //     .catch((e) => {
+  //       console.error(e);
+  //     });
+  // }
+
+  // 그래프 가져오기
   useEffect(() => {
     axiosInstance
       .get(`/graphs?spaceId=${tempSpaceId}`)

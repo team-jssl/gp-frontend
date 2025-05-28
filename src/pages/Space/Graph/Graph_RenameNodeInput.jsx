@@ -1,4 +1,7 @@
 import React from "react";
+import { useSelector } from "react-redux";
+import { convertGraphToServerFormat } from "./convertGraphToServerFormat";
+import { parseGraphItems } from "./parseGraphItems";
 
 const Graph_RenameNodeInput = ({
   inputPosition,
@@ -7,11 +10,53 @@ const Graph_RenameNodeInput = ({
   setSelectedNodeId,
   selectedNodeId,
   nodes,
+  edges,
+  rootNodeId,
+  graphId,
+  spaceId,
+  setGraph,
+  space_title,
 }) => {
-  const handleConfirm = () => {
+  const axiosInstance = useSelector((state) => state.axiosInstance);
+
+   // 현재 선택된 노드 정보 가져오기
+  const selectedNode = selectedNodeId ? nodes.get(selectedNodeId) : null;
+
+  // folder 타입이 아닌 경우 렌더링하지 않음
+  if (!selectedNode || selectedNode.group !== "folder") {
+    return null;
+  }
+
+  const handleConfirm = async () => {
     if (inputValue.trim() !== "") {
       nodes.update({ id: selectedNodeId, label: inputValue });
+
+      const updatedGraphData = {
+        graphId: graphId,
+        spaceId: spaceId,
+        items: convertGraphToServerFormat(nodes.get(), edges.get(), rootNodeId),
+      };
+
+      try {
+        const response = await axiosInstance.patch(
+          `/graphs/${graphId}`,
+          updatedGraphData
+        );
+        const parsed = parseGraphItems(
+          response.data.items,
+          null,
+          [],
+          [],
+          { current: 1 },
+          space_title,
+          spaceId
+        );
+        setGraph(parsed);
+      } catch (error) {
+        console.error("Error updating graph:", error);
+      }
     }
+
     setSelectedNodeId(null);
   };
 
@@ -26,7 +71,8 @@ const Graph_RenameNodeInput = ({
         padding: "8px",
         borderRadius: "8px",
         width: "200px",
-        boxShadow: "0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24)",
+        boxShadow:
+          "0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24)",
       }}
     >
       <div className="relative">

@@ -191,6 +191,12 @@ function Graph_graph_section({
             setSelectedNodeId={setSelectedNodeId}
             selectedNodeId={selectedNodeId}
             nodes={nodes.current}
+            edges={edges.current} 
+            rootNodeId={space_id} 
+            graphId={graphId} 
+            spaceId={spaceId} 
+            setGraph={setGraph} 
+            space_title={space_title} 
           />
         )}
       </div>

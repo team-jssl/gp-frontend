@@ -18,6 +18,7 @@ import useEnableDragZoom from "./useEnableDragZoom";
 import Graph_NewNodeInputBox from "./Graph_NewNodeInputBox";
 import Graph_DeleteConfirmModal from "./Graph_DeleteConfirmModal";
 import Graph_RenameNodeInput from "./Graph_RenameNodeInput";
+import { convertGraphToServerFormat } from "./convertGraphToServerFormat"; 
 
 function Graph_graph_section({
   nodes,
@@ -30,9 +31,11 @@ function Graph_graph_section({
   space_title,
   setIsCardSelected,
   setSelectedCardInfo,
+  removedCardIds,
+  setRemovedCardIds,
 }) {
   const axiosInstance = useSelector((state) => state.axiosInstance);
-  const { space_id } = useParams();
+  //const { space_id } = useParams();
   const [activeButton, setActiveButton] = useState(null);
   const container = useRef(null);
   const networkRef = useRef(null);
@@ -54,6 +57,87 @@ function Graph_graph_section({
       }
     }
   }, [graph]);
+
+  useEffect(() => {
+  if (removedCardIds.length === 0) return;
+
+  async function processDeletions() {
+    for (const cardId of removedCardIds) {
+      if (nodes.current.get(cardId)) {
+        // 1. 삭제할 노드와 연결된 엣지 조회
+        const connectedEdges = edges.current.get({
+          filter: (edge) => edge.from === cardId || edge.to === cardId,
+        });
+
+        // 2. 부모 노드 찾기 (nodeToDelete로 들어오는 엣지)
+        const parentEdge = connectedEdges.find((edge) => edge.to === cardId);
+        const parentNodeId = parentEdge?.from;
+
+        // 3. 자식 노드 찾기 (nodeToDelete에서 나가는 엣지)
+        const childEdges = connectedEdges.filter((edge) => edge.from === cardId);
+        const childNodeIds = childEdges.map((edge) => edge.to);
+
+        // 4. 자식 노드를 부모 노드에 연결 (중복 체크 포함)
+        if (parentNodeId) {
+          childNodeIds.forEach((childId) => {
+            if (nodes.current.get(childId)) {
+              const exists = edges.current.get({
+                filter: (e) => e.from === childId && e.to === parentNodeId,
+              });
+              if (exists.length === 0) {
+                edges.current.add({ from: childId, to: parentNodeId });
+              }
+            }
+          });
+        }
+
+        // 5. 삭제할 노드와 연결된 모든 엣지 삭제
+        edges.current.remove(connectedEdges.map((edge) => edge.id));
+
+        // 6. 노드 삭제
+        nodes.current.remove({ id: cardId });
+      }
+    }
+
+    // 7. 화면 업데이트 (네트워크 리렌더링)
+    networkRef.current.redraw();
+
+    // 8. 서버에 변경사항 PATCH 요청
+    const updatedGraphItems = convertGraphToServerFormat(
+      nodes.current.get(),
+      edges.current.get(),
+      spaceId
+    );
+
+    try {
+      const res = await axiosInstance.patch(`/graphs/${graphId}`, {
+        graphId,
+        spaceId: spaceId,
+        items: updatedGraphItems,
+      });
+
+      // 9. 서버 응답 후 파싱 및 상태 갱신
+      const parsed = parseGraphItems(
+        res.data.items,
+        null,
+        [],
+        [],
+        { current: 1 },
+        space_title,
+        spaceId
+      );
+      setGraph(parsed);
+
+      // 10. 삭제 목록 초기화
+      setRemovedCardIds([]);
+    } catch (err) {
+      console.error("그래프 업데이트 중 오류:", err);
+    }
+  }
+
+  processDeletions();
+}, [removedCardIds]);
+
 
   // 버튼1: 추가
   const [isCreatingNode, setIsCreatingNode] = useState(false);

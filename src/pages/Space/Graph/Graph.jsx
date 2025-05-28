@@ -8,8 +8,9 @@ import { parseGraphItems } from "./parseGraphItems";
 import { DataSet } from "vis-data";
 
 function Graph() {
-  const { space_id } = useParams();
-  const tempSpaceId = "43479d53-292f-4ca9-9a00-8560ad077317";
+  //const { space_id } = useParams();
+  // 임시!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+  const space_id = "43479d53-292f-4ca9-9a00-8560ad077317";
   const location = useLocation();
   const space_title = location.state?.title;
 
@@ -25,6 +26,8 @@ function Graph() {
 
   const [isCardSelected, setIsCardSelected] = useState(false);
   const [selectedCardInfo, setSelectedCardInfo] = useState(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [removedCardIds, setRemovedCardIds] = useState([]);
 
   const nodes = useRef(new DataSet([]));
   const edges = useRef(new DataSet([]));
@@ -45,17 +48,17 @@ function Graph() {
   //             {
   //               type: "card",
   //               name: "NAT",
-  //               cardId: "2eb20a08-aa07-4118-b637-3250e775ad5b",
+  //               cardId: "d976f2d6-30d2-4ced-88af-8e4a43f69f62",
   //             },
   //             {
   //               type: "card",
   //               name: "사설 IP",
-  //               cardId: "0cc29f36-0251-460b-b43a-2282a6600391",
+  //               cardId: "5ef8344d-82da-4966-8d24-b8a679cb6438",
   //             },
   //             {
   //               type: "card",
   //               name: "공인 IP",
-  //               cardId: "91b925f5-ad97-4d7e-b499-dd6a2514c339",
+  //               cardId: "19b72771-b702-4ace-bdb1-3838498b9a8a",
   //             },
   //           ],
   //         },
@@ -68,12 +71,12 @@ function Graph() {
   //         {
   //           type: "card",
   //           name: "UDP",
-  //           cardId: "caf9c234-2552-4ba7-aaff-325ff2d74640",
+  //           cardId: "73d7c649-8b61-4951-85b6-df2cc725eddc",
   //         },
   //         {
   //           type: "card",
   //           name: "TCP",
-  //           cardId: "854ff1df-9ef3-4366-8280-cb5f18309f2e",
+  //           cardId: "776db374-3407-4ade-ba07-a710a234fa86",
   //         },
   //       ],
   //     },
@@ -92,11 +95,11 @@ function Graph() {
   //     });
   // }, []);
 
-  // 작업용 임시 카드
+  //  작업용 임시 카드
   // const cardTitles = ["NAT", "사설 IP", "공인 IP", "UDP", "TCP"];
   // for (const title of cardTitles) {
   //   axiosInstance
-  //     .post("/cards", { "spaceId": tempSpaceId, "title": title })
+  //     .post("/cards", { "spaceId": space_id, "title": title })
   //     .then((res) => {
   //       console.log(res.data);
   //     })
@@ -108,7 +111,7 @@ function Graph() {
   // 그래프 가져오기
   useEffect(() => {
     axiosInstance
-      .get(`/graphs?spaceId=${tempSpaceId}`)
+      .get(`/graphs?spaceId=${space_id}`)
       .then((result) => {
         console.log(result.data);
         setGraphId(result.data.graphId);
@@ -141,52 +144,12 @@ function Graph() {
 
   const handleDeleteCard = async (cardId) => {
     try {
-      // 카드 삭제
       await axiosInstance.delete(`/cards/${cardId}`);
       console.log("카드 삭제 완료");
 
-      // vis 네트워크에서 카드 노드 및 엣지 삭제
-      const nodeToDelete = cardId;
-
-      // 해당 노드로 들어오는 엣지만 삭제 (부모 → 나)
-      const connectedEdges = edges.current.get({
-        filter: (edge) =>
-          edge.to === nodeToDelete || edge.from === nodeToDelete,
-      });
-
-      // 보통 리프 노드는 자식이 없지만, 방어적으로 둘 다 지워줌
-      edges.current.remove(connectedEdges.map((edge) => edge.id));
-      nodes.current.remove({ id: nodeToDelete });
-
-      // PATCH
-      const updatedGraphItems = convertGraphToServerFormat(
-        nodes.current.get(),
-        edges.current.get(),
-        space_id
-      );
-
-      const res = await axiosInstance.patch(`/graphs/${graphId}`, {
-        graphId,
-        spaceId: space_id,
-        items: updatedGraphItems,
-      });
-
-      const parsed = parseGraphItems(
-        res.data.items,
-        null,
-        [],
-        [],
-        { current: 1 },
-        space_title,
-        space_id
-      );
-      setGraph(parsed);
-
-      // 4. 카드 정보 패널 닫기
-      setIsCardSelected(false);
-      setSelectedCardInfo(null);
+      setRemovedCardIds((prev) => [...prev, cardId]);
     } catch (e) {
-      console.error("카드 삭제 또는 그래프 업데이트 실패:", e);
+      console.error("카드 삭제 실패:", e);
     }
   };
 
@@ -224,6 +187,8 @@ function Graph() {
           space_title={space_title}
           setIsCardSelected={setIsCardSelected}
           setSelectedCardInfo={setSelectedCardInfo}
+          removedCardIds={removedCardIds}
+          setRemovedCardIds={setRemovedCardIds}
         />
 
         {/* 하이링크 섹션 */}
@@ -233,6 +198,8 @@ function Graph() {
             card={selectedCardInfo}
             handleDelete={handleDeleteCard}
             handleEdit={handleEditCard}
+            isModalOpen={isModalOpen}
+            setIsModalOpen={setIsModalOpen}
           />
         )}
       </div>

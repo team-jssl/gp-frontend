@@ -16,24 +16,6 @@ const Graph_DeleteConfirmModal = ({
 }) => {
   const axiosInstance = useSelector((state) => state.axiosInstance);
 
-  // const handleDelete = () => {
-  //   console.log("삭제 시도 - nodeToDelete:", nodeToDelete);
-  //   console.log("nodes.remove 존재:", typeof nodes.remove === "function");
-
-  //   if (nodeToDelete) {
-  //     nodes.remove({ id: nodeToDelete });
-  //     const connectedEdges = edges.get({
-  //       filter: (edge) =>
-  //         edge.from === nodeToDelete || edge.to === nodeToDelete,
-  //     });
-
-  //     console.log("삭제할 엣지:", connectedEdges);
-
-  //     edges.remove(connectedEdges);
-  //   }
-  //   setShowDeleteModal(false);
-  // };
-
 const handleDelete = async () => {
   if (!nodeToDelete) return;
 

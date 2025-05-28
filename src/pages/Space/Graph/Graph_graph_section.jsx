@@ -26,6 +26,8 @@ function Graph_graph_section({
   setGraph,
   spaceId,
   space_title,
+  setIsCardSelected,
+  setSelectedCardInfo,
 }) {
   const axiosInstance = useSelector((state) => state.axiosInstance);
   const { space_id } = useParams();
@@ -38,7 +40,7 @@ function Graph_graph_section({
   const nodes = useRef(new DataSet([]));
   const edges = useRef(new DataSet([]));
 
-  // 🔄 그래프 데이터 반영
+  // 그래프 데이터 반영
   useEffect(() => {
     nodes.current = new DataSet(graph.nodes);
     edges.current = new DataSet(graph.edges);
@@ -76,6 +78,25 @@ function Graph_graph_section({
   // 노드 연결 기능을 위한 상태 추가
   const [firstSelectedNode, setFirstSelectedNode] = useState(null);
   const firstSelectedNodeRef = useRef(null);
+
+  // 노드가 선택됐을 때 카드 노드 정보 요청
+  const handleNodeClick = (nodeId) => {
+    const node = networkRef.current.body.nodes[nodeId];
+
+    // 툴바가 완전히 비활성 상태이고, 노드의 그룹이 'card'인 경우에만 작동
+    if (activeButton === null && node.options.group === "card") {
+      axiosInstance
+        .get(`/cards/${nodeId}`)
+        .then((result) => {
+          console.log(result.data);
+          setSelectedCardInfo(result.data);
+        })
+        .catch((error) => {
+          console.error("카드 정보를 불러오는 중 오류 발생:", error);
+          setSelectedCardInfo(null); // 실패 시 초기화
+        });
+    }
+  };
 
   useEffect(() => {
     if (container.current) {
@@ -133,6 +154,22 @@ function Graph_graph_section({
           );
           break;
         default:
+          // 버튼 비활성 상태에서 노드 클릭 시 카드 정보 표시
+          if (params.nodes.length > 0) {
+            const nodeId = params.nodes[0];
+            const node = network.body.nodes[nodeId];
+
+            if (node.options.group === "card") {
+              setIsCardSelected(true);
+              handleNodeClick(nodeId); // 카드 정보 요청
+            } else {
+              setIsCardSelected(false);
+              setSelectedCardInfo(null); // 카드 정보 초기화
+            }
+          } else {
+            setIsCardSelected(false);
+            setSelectedCardInfo(null);
+          }
           break;
       }
     };

@@ -18,9 +18,14 @@ function Graph() {
   const isResizing = useRef(false);
 
   const [graph, setGraph] = useState([]);
-  const [parsedGraph, setParsedGraph] = useState({ nodes: [], edges: [] });
+  // const [parsedGraph, setParsedGraph] = useState({ nodes: [], edges: [] });
 
   const [graphId, setGraphId] = useState("");
+
+  const [isCardSelected, setIsCardSelected] = useState(false);
+  const [selectedCardInfo, setSelectedCardInfo] = useState(null);
+  
+
 
   //작업용 그래프 patch
   // const patchGraph = {
@@ -126,6 +131,8 @@ function Graph() {
           setGraph={setGraph}
           spaceId={space_id}
           space_title={space_title}
+          setIsCardSelected={setIsCardSelected}
+          setSelectedCardInfo={setSelectedCardInfo}
         />
 
         {/* 하이링크 섹션 */}

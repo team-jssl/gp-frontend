@@ -30,8 +30,8 @@ export function convertGraphToServerFormat(nodes, edges, rootNodeId) {
   };
 
   const root = nodeMap[rootNodeId];
-  if (!root) return [];
-
+  if (!root) throw new Error(`루트 노드 (${rootNodeId})를 찾을 수 없습니다.`);
+  
   // 루트의 직접 자식들만 반환
   return root.children.map(buildItems);
 }

@@ -5,10 +5,12 @@ import { useState, useRef, useEffect } from "react";
 import { useLocation, useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { parseGraphItems } from "./parseGraphItems";
+import { DataSet } from "vis-data";
 
 function Graph() {
-  const { space_id } = useParams();
-  const tempSpaceId = "43479d53-292f-4ca9-9a00-8560ad077317";
+  //const { space_id } = useParams();
+  // 임시!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+  const space_id = "43479d53-292f-4ca9-9a00-8560ad077317";
   const location = useLocation();
   const space_title = location.state?.title;
 
@@ -18,9 +20,17 @@ function Graph() {
   const isResizing = useRef(false);
 
   const [graph, setGraph] = useState([]);
-  const [parsedGraph, setParsedGraph] = useState({ nodes: [], edges: [] });
+  // const [parsedGraph, setParsedGraph] = useState({ nodes: [], edges: [] });
 
   const [graphId, setGraphId] = useState("");
+
+  const [isCardSelected, setIsCardSelected] = useState(false);
+  const [selectedCardInfo, setSelectedCardInfo] = useState(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [removedCardIds, setRemovedCardIds] = useState([]);
+
+  const nodes = useRef(new DataSet([]));
+  const edges = useRef(new DataSet([]));
 
   //작업용 그래프 patch
   // const patchGraph = {
@@ -38,17 +48,17 @@ function Graph() {
   //             {
   //               type: "card",
   //               name: "NAT",
-  //               cardId: "08932cde-fe85-49ed-b31a-8cf5aacc7f06",
+  //               cardId: "d976f2d6-30d2-4ced-88af-8e4a43f69f62",
   //             },
   //             {
   //               type: "card",
   //               name: "사설 IP",
-  //               cardId: "c880bc55-e293-41fd-b79b-cadf21d762ef",
+  //               cardId: "5ef8344d-82da-4966-8d24-b8a679cb6438",
   //             },
   //             {
   //               type: "card",
   //               name: "공인 IP",
-  //               cardId: "dd6b4306-d11a-46f8-bb03-4cdac862b33e",
+  //               cardId: "19b72771-b702-4ace-bdb1-3838498b9a8a",
   //             },
   //           ],
   //         },
@@ -61,12 +71,12 @@ function Graph() {
   //         {
   //           type: "card",
   //           name: "UDP",
-  //           cardId: "847d6260-768c-46ab-bc03-d123683c87b1",
+  //           cardId: "73d7c649-8b61-4951-85b6-df2cc725eddc",
   //         },
   //         {
   //           type: "card",
   //           name: "TCP",
-  //           cardId: "d3759fae-8036-4fdd-8e78-fa7075f6e20e",
+  //           cardId: "776db374-3407-4ade-ba07-a710a234fa86",
   //         },
   //       ],
   //     },
@@ -85,13 +95,35 @@ function Graph() {
   //     });
   // }, []);
 
+  //  작업용 임시 카드
+  // const cardTitles = ["NAT", "사설 IP", "공인 IP", "UDP", "TCP"];
+  // for (const title of cardTitles) {
+  //   axiosInstance
+  //     .post("/cards", { "spaceId": space_id, "title": title })
+  //     .then((res) => {
+  //       console.log(res.data);
+  //     })
+  //     .catch((e) => {
+  //       console.error(e);
+  //     });
+  // }
+
+  // 그래프 가져오기
   useEffect(() => {
     axiosInstance
-      .get(`/graphs?spaceId=${tempSpaceId}`)
+      .get(`/graphs?spaceId=${space_id}`)
       .then((result) => {
         console.log(result.data);
         setGraphId(result.data.graphId);
-        const parsed = parseGraphItems(result.data.items, null, [], [], { current: 1 }, space_title, space_id);
+        const parsed = parseGraphItems(
+          result.data.items,
+          null,
+          [],
+          [],
+          { current: 1 },
+          space_title,
+          space_id
+        );
         setGraph(parsed);
         console.log(parsed);
       })
@@ -110,6 +142,31 @@ function Graph() {
     isResizing.current = false;
   };
 
+  const handleDeleteCard = async (cardId) => {
+    try {
+      await axiosInstance.delete(`/cards/${cardId}`);
+      console.log("카드 삭제 완료");
+
+      setRemovedCardIds((prev) => [...prev, cardId]);
+    } catch (e) {
+      console.error("카드 삭제 실패:", e);
+    }
+  };
+
+  const handleEditCard = (cardId, newTitle) => {
+    const patchData = { title: newTitle };
+    axiosInstance
+      .patch(`/cards/${cardId}`, patchData)
+      .then(() => {
+        setCards((prevCards) =>
+          prevCards.map((card) =>
+            card.cardId === cardId ? { ...card, title: newTitle } : card
+          )
+        );
+      })
+      .catch((e) => console.log(e));
+  };
+
   return (
     <div className="grid grid-rows-[1fr] h-full bg-gray-50">
       <div
@@ -120,16 +177,31 @@ function Graph() {
       >
         {/* 그래프 섹션 */}
         <Graph_graph_section
+          nodes={nodes}
+          edges={edges}
           leftWidth={leftWidth}
           graph={graph}
           graphId={graphId}
           setGraph={setGraph}
           spaceId={space_id}
           space_title={space_title}
+          setIsCardSelected={setIsCardSelected}
+          setSelectedCardInfo={setSelectedCardInfo}
+          removedCardIds={removedCardIds}
+          setRemovedCardIds={setRemovedCardIds}
         />
 
         {/* 하이링크 섹션 */}
-        <Graph_info_section leftWidth={leftWidth}></Graph_info_section>
+        {isCardSelected && selectedCardInfo && (
+          <Graph_info_section
+            leftWidth={leftWidth}
+            card={selectedCardInfo}
+            handleDelete={handleDeleteCard}
+            handleEdit={handleEditCard}
+            isModalOpen={isModalOpen}
+            setIsModalOpen={setIsModalOpen}
+          />
+        )}
       </div>
     </div>
   );

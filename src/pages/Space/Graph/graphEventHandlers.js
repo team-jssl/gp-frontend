@@ -149,7 +149,7 @@ if (
   network.unselectAll();
 } else {
   console.log("조건 불충분 - 초기화");
-  setState((prev) => ({ ...prev, firstSelectedNode: null }));
+  firstSelectedNodeRef.current = null;
   network.unselectAll();
 }
 

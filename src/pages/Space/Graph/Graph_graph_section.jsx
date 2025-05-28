@@ -18,12 +18,19 @@ import Graph_NewNodeInputBox from "./Graph_NewNodeInputBox";
 import Graph_DeleteConfirmModal from "./Graph_DeleteConfirmModal";
 import Graph_RenameNodeInput from "./Graph_RenameNodeInput";
 
-function Graph_graph_section({ leftWidth, graph }) {
+function Graph_graph_section({
+  leftWidth,
+  graph,
+  graphId,
+  setGraph,
+  spaceId,
+  space_title,
+}) {
   const { space_id } = useParams();
   const [activeButton, setActiveButton] = useState(null);
   const container = useRef(null);
   const networkRef = useRef(null);
-    // 더미데이터
+  // 더미데이터
   // const nodes  = useRef(initialNodes);
   // const edges = useRef(initialEdges);
   const nodes = useRef(new DataSet([]));
@@ -31,7 +38,7 @@ function Graph_graph_section({ leftWidth, graph }) {
 
   // 🔄 그래프 데이터 반영
   useEffect(() => {
-     nodes.current = new DataSet(graph.nodes);
+    nodes.current = new DataSet(graph.nodes);
     edges.current = new DataSet(graph.edges);
     if (nodes.current.get().length > 0 || edges.current.get().length > 0) {
       if (container.current) {
@@ -47,21 +54,25 @@ function Graph_graph_section({ leftWidth, graph }) {
   // 버튼1: 추가
   const [isCreatingNode, setIsCreatingNode] = useState(false);
   const [newNodeLabel, setNewNodeLabel] = useState("");
-  const [newNodeInputPosition, setNewNodeInputPosition] = useState({ top: 0, left: 0 });
+  const [newNodeInputPosition, setNewNodeInputPosition] = useState({
+    top: 0,
+    left: 0,
+  });
   const [newNodePosition, setNewNodePosition] = useState({ x: 0, y: 0 });
 
   // 버튼2: 삭제
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [nodeToDelete, setNodeToDelete] = useState(null);
-  const [deleteModalPosition, setDeleteModalPosition] = useState({ top: 0, left: 0 });
+  const [deleteModalPosition, setDeleteModalPosition] = useState({
+    top: 0,
+    left: 0,
+  });
   const [selectedNodeId, setSelectedNodeId] = useState(null); // 노드 삭제, 그룹명 수정
   const [inputValue, setInputValue] = useState(""); // 그룹명 수정
   const [inputPosition, setInputPosition] = useState({ top: 0, left: 0 }); // 그룹명 수정
 
   // 노드 연결 기능을 위한 상태 추가
   const [firstSelectedNode, setFirstSelectedNode] = useState(null);
-
-
 
   useEffect(() => {
     if (container.current) {
@@ -141,38 +152,42 @@ function Graph_graph_section({ leftWidth, graph }) {
         {/* 새 노드 생성을 위한 새로운 input box (button1) */}
         {isCreatingNode && (
           <Graph_NewNodeInputBox
-          newNodeInputPosition={newNodeInputPosition}
-          setIsCreatingNode={setIsCreatingNode}
-          setNewNodeLabel={setNewNodeLabel}
-          newNodeLabel={newNodeLabel}
-          newNodePosition={newNodePosition}
-          nodes={nodes.current}
-          edges={edges.current}
-          rootNodeId={space_id}
-        />
+            newNodeInputPosition={newNodeInputPosition}
+            setIsCreatingNode={setIsCreatingNode}
+            setNewNodeLabel={setNewNodeLabel}
+            newNodeLabel={newNodeLabel}
+            newNodePosition={newNodePosition}
+            nodes={nodes.current}
+            edges={edges.current}
+            rootNodeId={space_id}
+            graphId={graphId}
+            spaceId={spaceId}
+            setGraph={setGraph}
+            space_title={space_title}
+          />
         )}
 
         {/* 노드 삭제 확인 모달 */}
         {showDeleteModal && (
           <Graph_DeleteConfirmModal
-          deleteModalPosition={deleteModalPosition}
-          setShowDeleteModal={setShowDeleteModal}
-          nodeToDelete={nodeToDelete}
-          nodes={nodes.current}
-          edges={edges.current}
-        />
+            deleteModalPosition={deleteModalPosition}
+            setShowDeleteModal={setShowDeleteModal}
+            nodeToDelete={nodeToDelete}
+            nodes={nodes.current}
+            edges={edges.current}
+          />
         )}
 
         {/* 이름 수정 */}
         {selectedNodeId && (
-           <Graph_RenameNodeInput
-          inputPosition={inputPosition}
-          inputValue={inputValue}
-          setInputValue={setInputValue}
-          setSelectedNodeId={setSelectedNodeId}
-          selectedNodeId={selectedNodeId}
-          nodes={nodes.current}
-        />
+          <Graph_RenameNodeInput
+            inputPosition={inputPosition}
+            inputValue={inputValue}
+            setInputValue={setInputValue}
+            setSelectedNodeId={setSelectedNodeId}
+            selectedNodeId={selectedNodeId}
+            nodes={nodes.current}
+          />
         )}
       </div>
     </div>

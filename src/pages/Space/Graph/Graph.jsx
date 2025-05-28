@@ -20,6 +20,8 @@ function Graph() {
   const [graph, setGraph] = useState([]);
   const [parsedGraph, setParsedGraph] = useState({ nodes: [], edges: [] });
 
+  const [graphId, setGraphId] = useState("");
+
   // const patchGraph = {
   //   graphId: "fc6e13ad-38ad-11f0-9692-0688493d6c91",
   //   spaceId: "43479d53-292f-4ca9-9a00-8560ad077317",
@@ -75,6 +77,7 @@ function Graph() {
       .get(`/graphs?spaceId=${tempSpaceId}`)
       .then((result) => {
         console.log(result.data);
+        setGraphId(result.data.graphId);
         const parsed = parseGraphItems(result.data.items, null, [], [], { current: 1 }, space_title, space_id);
         setGraph(parsed);
         console.log(parsed);
@@ -116,7 +119,7 @@ function Graph() {
         onMouseUp={handleMouseUp}
       >
         {/* 그래프 섹션 */}
-        <Graph_graph_section leftWidth={leftWidth} graph={graph} />
+        <Graph_graph_section leftWidth={leftWidth} graph={graph} graphId={graphId} setGraph={setGraph} spaceId={space_id} space_title={space_title}  />
 
         {/* 하이링크 섹션 */}
         <Graph_info_section leftWidth={leftWidth}></Graph_info_section>

@@ -8,7 +8,7 @@ function Today_Content(props) {
                     <div className="text-[14px] text-[#000] font-bold">4개의 지식 카드 추가됨</div>
                     <ul className="list-disc text-[14px] text-[#666]">
                         {props.recentCardCreated.map((data, idx) => (
-                            <li key={idx} className="mb-6 cursor-pointer" onClick={()=>{props.navigate(`/threadview/${data.spaceId}`)}}>
+                            <li key={idx} className="mb-2 cursor-pointer" onClick={()=>{props.navigate(`/threadview/${data.spaceId}`)}}>
                                 {data.title}
                             </li>
                         ))}

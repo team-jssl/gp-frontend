@@ -590,7 +590,9 @@ function Thread() {
                       </div>
                       <ul className="list-disc text-[14px] text-[#000] font-[400] break-words whitespace-normal">
                         {card.cardlinks.map((link, idx) => (
-                          <li className="cursor-pointer" key={idx} onClick={() => { showCorrespondChat(link.chatId) }}>{link.content}</li>
+                          <li className="cursor-pointer hover:underline hover:text-gray-500" key={idx} onClick={() => { showCorrespondChat(link.chatId) } }>
+                            {link.content}
+                          </li>
                         ))}
                       </ul>
 

@@ -50,7 +50,7 @@ export default function HiMind_Home() {
 
         /* 2) recentcards 데이터 로드 */
         const today = new Date();
-        const yesterday = new Date(today); // today 복사
+        const yesterday = new Date(); // today 복사
         yesterday.setDate(yesterday.getDate() - 1);
         //today.setDate(today.getDate() - 1); // 나중에 삭제 예정
         const dateStr = today.toISOString().split('T')[0];

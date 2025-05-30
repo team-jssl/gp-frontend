@@ -283,6 +283,13 @@ function Test() {
   //axiosInstance.get("/threads/921250af-3e3e-452e-b96f-9e160ed39c98/chats").then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
 
 
+  function formatDateYYMMDD(date = new Date()) {
+    const year = date.getFullYear().toString();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
   return (
     <>
 
@@ -348,6 +355,17 @@ function Test() {
           .then((result) => { console.log(result.data) }).catch((e) => { console.log(e) });
       }}
       > offset 확인 테스트
+      </button>
+
+
+      <button onClick={() => {
+        const today = new Date();
+        console.log(formatDateYYMMDD(today));
+        axiosInstance.get(`/cards/by-date?createdAt=${formatDateYYMMDD(today)}`).then((result) => {
+          console.log(result.data)
+        })
+      }}
+      > 별개 테스트트
       </button>
 
 

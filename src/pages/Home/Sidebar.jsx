@@ -1,6 +1,7 @@
 function Sidebar(props) {
   return (
-    <div className="w-[300px] h-screen bg-white shadow-md flex flex-col">{/*min-h-screen -> h-screen*/}
+
+    <div className="w-64 h-screen bg-white shadow-md flex flex-col overflow-hidden">{/*min-h-screen -> h-screen*/} {/*!!!overflow-hidden!!!*/}
       {/* Logo */}
       <div className="p-4">
         <div className="font-bold text-[#36C] text-[24px]">HiMind</div>
@@ -8,7 +9,7 @@ function Sidebar(props) {
 
       {/* Home button */}
       <div className="pt-3 px-4 flex items-center">
-        <div className="w-full p-2 hover:bg-gray-100 rounded cursor-pointer">
+        <div className="w-full p-2 hover:bg-gray-100 rounded cursor-pointer" onClick={() => { props.navigate("/") }}>
           🏠홈
         </div>
       </div>
@@ -18,18 +19,10 @@ function Sidebar(props) {
         <div className="text-sm text-gray-500">스페이스</div>
 
         {/* Space items */}
-        <div className="h-[60%] flex flex-col overflow-y-auto overflow-hidden">
-          <div className="mt-2 p-2 flex items-center hover:bg-gray-100 rounded cursor-pointer">
-            <div>💻네트워크</div>
-          </div>
-
-          <div className="mt-1 p-2 flex items-center hover:bg-gray-100 rounded cursor-pointer">
-            <div>🤖딥러닝</div>
-          </div>
-
+        <div className="h-[67%] flex flex-col overflow-y-auto overflow-hidden">
           {props.spaceArr.map(item => {
             return <div className="mt-2 p-2 flex items-center hover:bg-gray-100 rounded cursor-pointer"
-              onClick={() => { props.navigate(`/threadview/${item.spaceId}`) }}>
+              onClick={() => { props.spaceOnClickEvent(item.spaceId) }}>
               <div>{item.title}</div>
             </div>
           })}
@@ -53,13 +46,22 @@ function Sidebar(props) {
             />
           </svg>
         </div>
-        <div className="text-[#000] text-[20px] font-[400]">홍길동</div>
+        <div className="text-[#000] text-[20px] font-[400]">{props.userName}</div>
       </div>
       </div>
 
 
 
     </div>
+
+
+
+
+
+
+
+
+
   );
 }
 

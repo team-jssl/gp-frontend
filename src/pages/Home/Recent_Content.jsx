@@ -66,7 +66,7 @@ function Recent_Content(props) {
     },
   ];*/
 
-console.log(props.recentCardsData);
+  //console.log(props.recentCardsData);
 
   const threadCardsData = [
     {
@@ -91,9 +91,7 @@ console.log(props.recentCardsData);
         {/* 반복 렌더링 */}
         {props.recentCardsData.map((data, idx) => (
           <div key={idx} className="mb-6">
-            <Recent_Card
-            data = {data}
-            />
+            <Recent_Card data={data} />
           </div>
         ))}
       </div>
@@ -105,15 +103,15 @@ console.log(props.recentCardsData);
         <div className="flex flex-col gap-4">
           {/*threadRecents : createdAt, spaceId, threadId, title, updatedAt,
             userRecentChat(chatId, content, creadtedAt, references, spaceId, threadId, type)*/}
-            {
-              props.threadRecentArr.map((card, idx) => (
-                <Thread_Card
-                  key={idx}
-                  card={card}
-                  navigate={props.navigate}
-                />
-              ))
-            }
+          {
+            props.threadRecentArr.map((card, idx) => (
+              <Thread_Card
+                key={idx}
+                card={card}
+                navigate={props.navigate}
+              />
+            ))
+          }
         </div>
       </div>
     </div>

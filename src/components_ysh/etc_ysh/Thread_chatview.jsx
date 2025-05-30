@@ -10,13 +10,11 @@ const ShowChatView = forwardRef(function ShowChatView(props, ref) {
     // open이 아니면 열기
     const controlWebSocket = (auth, socket) => {
         // socket 닫혀있거나 뭐가 없으면 연결하고 test.
-        if (!socket || socket.readyState === WebSocket.CLOSED) {
+        if (!props.socketRef.current || props.socketRef.current.readyState === WebSocket.CLOSED) {
 
             const socket_ = new WebSocket("wss://ws-dev.gp.jssl.kr/", ["access_token", auth.user?.access_token])
-
             props.setSocket(socket_)
-
-            TestWebSocketSendJoin(socket_)
+            props.socketRef.current = socket_
 
         }
 
@@ -256,7 +254,118 @@ const ShowChatView = forwardRef(function ShowChatView(props, ref) {
 
                 ))}
 
-                {Array.isArray(props.qnAPairArrRecent) && props.qnAPairArrRecent.map(item => (
+
+
+
+                {[...props.qnAPairArrRecent].map(item => (//reverse 위치 바꿈( 데이터 가져올 때 정방향 -> 여기에서 뒤집기기)
+                    <>
+                        {item.type === "AI" &&
+                            <>
+                                <div className="answerRec" id={item.chatId}>
+                                    <div className="max-w-[100%] overflow-x-auto flex">
+                                        {
+                                            item.references != null && item.references != undefined && Array.isArray(item.references) &&
+                                            <div class="bg-white w-[50px] h-[50px] rounded border-1 mr-3
+                                                    flex items-center justify-center shrink-0 border-gray-300 cursor-default">
+                                                출처
+                                            </div>
+                                        }
+                                        {
+                                            item.references != null && item.references != undefined && Array.isArray(item.references) &&
+                                            item.references.map(reference => (
+                                                <>
+                                                    <a title={reference.title} class="bg-white w-[150px] h-[50px] rounded border-1 border-gray-200 mr-3 cursor-pointer
+                                                    !text-inherit !no-underline !hover:text-inherit !active:text-inherit !visited:text-inherit"
+                                                        href={reference.url} target="_blank" rel="noopener noreferrer"
+                                                    >
+                                                        <div className="w-[100%] flex flex-row">
+                                                            <div className="mr-1">
+                                                                [{reference.referenceNum}]
+                                                            </div>
+                                                            <div className="w-[90%] truncate">
+                                                                {reference.title}
+                                                            </div>
+                                                        </div>
+                                                        <div className="w-[90%] truncate text-gray-500 text-sm">
+                                                            {reference.url}
+                                                        </div>
+
+                                                    </a>
+
+                                                </>
+                                            )
+
+                                            )
+                                        }
+                                    </div>
+                                    <ReactMarkdown>{item.content}</ReactMarkdown>
+
+                                </div>
+                            </>
+                        }
+
+                        {item.type === "USER" &&
+                            <>
+                                <div className="questionBubbleInnerRec">
+                                    <div className="questionBubble" id={item.chatId}>
+                                        {item.content}
+                                    </div>
+                                </div>
+                            </>
+                        }
+
+
+                    </>
+
+
+                ))}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                {/*Array.isArray(props.qnAPairArrRecent) && props.qnAPairArrRecent.map(item => (
                     <>
                         {item.type === "AI" &&
                             <>
@@ -293,7 +402,16 @@ const ShowChatView = forwardRef(function ShowChatView(props, ref) {
                     </>
 
 
-                ))}
+                ))*/}
+
+
+
+
+
+
+
+
+
             </div>
             <div className="h-[13%] w-[100%]"></div>
             {/*sticky bottom-0 left-0 right-0*/}

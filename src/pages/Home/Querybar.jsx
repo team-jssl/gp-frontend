@@ -1,8 +1,8 @@
 function Querybar(props) {
 
-  props.axiosInstance
-  props.questionContent
-  props.setQuestionContent
+  //props.axiosInstance
+  //props.questionContent
+  //props.setQuestionContent
 
 
 
@@ -30,13 +30,15 @@ function Querybar(props) {
 
 
   const createNewThread = () => {
+    if (!props.questionContent || props.questionContent.trim() === "") return;
+    console.log("새 스레드 생성 함수 호출")
     props.axiosInstance.post(`/threads`,
       {
         "_initialChat": props.questionContent
       }
     ).then((result) => {
-        props.navigate(`/threadview/${result.data.spaceId}?threadId=${result.data.threadId}`)
-      })
+      props.navigate(`/threadview/${result.data.spaceId}?threadId=${result.data.threadId}`)
+    })
       .catch((e) => {
         console.log(e);
       });
@@ -53,7 +55,6 @@ function Querybar(props) {
           className="flex-1 outline-none text-[16px] "
           value={props.questionContent}
           onChange={handleQuestionContent}
-          onBlur={createNewThread}
           onKeyDown={(e) => {
             if (e.key === "Enter") { createNewThread(); }
           }
@@ -66,6 +67,7 @@ function Querybar(props) {
           strokeWidth="2"
           stroke="currentColor"
           className="w-4 h-4 text-gray-400"
+          onClick={createNewThread}
         >
           <path
             strokeLinecap="round"

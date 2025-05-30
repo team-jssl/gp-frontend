@@ -41,9 +41,9 @@ function Space() {
 
         console.log(axiosInstance);
         axiosInstance.get("/spaces").then((result) => {
-            setSpaceArr(result.data);
-            console.log(result.data);
-          })
+          setSpaceArr(result.data);
+          console.log(result.data);
+        })
           .catch((e) => {
             console.log(e);
           });
@@ -53,12 +53,17 @@ function Space() {
       }
     }
 
-  getInitialDataInSpaceView();
+    getInitialDataInSpaceView();
   }, [auth, space_id]);
 
   return (
     <div className="flex min-w-screen max-h-screen bg-gray-100">
-      <Sidebar spaceArr={spaceArr} navigate={navigate}></Sidebar>
+      <Sidebar spaceArr={spaceArr} navigate={navigate}
+        spaceOnClickEvent={(spaceId) => {
+          navigate(`/space/${spaceId}`)
+        }}
+        userName={auth.isAuthenticated == true && auth.user.profile.name}
+      ></Sidebar>
 
       <div
         className="flex-1 flex flex-col min-h-screen"

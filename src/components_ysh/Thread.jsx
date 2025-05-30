@@ -33,6 +33,9 @@ import Card_Modal from "./Thread_hilinkview/Card_Modal.jsx";
 import Study_Card from "../pages/Home/Study_Card.jsx";
 import { Pagination } from "react-bootstrap";
 
+import Cards from "../pages/Space/Cards/Cards.jsx";
+
+import Sidebar from "../pages/Home/Sidebar.jsx";
 
 
 // spaceId : b66aed52-9cb0-4e51-8587-1b295a026a44
@@ -472,72 +475,14 @@ function Thread() {
   return (
 
     <div className="background">
-
-      <motion.div
-        initial={false}
-        animate={{ maxWidth: isOpen ? "300px" : "0px", opacity: isOpen ? 1 : 0 }}
-        transition={{ duration: 0.3, ease: "easeInOut" }}
-        className="overflow-hidden sideBarRec"
-      >
-
-        <div className="w-64 min-h-screen bg-white shadow-md flex flex-col">
-          {/* Logo */}
-          <div className="p-4">
-            <div className="font-bold text-[#36C] text-[24px]">HiMind</div>
-          </div>
-
-          {/* Home button */}
-          <div className="pt-3 px-4 flex items-center">
-            <div className="w-full p-2 hover:bg-gray-100 rounded cursor-pointer" onClick={() => { navigate("/") }}>
-              🏠홈
-            </div>
-          </div>
-
-          {/* Spaces section */}
-          <div className="mt-4 px-4 ">
-            <div className="text-sm text-gray-500">스페이스</div>
-
-            {/* Space items */}
-            <div className="h-[75%] flex flex-col overflow-y-auto overflow-hidden">
-              <div className="mt-2 p-2 flex items-center hover:bg-gray-100 rounded cursor-pointer">
-                <div>💻네트워크</div>
-              </div>
-              <div className="mt-1 p-2 flex items-center hover:bg-gray-100 rounded cursor-pointer">
-                <div>🤖딥러닝</div>
-              </div>
-
-              {spaceArr.map(item => {
-                return <div className="mt-2 p-2 flex items-center hover:bg-gray-100 rounded cursor-pointer"
-                  onClick={() => { changeSpaceParam(item.spaceId); resetqnArrRecent(); }}>
-                  <div>{item.title}</div>
-                </div>
-              })}
-            </div>
-          </div>
-
-          {/* User section - bottom of sidebar */}
-          <div className="mt-auto p-4 flex items-center gap-[18px]">
-            <div className="h-[45px] w-[45px] bg-[#C2D6FF] rounded-full flex items-center justify-center mr-2">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="32"
-                height="33"
-                viewBox="0 0 32 33"
-                fill="none"
-              >
-                <path
-                  d="M6.49039 28.1827C6.49039 23.1643 10.5586 19.0962 15.5769 19.0962C20.5953 19.0962 24.6635 23.1643 24.6635 28.1827M20.7692 10.0096C20.7692 12.8773 18.4445 15.2019 15.5769 15.2019C12.7093 15.2019 10.3846 12.8773 10.3846 10.0096C10.3846 7.142 12.7093 4.81732 15.5769 4.81732C18.4445 4.81732 20.7692 7.142 20.7692 10.0096Z"
-                  stroke="black"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
-            </div>
-            <div className="text-[#000] text-[20px] font-[400]">{auth.isAuthenticated == true && auth.user.profile.name}</div>
-          </div>
-        </div>
-      </motion.div>
+      <Sidebar
+        spaceArr={spaceArr}
+        navigate={navigate}
+        spaceOnClickEvent={(spaceId) => {
+          navigate(`/threadview/${spaceId}`)
+        }}
+        userName = {auth.isAuthenticated == true && auth.user.profile.name}
+      ></Sidebar>
 
       <div className="workPlace">
         <nav className="headerTabContainer">
@@ -591,10 +536,6 @@ function Thread() {
 
 
           <div className="threadViewRec">
-            {
-              <button type="button" class="btn btn-secondary floating_" onClick={() => setIsOpen(!isOpen)}>
-                {isOpen === true && "←"}{isOpen === false && "→"}</button>
-            }
 
             {/*Chat View*/}
             {/*ShowChatView(auth, questionInputValue, setquestioninputValue, qnAPairArr, setqnAPairArr, qnAPairArrRecent, setqnAPairArrRecent, qnAPairArrRecentRef, socket, setSocket, thread_id)*/}
@@ -657,7 +598,7 @@ function Thread() {
                             setIsCardModalOpen(true); // 모달 열기
                           }}
                         >
-                          수정
+                          보기
                         </button>
                       </div>
 

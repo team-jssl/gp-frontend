@@ -62,6 +62,7 @@ export default function HiMind_Home() {
         /* 3) 최근 추가된 카드 가져오기 */
         const result3 = await axiosInstance.get(`/cards/by-date?createdAt=${formatDateYYMMDD(today)}`).then((result) => {
           setRecentCardCreated(result.data);
+          console.log(result.data)
         });
 
 
@@ -106,14 +107,16 @@ export default function HiMind_Home() {
   }, [auth])
 
 
-  console.log(auth)
-
   return (
     <div className="flex min-w-screen max-h-screen bg-gray-100 relative">
       {/* Sidebar - Red outlined area */}
       <Sidebar
         spaceArr={spaceArr}
         navigate={navigate}
+        spaceOnClickEvent={(spaceId) => {
+          navigate(`/threadview/${spaceId}`)
+        }}
+        userName={auth.isAuthenticated == true && auth.user.profile.name}
       ></Sidebar>
       {/* <button onClick={() => { navigate("/access"); }}>Go to Access</button>
 

@@ -71,6 +71,7 @@ function Thread() {
   // 웹소켓
 
   const [socket, setSocket] = useState();
+  const socketRef = useRef();
 
   // 홈 화면 쿼리바를 통해서 넘어온 질문 내용_2025/3/10 추가
   const location = useLocation();
@@ -256,22 +257,29 @@ function Thread() {
         //}
 
         /* 웹소켓 처리 */
-        const socket_ = new WebSocket("wss://ws-dev.gp.jssl.kr/", ["access_token", auth.user?.access_token])
+        if (!socketRef.current || socketRef.current.readyState === WebSocket.CLOSED) {
+          const socket_ = new WebSocket("wss://ws-dev.gp.jssl.kr/", ["access_token", auth.user?.access_token])
+          setSocket(socket_)
+          socketRef.current = socket_;
+          socket_.onopen = () => {
+            console.log("웹소켓 연결")
+            TestWebSocketSendJoin(socket_);
+          };
+          socket_.onerror = (err) => {
+            console.error("웹소켓 에러 발생!", err);
+          };
+          socket_.onclose = () => {
+            setSocket(null);
+            socketRef.current = socket_;
+            console.log("웹소켓 연결 종료");
+          };
+        }
 
-        setSocket(socket_)
+
+        //setSocket(socket_)
         //console.log(thread_id);
 
-        socket_.onopen = () => {
-          console.log("웹소켓 연결")
-          TestWebSocketSendJoin(socket_);
-        };
-        socket_.onerror = (err) => {
-          console.error("웹소켓 에러 발생!", err);
-        };
-        socket_.onclose = () => {
-          setSocket(null);
-          console.log("웹소켓 연결 종료");
-        };
+
       } catch (e) {
         console.error(e);
       }
@@ -481,7 +489,7 @@ function Thread() {
         spaceOnClickEvent={(spaceId) => {
           navigate(`/threadview/${spaceId}`)
         }}
-        userName = {auth.isAuthenticated == true && auth.user.profile.name}
+        userName={auth.isAuthenticated == true && auth.user.profile.name}
       ></Sidebar>
 
       <div className="workPlace">
@@ -552,6 +560,7 @@ function Thread() {
               qnAPairArrRecentRef={qnAPairArrRecentRef}
               socket={socket}
               setSocket={setSocket}
+              socketRef={socketRef}
               thread_id={thread_id}
               ref={srollRef}
               isPaginationLoading={isPaginationLoading}

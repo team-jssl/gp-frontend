@@ -10,13 +10,11 @@ const ShowChatView = forwardRef(function ShowChatView(props, ref) {
     // open이 아니면 열기
     const controlWebSocket = (auth, socket) => {
         // socket 닫혀있거나 뭐가 없으면 연결하고 test.
-        if (!socket || socket.readyState === WebSocket.CLOSED) {
+        if (!props.socketRef.current || props.socketRef.current.readyState === WebSocket.CLOSED) {
 
             const socket_ = new WebSocket("wss://ws-dev.gp.jssl.kr/", ["access_token", auth.user?.access_token])
-
             props.setSocket(socket_)
-
-            TestWebSocketSendJoin(socket_)
+            props.socketRef.current = socket_
 
         }
 

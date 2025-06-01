@@ -62,6 +62,8 @@ const ShowChatView = forwardRef(function ShowChatView(props, ref) {
 
     const handleSendButtonClick = () => {
 
+        if(props.isChatAvailable==false) return;
+
         const axiosInstance = createAxiosInstance(props.auth);
         if (props.newChat.current) {
             axiosInstance.post(`/threads`,
@@ -75,6 +77,8 @@ const ShowChatView = forwardRef(function ShowChatView(props, ref) {
             props.newChat.current = false;
         }
         else { addQnAPair(props.questionInputValue); }
+        props.setisChatAvailable(true);
+        props.setisChatLoading(true);
         props.setquestioninputValue("");
     };
 
@@ -323,94 +327,6 @@ const ShowChatView = forwardRef(function ShowChatView(props, ref) {
 
 
                 ))}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                {/*Array.isArray(props.qnAPairArrRecent) && props.qnAPairArrRecent.map(item => (
-                    <>
-                        {item.type === "AI" &&
-                            <>
-                                <div className="answerRec" id={item.chatId}>
-
-                                    {
-                                        Array.isArray(item.references) &&
-                                        item.references.map(reference => (
-                                            <>
-                                                <div>
-                                                    Title : {reference.title}  <a href={reference.url} target="_blank" rel="noopener noreferrer">[{reference.referenceNum}]</a>  <br />
-                                                </div>
-                                            </>
-                                        )
-
-                                        )
-                                    }
-                                    <ReactMarkdown>{item.content}</ReactMarkdown>
-                                </div>
-                            </>
-                        }
-
-                        {item.type === "USER" &&
-                            <>
-                                <div className="questionBubbleInnerRec">
-                                    <div className="questionBubble" id={item.chatId}>
-                                        {item.content}
-                                    </div>
-                                </div>
-                            </>
-                        }
-
-
-                    </>
-
-
-                ))*/}
-
-
-
-
 
 
 

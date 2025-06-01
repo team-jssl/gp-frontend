@@ -37,6 +37,8 @@ import Cards from "../pages/Space/Cards/Cards.jsx";
 
 import Sidebar from "../pages/Home/Sidebar.jsx";
 
+import ring from '../assets/ring-resize.svg';
+import linkIcon from '../assets/link_icon.png';
 
 // spaceId : b66aed52-9cb0-4e51-8587-1b295a026a44
 
@@ -123,6 +125,11 @@ function Thread() {
     chatId: "", count: 0, behavior: "smooth"
   })
 
+  const [isChatAvailable, setisChatAvailable] = useState(true);
+  const [isChatLoading, setisChatLoading] = useState(false);
+
+
+
   const resetqnArrRecent = () => {
     setqnAPairArrRecent([]);
     setqnAPairArr([]);
@@ -150,6 +157,8 @@ function Thread() {
 
   const [isCardTitleEditting, setIsCardTitleEditting] = useState(false)
   const [newCardTitle, setNewCardTitle] = useState("");
+  const [isCardLoading, setisCardLoading] = useState(false);
+  const isCardLoadingRef = useState(false);
 
 
   //**************       useEffect들       ****************/
@@ -309,13 +318,26 @@ function Thread() {
     const axiosInstance = createAxiosInstance(auth);
 
     function fetchData() {
+
       axiosInstance.get(`/cards/by-space?spaceId=${intervalSpace}`).then((result) => {
         console.log(result.data);
         if (result.data != cards) setCards(result.data);
       }).catch((e) => { console.log(e); setCards([]); });
+
+      axiosInstance.get(`/organizer/cards/status?spaceId=${intervalSpace}`).then((result) => {
+        console.log(result.data);
+
+        isCardLoadingRef.current = result.data.inProgress;
+
+        setisCardLoading(result.data.inProgress);
+
+        console.log(isCardLoading);
+      })
+
     }
 
-    intervalRef.current = setInterval(fetchData, 60000); // 60초마다 호출
+
+    intervalRef.current = setInterval(fetchData, 60000); // 3초마다 호출
 
     return () => clearInterval(intervalRef.current); // 컴포넌트 언마운트 시 정리
   }, [intervalSpace]);
@@ -337,10 +359,8 @@ function Thread() {
 
     // response가 chat-response일 때의 동작.
     const showAIChat = (response) => {
-      if (qnAPairArrRecent.length != 0) {
 
-      }
-
+      if (isChatLoading == true) { setisChatLoading(false); }
       if (qnAPairArrRecentRef.current.length == 0 || qnAPairArrRecentRef.current[qnAPairArrRecentRef.current.length - 1].type == "USER") {
         if (qnAPairArrRecentRef.current.length > 0)
           console.log("USER", qnAPairArrRecentRef.current.length, qnAPairArrRecentRef.current[qnAPairArrRecentRef.current.length - 1].type);
@@ -410,6 +430,8 @@ function Thread() {
         qnAPairArrCopied[qnAPairArrCopied.length - 1].references = response.data.references;
         qnAPairArrCopied[qnAPairArrCopied.length - 1].chatId = response.data.chatId;
         setqnAPairArrRecent(qnAPairArrCopied);
+
+        setisChatAvailable(true);
       }
 
     };
@@ -570,20 +592,34 @@ function Thread() {
               setZoomingChatId={setZoomingChatId}
               newChat={newChat}
               navigate={navigate}
+              isChatLoading={isChatLoading}
+              setisChatLoading={setisChatLoading}
+              isChatAvailable={isChatAvailable}
+              setisChatAvailable={setisChatAvailable}
             ></ShowChatView>
             <div className="adjustBar"> </div>
 
 
-            <div className="hiLinkOrGraphRec">
+            <div className="hiLinkOrGraphRec relative">
+              {isCardLoading && <img src={ring} alt="loading..." className="w-10 h-10 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50" />}
               <div className="hiLinkOrGraphView flex flex-wrap overflow-y-auto overscroll-contain">
                 <div className="emptyBoxOnHiLinkOrGraph" style={{ width: '100%', height: '2%' }}></div>
-
-
-                <div className="w-full h-[80%] flex flex-col items-start">
+                <div className={`w-full h-[80%] flex flex-col items-start ${isCardLoading ? "blur-lg" : ""}`}>
 
                   {cards.map((card, idx) => (
                     <div className="w-full bg-white p-[21px] rounded-lg flex-col ">
-                      <div className="text-[20px] text-[#000] font-[700] mb-[20px] break-words whitespace-normal">
+                      <div className="text-[20px] text-[#000] font-[700] mb-[20px] break-words whitespace-normal cursor-default">
+                        {card.title}
+                      </div>
+                      <ul className="list-disc text-[14px] text-[#000] font-[400] break-words whitespace-normal">
+                        {card.cardlinks.map((link, idx) => (
+                            <li className={`${!isCardLoading ? "cursor-pointer hover:underline hover:text-gray-500" : "cursor-default"}`} key={idx} onClick={() => { if (!isCardLoading) showCorrespondChat(link.chatId) }}>
+                              {link.content}
+                            </li>
+                        ))}
+                      </ul>
+
+                      {/*<div className="text-[20px] text-[#000] font-[700] mb-[20px] break-words whitespace-normal">
                         {card.title}
                       </div>
                       <ul className="list-disc text-[14px] text-[#000] font-[400] break-words whitespace-normal">
@@ -592,7 +628,19 @@ function Thread() {
                             {link.content}
                           </li>
                         ))}
-                      </ul>
+                      </ul>*/}
+
+                      {/*
+                      <>
+                          <div className="mb-1 flex">
+                            <img src={linkIcon} className="w-4 h-4"></img>
+
+                            <span className={`${!isCardLoading ? "cursor-pointer hover:underline hover:text-gray-500" : "cursor-default"}`} key={idx} onClick={() => { if (!isCardLoading) showCorrespondChat(link.chatId) }}>
+                              {link.content}
+                            </span>
+                          </div></>
+                          */
+                      }
 
                       <div className="w-full flex justify-end">
                         <button className="px-4 py-1 border border-gray-300 rounded text-gray-500 text-sm">

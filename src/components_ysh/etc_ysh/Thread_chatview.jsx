@@ -62,7 +62,7 @@ const ShowChatView = forwardRef(function ShowChatView(props, ref) {
 
     const handleSendButtonClick = () => {
 
-        if(props.isChatAvailable==false) return;
+        if (props.isChatAvailable == false) return;
 
         const axiosInstance = createAxiosInstance(props.auth);
         if (props.newChat.current) {
@@ -194,13 +194,14 @@ const ShowChatView = forwardRef(function ShowChatView(props, ref) {
 
 
     //console.log(props.qnAPairArrRecent);
-
+    //scroll-container h-[400px] overflow-auto border
     return <div className="chatRec">
         <div className="chatView relative">
-            <div className="emptyBoxOnChatViewRec">
 
-            </div>
-            <div className="chatViewRec" ref={ref}>
+            <div className="flex flex-col gap-2.5 h-[94.5%] w-[95%] overflow-auto mt-[2.5%] mb-[13%]" ref={ref}>
+
+                <div className="h-[50px] w-[100%] shrink-0"></div>
+
 
                 {[...props.qnAPairArr].reverse().map(item => (//reverse 위치 바꿈( 데이터 가져올 때 정방향 -> 여기에서 뒤집기기)
                     <>
@@ -261,9 +262,6 @@ const ShowChatView = forwardRef(function ShowChatView(props, ref) {
 
 
                 ))}
-
-
-
 
                 {[...props.qnAPairArrRecent].map(item => (//reverse 위치 바꿈( 데이터 가져올 때 정방향 -> 여기에서 뒤집기기)
                     <>
@@ -328,12 +326,11 @@ const ShowChatView = forwardRef(function ShowChatView(props, ref) {
 
                 ))}
 
-
-
+                <div className={`h-[100%] w-[100%] shrink-0`}></div>
 
 
             </div>
-            <div className="h-[13%] w-[100%]"></div>
+
             {/*sticky bottom-0 left-0 right-0*/}
             <div className="absolute bottom-0 right-0 p-2 p-4 flex w-[100%]">
                 <div className="shadow flex items-center w-full rounded-lg border px-4 py-2 bg-[#FFF]">

@@ -502,7 +502,7 @@ function Thread() {
   //console.log(qnAPairArrRef);
   return (
 
-    <div className="background">
+    <div className="background h-screen">
       <Sidebar
         spaceArr={spaceArr}
         navigate={navigate}

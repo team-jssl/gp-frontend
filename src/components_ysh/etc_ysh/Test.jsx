@@ -292,84 +292,93 @@ function Test() {
 
   return (
     <>
+      <div className='h-screen'>
 
-      <input type="color" value="#ff5733" />
-      <button onClick={() => PostSpaces(axiosInstance)}>스페이스 생성</button>
-      <button onClick={() => PostThreads(axiosInstance)}>스레드 생성</button>
-      <button onClick={() => PostHilinks(axiosInstance)}>하이링크 생성</button>
-      <button onClick={() => {
-        axiosInstance.get(`/hilinks?spaceId=${spaceId}`).then((result) => { console.log(result.data) }).catch((e) => { console.log(e) });
-      }}>특정 스페이스의 하이링크 확인</button>
-      <button onClick={() => { TestWebSocketOpen(auth, socket, axiosInstance, Chatting, setChatting) }}>웹소켓 열기 테스트</button>
-      <button onClick={() => { TestWebSocketSendJoin(socket, axiosInstance) }}>웹소켓 통신 테스트(join)</button>
-      <button onClick={() => { TestWebSocketSend(socket, axiosInstance) }}>웹소켓 통신 테스트</button>
-      <button onClick={() => { TestWebSocketClose(socket, axiosInstance) }}>웹소켓 닫기 테스트</button>
+        <input type="color" value="#ff5733" />
+        <button onClick={() => PostSpaces(axiosInstance)}>스페이스 생성</button>
+        <button onClick={() => PostThreads(axiosInstance)}>스레드 생성</button>
+        <button onClick={() => PostHilinks(axiosInstance)}>하이링크 생성</button>
+        <button onClick={() => {
+          axiosInstance.get(`/hilinks?spaceId=${spaceId}`).then((result) => { console.log(result.data) }).catch((e) => { console.log(e) });
+        }}>특정 스페이스의 하이링크 확인</button>
+        <button onClick={() => { TestWebSocketOpen(auth, socket, axiosInstance, Chatting, setChatting) }}>웹소켓 열기 테스트</button>
+        <button onClick={() => { TestWebSocketSendJoin(socket, axiosInstance) }}>웹소켓 통신 테스트(join)</button>
+        <button onClick={() => { TestWebSocketSend(socket, axiosInstance) }}>웹소켓 통신 테스트</button>
+        <button onClick={() => { TestWebSocketClose(socket, axiosInstance) }}>웹소켓 닫기 테스트</button>
 
-      <button onClick={() => { }}>웹소켓 테스트</button>
-      <button onClick={() => { console.log(auth.user?.access_token) }}>토큰보기</button>
-      <div>
-        {ShowChat(Chatting)}
+        <button onClick={() => { }}>웹소켓 테스트</button>
+        <button onClick={() => { console.log(auth.user?.access_token) }}>토큰보기</button>
+        <div>
+          {ShowChat(Chatting)}
+        </div>
+
+        <button onClick={() => {
+          const spaceId = "df5f846d-1d60-4969-85e4-6ccc28419f6f";
+          const title = "NAT(Network Address Transiation)";
+          const cardBody = {
+            "spaceId": spaceId,
+            "title": title
+          }
+
+          axiosInstance.post("/cards", cardBody).then((result) => { console.log(result.data) }).catch((e) => { console.log(e) });
+        }}>card 생성 테스트</button>
+
+        <button onClick={() => {
+          const cardId = 'bd2363e8-d402-4665-a209-2467cf348278';
+          const Body = {
+            "chatId": "a814b603-40d9-43df-9569-8c2b7c4e5320",
+            "content": "ddddddddddddddddddddddd"
+          }
+
+          axiosInstance.post(`/cards/${cardId}/cardlinks`, Body).then((result) => { console.log(result.data) }).catch((e) => { console.log(e) });
+
+        }}>카드 링크 생성</button>
+
+        <button onClick={() => {
+          const cardId = '4aff2236-0c99-4d56-b926-a63afd0aac32';
+
+          axiosInstance.delete(`/cards/${cardId}/cardlinks`).then((result) => { console.log(result.data) }).catch((e) => { console.log(e) });
+        }}
+        >
+
+
+
+        </button>
+        <button onClick={() => {
+          axiosInstance.get(`/stats/latest-activities?filterByDate=range&groupBy=spaceId&from=2025-05-20&to=2025-05-26`)
+            .then((result) => { console.log(result.data) }).catch((e) => { console.log(e) });
+        }}
+        > 홈화면 최근 카드 조회
+        </button>
+
+        <button onClick={() => {
+          axiosInstance.get("/chats/9b1dba36-f290-492c-bed8-1a741b6a8eff")
+            .then((result) => { console.log(result.data) }).catch((e) => { console.log(e) });
+        }}
+        > offset 확인 테스트
+        </button>
+
+
+        <button onClick={() => {
+          const today = new Date();
+          console.log(formatDateYYMMDD(today));
+          axiosInstance.get(`/cards/by-date?createdAt=${formatDateYYMMDD(today)}`).then((result) => {
+            console.log(result.data)
+          })
+        }}
+        > 별개 테스트트
+        </button>
+
+<div className="flex flex-col gap-2.5 h-[500px] w-[95%] overflow-auto mt-[2.5%] mb-[13%]">sdsdsd
+
+  <div className='h-[300px] w-[95%] shrink-0'>sd</div>
+  
+  <div className='h-[300px] w-[95%]'>sd</div>
+  
+  <div className='h-[300px] w-[95%]'>sd</div>
+</div>
+
       </div>
-
-      <button onClick={() => {
-        const spaceId = "df5f846d-1d60-4969-85e4-6ccc28419f6f";
-        const title = "NAT(Network Address Transiation)";
-        const cardBody = {
-          "spaceId": spaceId,
-          "title": title
-        }
-
-        axiosInstance.post("/cards", cardBody).then((result) => { console.log(result.data) }).catch((e) => { console.log(e) });
-      }}>card 생성 테스트</button>
-
-      <button onClick={() => {
-        const cardId = 'bd2363e8-d402-4665-a209-2467cf348278';
-        const Body = {
-          "chatId": "a814b603-40d9-43df-9569-8c2b7c4e5320",
-          "content": "ddddddddddddddddddddddd"
-        }
-
-        axiosInstance.post(`/cards/${cardId}/cardlinks`, Body).then((result) => { console.log(result.data) }).catch((e) => { console.log(e) });
-
-      }}>카드 링크 생성</button>
-
-      <button onClick={() => {
-        const cardId = '4aff2236-0c99-4d56-b926-a63afd0aac32';
-
-        axiosInstance.delete(`/cards/${cardId}/cardlinks`).then((result) => { console.log(result.data) }).catch((e) => { console.log(e) });
-      }}
-      >
-
-
-
-      </button>
-      <button onClick={() => {
-        axiosInstance.get(`/stats/latest-activities?filterByDate=range&groupBy=spaceId&from=2025-05-20&to=2025-05-26`)
-          .then((result) => { console.log(result.data) }).catch((e) => { console.log(e) });
-      }}
-      > 홈화면 최근 카드 조회
-      </button>
-
-      <button onClick={() => {
-        axiosInstance.get("/chats/9b1dba36-f290-492c-bed8-1a741b6a8eff")
-          .then((result) => { console.log(result.data) }).catch((e) => { console.log(e) });
-      }}
-      > offset 확인 테스트
-      </button>
-
-
-      <button onClick={() => {
-        const today = new Date();
-        console.log(formatDateYYMMDD(today));
-        axiosInstance.get(`/cards/by-date?createdAt=${formatDateYYMMDD(today)}`).then((result) => {
-          console.log(result.data)
-        })
-      }}
-      > 별개 테스트트
-      </button>
-
-
-
     </>
   );
 }

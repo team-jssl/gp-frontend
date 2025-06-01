@@ -37,6 +37,8 @@ import Cards from "../pages/Space/Cards/Cards.jsx";
 
 import Sidebar from "../pages/Home/Sidebar.jsx";
 
+import ring from '../assets/ring-resize.svg';
+import linkIcon from '../assets/link_icon.png';
 
 // spaceId : b66aed52-9cb0-4e51-8587-1b295a026a44
 
@@ -101,7 +103,8 @@ function Thread() {
   const ThreadNameinputRef = useRef(null);
 
   // Scroll 관련
-  const srollRef = useRef(null);
+  const scrollRef = useRef(null);
+  const bottomRef = useRef(null);
   const isPaginationLoading = useRef(false);
   const chatPageRef = useRef(1);
 
@@ -123,11 +126,27 @@ function Thread() {
     chatId: "", count: 0, behavior: "smooth"
   })
 
+  const [isChatAvailable, setisChatAvailable] = useState(true);
+  const [isChatLoading, setisChatLoading] = useState(false);
+  const isChatLoadingRef = useRef(false);
+
+  const [chatStreamed, setchatStreamed] = useState([]);
+  const chatStreamedRef = useRef([]);
+
+  const [ischatStarted, setischatStarted] = useState(false);
+  const ischatStartedRef = useRef(false);
+
   const resetqnArrRecent = () => {
     setqnAPairArrRecent([]);
     setqnAPairArr([]);
+    setchatStreamed([]);
+    setisChatAvailable(true);
+    setischatStarted(false);
+    setisChatLoading(false);
     qnAPairArrRecentRef.current = [];
     qnAPairArrRef.current = [];
+    chatStreamedRef.current = [];
+    ischatStartedRef.current = false;
     chatPageRef.current = 1;
     offsetRef.current = 0;
   }
@@ -150,6 +169,8 @@ function Thread() {
 
   const [isCardTitleEditting, setIsCardTitleEditting] = useState(false)
   const [newCardTitle, setNewCardTitle] = useState("");
+  const [isCardLoading, setisCardLoading] = useState(false);
+  const isCardLoadingRef = useState(false);
 
 
   //**************       useEffect들       ****************/
@@ -309,21 +330,41 @@ function Thread() {
     const axiosInstance = createAxiosInstance(auth);
 
     function fetchData() {
+
       axiosInstance.get(`/cards/by-space?spaceId=${intervalSpace}`).then((result) => {
         console.log(result.data);
         if (result.data != cards) setCards(result.data);
       }).catch((e) => { console.log(e); setCards([]); });
+
+      axiosInstance.get(`/organizer/cards/status?spaceId=${intervalSpace}`).then((result) => {
+        console.log(result.data);
+
+        isCardLoadingRef.current = result.data.inProgress;
+
+        setisCardLoading(result.data.inProgress);
+
+        console.log(isCardLoading);
+      })
+
     }
 
-    intervalRef.current = setInterval(fetchData, 60000); // 60초마다 호출
+
+    intervalRef.current = setInterval(fetchData, 60000); // 3초마다 호출
 
     return () => clearInterval(intervalRef.current); // 컴포넌트 언마운트 시 정리
   }, [intervalSpace]);
 
 
   useEffect(() => {
+    if (ischatStartedRef.current == true)
+      bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [qnAPairArrRecent, ischatStarted])
+
+
+
+  /*useEffect(() => {
     qnAPairArrRecentRef.current = qnAPairArrRecent;
-  }, [qnAPairArrRecent])
+  }, [qnAPairArrRecent])*/
 
   // (초기) space_id에 대응하는 thread들 불러오기
 
@@ -338,20 +379,19 @@ function Thread() {
     // response가 chat-response일 때의 동작.
     const showAIChat = (response) => {
 
-      //console.log(qnAPairArrRecent.length == 0);
-      if (qnAPairArrRecent.length != 0) {
-        //console.log(qnAPairArrRecent[qnAPairArrRecent.length - 1].type === "USER");
-        //console.log(qnAPairArrRecent[qnAPairArrRecent.length - 1].chatId != response.data.chatId);
-        //console.log(qnAPairArrRecent[qnAPairArrRecent.length - 1].chatId);
-        //console.log(response.data.chatId);
-      }
+      //console.log(chatStreamedRef.current);
+      //console.log(isChatLoading);
 
-      if (qnAPairArrRecent.length == 0 || qnAPairArrRecent[qnAPairArrRecent.length - 1].type === "USER"
-        && qnAPairArrRecent[qnAPairArrRecent.length - 1].chatId != response.data.chatId)
-      // 바로 위에 있는 대화 내용이 User이고(전제) 바로 앞의 대화 덩어리와 chatId가 다르면
-      {
+      console.log(chatStreamedRef.current.length)
+      if (chatStreamedRef.current.length == 0) { console.log("chatStreamedRef.current.length = 0");}
+      console.log(qnAPairArrRef.current);
+      if (((chatStreamedRef.current.length==0) && (qnAPairArrRef.current[qnAPairArrRef.current.length - 1].type == "USER")) ||
+        (qnAPairArrRef.current[qnAPairArrRef.current.length - 1].type == "AI" || chatStreamedRef.current[chatStreamedRef.current.length - 1].type == "USER")) {
+        //if (qnAPairArrRecentRef.current.length > 0)
+        //  console.log("USER", qnAPairArrRecentRef.current.length, qnAPairArrRecentRef.current[qnAPairArrRecentRef.current.length - 1].type);
+
         const newChat = {
-          chatId: response.data.chatId,
+          chatId: "tempId",
           content: response.data.partialContent,
           createdAt: new Date().toISOString(),
           references: null,
@@ -359,24 +399,34 @@ function Thread() {
           threadId: thread_id,
           type: "AI"
         }
+        chatStreamedRef.current = [...chatStreamedRef.current, newChat];
+        setchatStreamed(() => [...chatStreamedRef.current])
 
-        //console.log(newChat);
-        qnAPairArrRecentRef.current = [...qnAPairArrRecentRef.current, newChat];
-        setqnAPairArrRecent(() => [...qnAPairArrRecentRef.current, newChat])
-        //console.log(qnAPairArrRecentRef.current)
+        if (isChatLoadingRef.current == true) {
+          console.log("isChatLoading == true");
+          isChatLoadingRef.current = false; setisChatLoading(isChatLoadingRef.current);
+        }
       }
 
       // if : 받은 애의 chatId가 바로 위의 배열과 같다면
       // content의 뒤에 정보 추가하여 넣기
-      if (qnAPairArrRecent.length == 0 || qnAPairArrRecent[qnAPairArrRecent.length - 1].type === "AI"
-        && qnAPairArrRecent[qnAPairArrRecent.length - 1].chatId == response.data.chatId)
+      if (chatStreamedRef.current[chatStreamedRef.current.length - 1].type == "AI"
+        && chatStreamedRef.current[chatStreamedRef.current.length - 1].chatId == "tempId")
       // 바로 위에 있는 대화 내용이 AI이고(전제) 바로 앞의 대화 덩어리와 chatId가 같으면
       {
+        if (chatStreamedRef.current.length > 0) {
+          console.log("AI", chatStreamedRef.current.length)
+          console.log(chatStreamedRef.current[chatStreamedRef.current.length - 1].type,
+            chatStreamedRef.current[chatStreamedRef.current.length - 1].chatId);
+        }
         // content의 뒤에 정보 추가하여 넣기
-        const qnAPairArrCopied = [...qnAPairArrRecentRef.current];
-        qnAPairArrCopied[qnAPairArrCopied.length - 1].references += response.data.references;
-        setqnAPairArrRecent(qnAPairArrCopied);
+        const chatStreamedCopied = [...chatStreamedRef.current];
+        chatStreamedCopied[chatStreamedCopied.length - 1].content += response.data.partialContent;
+        chatStreamedRef.current = chatStreamedCopied
+        setchatStreamed(chatStreamedRef.current);
       }
+
+      console.log(chatStreamedRef.current);
       //if (!isEnded) {
       //
       //  }
@@ -408,10 +458,14 @@ function Thread() {
       if (response.event == "chat-info") {
         // 원래대로라면 chatId 확인해서 넣어야 하지만, 아직 프론트 미반영이므로 최근 AI챗에 넣도록 함.
         // (나중에 수정해야 함.)
-        const qnAPairArrCopied = [...qnAPairArrRecentRef.current];
-        qnAPairArrCopied[qnAPairArrCopied.length - 1].references = response.data.references;
-        qnAPairArrCopied[qnAPairArrCopied.length - 1].chatId = response.data.chatId;
-        setqnAPairArrRecent(qnAPairArrCopied);
+        const chatStreamedCopied = [...chatStreamedRef.current];
+
+        if (chatStreamedCopied.length > 0) {
+          chatStreamedCopied[chatStreamedCopied.length - 1].references = response.data.references;
+          chatStreamedCopied[chatStreamedCopied.length - 1].chatId = response.data.chatId;
+        }
+        setchatStreamed(chatStreamedCopied);
+        setisChatAvailable(true);
       }
 
     };
@@ -440,6 +494,7 @@ function Thread() {
       // 1) 지금까지의 대화 내용에서 나왔는지
       const exists1 = qnAPairArrRef.current.some(item => item.chatId === chatId);
       const exists2 = qnAPairArrRecentRef.current.some(item => item.chatId === chatId);
+      const exists3 = chatStreamedRef.current.some(item => item.chatId === chatId);
       if (exists1 || exists2) {
         const targetDiv = document.getElementById(chatId);
         console.log(targetDiv);
@@ -482,7 +537,7 @@ function Thread() {
   //console.log(qnAPairArrRef);
   return (
 
-    <div className="background">
+    <div className="background h-screen">
       <Sidebar
         spaceArr={spaceArr}
         navigate={navigate}
@@ -515,6 +570,11 @@ function Thread() {
                 const newParams = new URLSearchParams(searchParams.toString());
                 newParams.delete("threadId");
                 setSearchParams(newParams);
+                socketRef.current.close(); // 연결 종료 요청
+                socketRef.current = null;  // 참조 해제
+                setSocket(null);           // 상태도 초기화 (필요 시)
+                console.log("웹소켓 수동 종료");
+                resetqnArrRecent;
               }}>
               +
             </button>
@@ -562,7 +622,8 @@ function Thread() {
               setSocket={setSocket}
               socketRef={socketRef}
               thread_id={thread_id}
-              ref={srollRef}
+              scrollRef={scrollRef}
+              bottomRef={bottomRef}
               isPaginationLoading={isPaginationLoading}
               chatPageRef={chatPageRef}
               searchParams={searchParams}
@@ -572,29 +633,62 @@ function Thread() {
               setZoomingChatId={setZoomingChatId}
               newChat={newChat}
               navigate={navigate}
+              isChatLoading={isChatLoading}
+              setisChatLoading={setisChatLoading}
+              isChatLoadingRef={isChatLoadingRef}
+              isChatAvailable={isChatAvailable}
+              setisChatAvailable={setisChatAvailable}
+              chatStreamed={chatStreamed}
+              setchatStreamed={setchatStreamed}
+              chatStreamedRef={chatStreamedRef}
+              ischatStarted={ischatStarted}
+              setischatStarted={setischatStarted}
+              ischatStartedRef={ischatStartedRef}
             ></ShowChatView>
             <div className="adjustBar"> </div>
 
 
-            <div className="hiLinkOrGraphRec">
+            <div className="hiLinkOrGraphRec relative">
+              {isCardLoading && <img src={ring} alt="loading..." className="w-10 h-10 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50" />}
               <div className="hiLinkOrGraphView flex flex-wrap overflow-y-auto overscroll-contain">
                 <div className="emptyBoxOnHiLinkOrGraph" style={{ width: '100%', height: '2%' }}></div>
-
-
-                <div className="w-full h-[80%] flex flex-col items-start">
+                <div className={`w-full h-[80%] flex flex-col items-start ${isCardLoading ? "blur-lg" : ""}`}>
 
                   {cards.map((card, idx) => (
                     <div className="w-full bg-white p-[21px] rounded-lg flex-col ">
-                      <div className="text-[20px] text-[#000] font-[700] mb-[20px] break-words whitespace-normal">
+                      <div className="text-[20px] text-[#000] font-[700] mb-[20px] break-words whitespace-normal cursor-default">
                         {card.title}
                       </div>
                       <ul className="list-disc text-[14px] text-[#000] font-[400] break-words whitespace-normal">
                         {card.cardlinks.map((link, idx) => (
-                          <li className="cursor-pointer hover:underline hover:text-gray-500" key={idx} onClick={() => { showCorrespondChat(link.chatId) } }>
+                          <li className={`${!isCardLoading ? "cursor-pointer hover:underline hover:text-gray-500" : "cursor-default"}`} key={idx} onClick={() => { if (!isCardLoading) showCorrespondChat(link.chatId) }}>
                             {link.content}
                           </li>
                         ))}
                       </ul>
+
+                      {/*<div className="text-[20px] text-[#000] font-[700] mb-[20px] break-words whitespace-normal">
+                        {card.title}
+                      </div>
+                      <ul className="list-disc text-[14px] text-[#000] font-[400] break-words whitespace-normal">
+                        {card.cardlinks.map((link, idx) => (
+                          <li className="cursor-pointer hover:underline hover:text-gray-500" key={idx} onClick={() => { showCorrespondChat(link.chatId) }}>
+                            {link.content}
+                          </li>
+                        ))}
+                      </ul>*/}
+
+                      {/*
+                      <>
+                          <div className="mb-1 flex">
+                            <img src={linkIcon} className="w-4 h-4"></img>
+
+                            <span className={`${!isCardLoading ? "cursor-pointer hover:underline hover:text-gray-500" : "cursor-default"}`} key={idx} onClick={() => { if (!isCardLoading) showCorrespondChat(link.chatId) }}>
+                              {link.content}
+                            </span>
+                          </div></>
+                          */
+                      }
 
                       <div className="w-full flex justify-end">
                         <button className="px-4 py-1 border border-gray-300 rounded text-gray-500 text-sm">

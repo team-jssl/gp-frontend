@@ -15,11 +15,11 @@ function Sidebar(props) {
       </div>
 
       {/* Spaces section */}
-      <div className="mt-4 px-4">
-        <div className="text-sm text-gray-500">스페이스</div>
+      <div className="mt-4 px-4 h-[70%]">
+        <div className="text-sm text-gray-500 pb-3">스페이스</div>
 
         {/* Space items */}
-        <div className="h-[67%] flex flex-col overflow-y-auto overflow-hidden">
+        <div className="h-[90%] flex flex-col overflow-y-auto overflow-hidden">
           {props.spaceArr.map(item => {
             return <div className="mt-2 p-2 flex items-center hover:bg-gray-100 rounded cursor-pointer"
               onClick={() => { props.spaceOnClickEvent(item.spaceId) }}>

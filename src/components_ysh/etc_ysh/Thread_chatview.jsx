@@ -2,6 +2,7 @@ import React from "react";
 import { useState, forwardRef, useEffect, useLayoutEffect } from "react";
 import ReactMarkdown from 'react-markdown';
 import createAxiosInstance from "../../API/createAxiosInstance.jsx";
+import { recentCardsData } from "./data.jsx";
 
 const ShowChatView = forwardRef(function ShowChatView(props, ref) {
 
@@ -95,9 +96,11 @@ const ShowChatView = forwardRef(function ShowChatView(props, ref) {
             "createdAt": new Date()
         }
 
-        props.qnAPairArrRecentRef.current = props.qnAPairArrRecent;
-        props.setqnAPairArrRecent((prevItems) => [...prevItems, questionBox]);
+        //props.qnAPairArrRecentRef.current = props.qnAPairArrRecent;
+        //props.setqnAPairArrRecent((prevItems) => [...prevItems, questionBox]);
 
+        props.qnAPairArrRecentRef.current = [...props.qnAPairArrRecentRef.current, questionBox];
+        props.setqnAPairArrRecent(props.qnAPairArrRecentRef.current)
 
         const questionBody = {
             "service": "thread",
@@ -186,6 +189,7 @@ const ShowChatView = forwardRef(function ShowChatView(props, ref) {
     }, [props.auth, props.thread_id]);
 
 
+    //console.log(props.qnAPairArrRecent);
 
     return <div className="chatRec">
         <div className="chatView relative">

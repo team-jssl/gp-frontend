@@ -101,7 +101,7 @@ function Thread() {
   const ThreadNameinputRef = useRef(null);
 
   // Scroll 관련
-  const srollRef = useRef(null);
+  const scrollRef = useRef(null);
   const isPaginationLoading = useRef(false);
   const chatPageRef = useRef(1);
 
@@ -321,9 +321,9 @@ function Thread() {
   }, [intervalSpace]);
 
 
-  useEffect(() => {
+  /*useEffect(() => {
     qnAPairArrRecentRef.current = qnAPairArrRecent;
-  }, [qnAPairArrRecent])
+  }, [qnAPairArrRecent])*/
 
   // (초기) space_id에 대응하는 thread들 불러오기
 
@@ -337,21 +337,16 @@ function Thread() {
 
     // response가 chat-response일 때의 동작.
     const showAIChat = (response) => {
-
-      //console.log(qnAPairArrRecent.length == 0);
       if (qnAPairArrRecent.length != 0) {
-        //console.log(qnAPairArrRecent[qnAPairArrRecent.length - 1].type === "USER");
-        //console.log(qnAPairArrRecent[qnAPairArrRecent.length - 1].chatId != response.data.chatId);
-        //console.log(qnAPairArrRecent[qnAPairArrRecent.length - 1].chatId);
-        //console.log(response.data.chatId);
+
       }
 
-      if (qnAPairArrRecent.length == 0 || qnAPairArrRecent[qnAPairArrRecent.length - 1].type === "USER"
-        && qnAPairArrRecent[qnAPairArrRecent.length - 1].chatId != response.data.chatId)
-      // 바로 위에 있는 대화 내용이 User이고(전제) 바로 앞의 대화 덩어리와 chatId가 다르면
-      {
+      if (qnAPairArrRecentRef.current.length == 0 || qnAPairArrRecentRef.current[qnAPairArrRecentRef.current.length - 1].type == "USER") {
+        if (qnAPairArrRecentRef.current.length > 0)
+          console.log("USER", qnAPairArrRecentRef.current.length, qnAPairArrRecentRef.current[qnAPairArrRecentRef.current.length - 1].type);
+
         const newChat = {
-          chatId: response.data.chatId,
+          chatId: "tempId",
           content: response.data.partialContent,
           createdAt: new Date().toISOString(),
           references: null,
@@ -359,23 +354,26 @@ function Thread() {
           threadId: thread_id,
           type: "AI"
         }
-
-        //console.log(newChat);
         qnAPairArrRecentRef.current = [...qnAPairArrRecentRef.current, newChat];
-        setqnAPairArrRecent(() => [...qnAPairArrRecentRef.current, newChat])
-        //console.log(qnAPairArrRecentRef.current)
+        setqnAPairArrRecent(() => [...qnAPairArrRecentRef.current])
       }
 
       // if : 받은 애의 chatId가 바로 위의 배열과 같다면
       // content의 뒤에 정보 추가하여 넣기
-      if (qnAPairArrRecent.length == 0 || qnAPairArrRecent[qnAPairArrRecent.length - 1].type === "AI"
-        && qnAPairArrRecent[qnAPairArrRecent.length - 1].chatId == response.data.chatId)
+      if (qnAPairArrRecentRef.current.length == 0 || qnAPairArrRecentRef.current[qnAPairArrRecentRef.current.length - 1].type == "AI"
+        && qnAPairArrRecentRef.current[qnAPairArrRecentRef.current.length - 1].chatId == "tempId")
       // 바로 위에 있는 대화 내용이 AI이고(전제) 바로 앞의 대화 덩어리와 chatId가 같으면
       {
+        if (qnAPairArrRecentRef.current.length > 0) {
+          console.log("AI", qnAPairArrRecentRef.current.length)
+          console.log(qnAPairArrRecentRef.current[qnAPairArrRecentRef.current.length - 1].type,
+            qnAPairArrRecentRef.current[qnAPairArrRecentRef.current.length - 1].chatId);
+        }
         // content의 뒤에 정보 추가하여 넣기
         const qnAPairArrCopied = [...qnAPairArrRecentRef.current];
-        qnAPairArrCopied[qnAPairArrCopied.length - 1].references += response.data.references;
-        setqnAPairArrRecent(qnAPairArrCopied);
+        qnAPairArrCopied[qnAPairArrCopied.length - 1].content += response.data.partialContent;
+        qnAPairArrRecentRef.current = qnAPairArrCopied
+        setqnAPairArrRecent(qnAPairArrRecentRef.current);
       }
       //if (!isEnded) {
       //
@@ -562,7 +560,7 @@ function Thread() {
               setSocket={setSocket}
               socketRef={socketRef}
               thread_id={thread_id}
-              ref={srollRef}
+              ref={scrollRef}
               isPaginationLoading={isPaginationLoading}
               chatPageRef={chatPageRef}
               searchParams={searchParams}
@@ -590,7 +588,7 @@ function Thread() {
                       </div>
                       <ul className="list-disc text-[14px] text-[#000] font-[400] break-words whitespace-normal">
                         {card.cardlinks.map((link, idx) => (
-                          <li className="cursor-pointer hover:underline hover:text-gray-500" key={idx} onClick={() => { showCorrespondChat(link.chatId) } }>
+                          <li className="cursor-pointer hover:underline hover:text-gray-500" key={idx} onClick={() => { showCorrespondChat(link.chatId) }}>
                             {link.content}
                           </li>
                         ))}

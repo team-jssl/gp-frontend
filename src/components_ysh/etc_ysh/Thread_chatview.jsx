@@ -3,8 +3,11 @@ import { useState, forwardRef, useEffect, useLayoutEffect } from "react";
 import ReactMarkdown from 'react-markdown';
 import createAxiosInstance from "../../API/createAxiosInstance.jsx";
 import { recentCardsData } from "./data.jsx";
+import threedots from "../../assets/3-dots-fade.svg"
 
-const ShowChatView = forwardRef(function ShowChatView(props, ref) {
+const ShowChatView = forwardRef(function ShowChatView(props) {
+
+    const { scrollRef, bottomRef } = props;
 
 
 
@@ -76,9 +79,11 @@ const ShowChatView = forwardRef(function ShowChatView(props, ref) {
                 .catch((e) => { console.log(e); });
             props.newChat.current = false;
         }
+        
         else { addQnAPair(props.questionInputValue); }
         props.setisChatAvailable(true);
-        props.setisChatLoading(true);
+        props.isChatLoadingRef.current = true;
+        props.setisChatLoading(props.isChatLoadingRef.current);
         props.setquestioninputValue("");
     };
 
@@ -92,6 +97,12 @@ const ShowChatView = forwardRef(function ShowChatView(props, ref) {
         // socket 닫혀있을 때 엶
         controlWebSocket(props.auth, props.socket);
 
+        // ChatStreamed에 있는 내용들을 모두 qnAPairArrRecentRef로 옮김. -> ChatStreamed 비움.
+        props.qnAPairArrRecentRef.current = [...props.qnAPairArrRecentRef.current, ...props.chatStreamedRef.current];
+        console.log(props.qnAPairArrRecentRef.current);
+        props.setqnAPairArrRecent(props.qnAPairArrRecentRef.current);
+        props.chatStreamedRef.current = [];
+
         const questionBox = {
             "chatId": "empty",
             "threadId": props.thread_id,
@@ -102,9 +113,16 @@ const ShowChatView = forwardRef(function ShowChatView(props, ref) {
 
         //props.qnAPairArrRecentRef.current = props.qnAPairArrRecent;
         //props.setqnAPairArrRecent((prevItems) => [...prevItems, questionBox]);
+        //console.log(questionBox);
+        //console.log(props.chatStreamedRef.current);
+        props.ischatStartedRef.current = true;
+        props.setischatStarted(props.ischatStartedRef.current);
 
-        props.qnAPairArrRecentRef.current = [...props.qnAPairArrRecentRef.current, questionBox];
-        props.setqnAPairArrRecent(props.qnAPairArrRecentRef.current)
+
+        props.chatStreamedRef.current = [...props.chatStreamedRef.current, questionBox];
+        props.setchatStreamed(props.chatStreamedRef.current)
+
+        //console.log(props.chatStreamedRef.current);
 
         const questionBody = {
             "service": "thread",
@@ -127,7 +145,7 @@ const ShowChatView = forwardRef(function ShowChatView(props, ref) {
         if (props.auth == null || props.thread_id == null) return;
 
         const handleScroll = () => {
-            const scrollElement = ref.current;
+            const scrollElement = scrollRef.current;
 
             if (scrollElement) {
                 console.log('스크롤 위치:', scrollElement.scrollTop);
@@ -135,7 +153,7 @@ const ShowChatView = forwardRef(function ShowChatView(props, ref) {
         };
 
         const paginationControl = async () => {
-            const scrollElement = ref.current;
+            const scrollElement = scrollRef.current;
 
             if (scrollElement && scrollElement.scrollTop === 0 && !props.isPaginationLoading.current) {
                 props.isPaginationLoading.current = true; // 중복 호출 방지
@@ -172,16 +190,16 @@ const ShowChatView = forwardRef(function ShowChatView(props, ref) {
 
 
 
-        const el = ref.current;
+        const el = scrollRef.current;
         if (el) {
             //el.addEventListener('scroll', handleScroll);
         }
-        console.log(ref.current);
+        console.log(scrollRef.current);
 
         if (el) {
             el.addEventListener('scroll', paginationControl);
         }
-        console.log(ref.current);
+        console.log(scrollRef.current);
 
         // 정리
         return () => {
@@ -195,12 +213,13 @@ const ShowChatView = forwardRef(function ShowChatView(props, ref) {
 
     //console.log(props.qnAPairArrRecent);
     //scroll-container h-[400px] overflow-auto border
+    console.log(props.isChatLoading);
     return <div className="chatRec">
         <div className="chatView relative">
 
-            <div className="flex flex-col gap-2.5 h-[94.5%] w-[95%] overflow-auto mt-[2.5%] mb-[13%]" ref={ref}>
+            <div className="flex flex-col gap-2.5 h-[83.5%] w-[95%] overflow-auto mt-[2.5%] mb-[16%]" ref={scrollRef}>
 
-                <div className="h-[50px] w-[100%] shrink-0"></div>
+                <div className="h-[30px] w-[100%] shrink-0"></div>
 
 
                 {[...props.qnAPairArr].reverse().map(item => (//reverse 위치 바꿈( 데이터 가져올 때 정방향 -> 여기에서 뒤집기기)
@@ -326,7 +345,71 @@ const ShowChatView = forwardRef(function ShowChatView(props, ref) {
 
                 ))}
 
-                <div className={`h-[100%] w-[100%] shrink-0`}></div>
+                <div className={`${props.ischatStarted ? "h-[95%] w-[100%] shrink-0 flex flex-col gap-2.5" : ""}`}>
+
+                    {[...props.chatStreamed].map(item => (//reverse 위치 바꿈( 데이터 가져올 때 정방향 -> 여기에서 뒤집기기)
+                        <>
+                            {item.type === "AI" && item.content != "" &&
+                                <>
+                                    <div className="answerRec" id={item.chatId}>
+                                        <div className="max-w-[100%] overflow-x-auto flex">
+                                            {
+                                                item.references != null && item.references != undefined && Array.isArray(item.references) &&
+                                                <div class="bg-white w-[50px] h-[50px] rounded border-1 mr-3
+                                                    flex items-center justify-center shrink-0 border-gray-300 cursor-default">
+                                                    출처
+                                                </div>
+                                            }
+                                            {
+                                                item.references != null && item.references != undefined && Array.isArray(item.references) &&
+                                                item.references.map(reference => (
+                                                    <>
+                                                        <a title={reference.title} class="bg-white w-[150px] h-[50px] rounded border-1 border-gray-200 mr-3 cursor-pointer
+                                                    !text-inherit !no-underline !hover:text-inherit !active:text-inherit !visited:text-inherit"
+                                                            href={reference.url} target="_blank" rel="noopener noreferrer"
+                                                        >
+                                                            <div className="w-[100%] flex flex-row">
+                                                                <div className="mr-1">
+                                                                    [{reference.referenceNum}]
+                                                                </div>
+                                                                <div className="w-[90%] truncate">
+                                                                    {reference.title}
+                                                                </div>
+                                                            </div>
+                                                            <div className="w-[90%] truncate text-gray-500 text-sm">
+                                                                {reference.url}
+                                                            </div>
+
+                                                        </a>
+
+                                                    </>
+                                                )
+
+                                                )
+                                            }
+                                        </div>
+                                        <ReactMarkdown>{item.content}</ReactMarkdown>
+
+                                    </div>
+                                </>
+                            }
+                            {item.type === "USER" &&
+                                <>
+                                    <div className="questionBubbleInnerRec">
+                                        <div className="questionBubble" id={item.chatId}>
+                                            {item.content}
+                                        </div>
+                                    </div>
+                                </>
+                            }
+                        </>
+                    ))}
+                    {props.isChatLoading && <img src={threedots} alt="loading..." className="w-5 h-5 z-50" />}
+
+
+
+                </div>
+                <div ref={bottomRef}></div>
 
 
             </div>

@@ -4,7 +4,14 @@ import { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
 import Cards_Info from "../Cards/Cards_Info";
 
-function Graph_info_section({ leftWidth, card, handleDelete, handleEdit, isModalOpen,setIsModalOpen, }) {
+function Graph_info_section({
+  leftWidth,
+  card,
+  handleDelete,
+  handleEdit,
+  isModalOpen,
+  setIsModalOpen,
+}) {
   let axiosInstance = useSelector((state) => {
     return state.axiosInstance;
   });
@@ -43,19 +50,17 @@ function Graph_info_section({ leftWidth, card, handleDelete, handleEdit, isModal
             {/* 지식 카드 섹션 */}
             <div className="flex flex-col justify-between h-full flex-grow min-h-0 min-w-0 overflow-y-auto">
               {/* 지식 카드 섹션 (위쪽) */}
-              <div className="p-1 text-base break-words">
-                <ul className="list-disc list-inside space-y-2">
+              <div className="p-2 text-base break-words">
+                <ul className="list-disc list-outside space-y-2 pl-5 pr-2">
                   {card.cardlinks.map((cardlink, index) => (
-                    <li key={index}>
-                      <span className="inline-flex items-center gap-2">
-                        <img
-                          src={link_icon}
-                          alt="link icon"
-                          className="w-4 h-4"
-                        />
-                        <span className="font-semibold">
-                          {cardlink.content}
-                        </span>
+                    <li key={index} className="flex items-start gap-2">
+                      <img
+                        src={link_icon}
+                        alt="link icon"
+                        className="w-4 h-4 mt-1"
+                      />
+                      <span className="font-semibold break-words">
+                        {cardlink.content}
                       </span>
                     </li>
                   ))}

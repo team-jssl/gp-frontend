@@ -8,7 +8,7 @@ function Tabs() {
   const [activeTab, setActiveTab] = useState(0);
 
   const tabs = [
-    { id: 0, label: "Cards", count: 7 },
+    { id: 0, label: "Cards", count: null },
     { id: 1, label: "Graph", count: null },
     { id: 2, label: "Threads", count: null },
   ];

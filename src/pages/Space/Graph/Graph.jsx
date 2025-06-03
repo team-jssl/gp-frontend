@@ -10,9 +10,9 @@ import { DataSet } from "vis-data";
 function Graph() {
   // 작업용 space_id !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   //const space_id = "43479d53-292f-4ca9-9a00-8560ad077317";
-  
+
   const { space_id } = useParams();
-  
+
   const location = useLocation();
   const space_title = location.state?.title;
 
@@ -39,10 +39,14 @@ function Graph() {
     axiosInstance
       .get(`/graphs?spaceId=${space_id}`)
       .then((result) => {
-        console.log(result.data);
+        console.log("result.data:", result.data);
+        console.log("result.data.items:", result.data.items);
+        console.log("result.data.items.items:", result.data.items.items);
         setGraphId(result.data.graphId);
+
+        const graphItems = Array.isArray(result.data.items) ? result.data.items : result.data.items.items;
         const parsed = parseGraphItems(
-          result.data.items,
+          graphItems,
           null,
           [],
           [],

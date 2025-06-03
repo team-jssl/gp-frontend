@@ -8,9 +8,11 @@ import { parseGraphItems } from "./parseGraphItems";
 import { DataSet } from "vis-data";
 
 function Graph() {
-  //const { space_id } = useParams();
-  // 임시!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-  const space_id = "43479d53-292f-4ca9-9a00-8560ad077317";
+  // 작업용 space_id !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+  //const space_id = "43479d53-292f-4ca9-9a00-8560ad077317";
+
+  const { space_id } = useParams();
+
   const location = useLocation();
   const space_title = location.state?.title;
 
@@ -32,91 +34,19 @@ function Graph() {
   const nodes = useRef(new DataSet([]));
   const edges = useRef(new DataSet([]));
 
-  //작업용 그래프 patch
-  // const patchGraph = {
-  //   graphId: "fc6e13ad-38ad-11f0-9692-0688493d6c91",
-  //   spaceId: "43479d53-292f-4ca9-9a00-8560ad077317",
-  //   items: [
-  //     {
-  //       type: "group",
-  //       name: "Layer3: Network",
-  //       items: [
-  //         {
-  //           type: "group",
-  //           name: "IP",
-  //           items: [
-  //             {
-  //               type: "card",
-  //               name: "NAT",
-  //               cardId: "d976f2d6-30d2-4ced-88af-8e4a43f69f62",
-  //             },
-  //             {
-  //               type: "card",
-  //               name: "사설 IP",
-  //               cardId: "5ef8344d-82da-4966-8d24-b8a679cb6438",
-  //             },
-  //             {
-  //               type: "card",
-  //               name: "공인 IP",
-  //               cardId: "19b72771-b702-4ace-bdb1-3838498b9a8a",
-  //             },
-  //           ],
-  //         },
-  //       ],
-  //     },
-  //     {
-  //       type: "group",
-  //       name: "Layer4: Transport",
-  //       items: [
-  //         {
-  //           type: "card",
-  //           name: "UDP",
-  //           cardId: "73d7c649-8b61-4951-85b6-df2cc725eddc",
-  //         },
-  //         {
-  //           type: "card",
-  //           name: "TCP",
-  //           cardId: "776db374-3407-4ade-ba07-a710a234fa86",
-  //         },
-  //       ],
-  //     },
-  //   ],
-  // };
-
-  // useEffect(() => {
-  //   axiosInstance
-  //     .patch(`/graphs/fc6e13ad-38ad-11f0-9692-0688493d6c91`, patchGraph)
-  //     .then((result) => {
-  //       setGraph(result.data);
-  //       console.log(result.data);
-  //     })
-  //     .catch((e) => {
-  //       console.log(e);
-  //     });
-  // }, []);
-
-  //  작업용 임시 카드
-  // const cardTitles = ["NAT", "사설 IP", "공인 IP", "UDP", "TCP"];
-  // for (const title of cardTitles) {
-  //   axiosInstance
-  //     .post("/cards", { "spaceId": space_id, "title": title })
-  //     .then((res) => {
-  //       console.log(res.data);
-  //     })
-  //     .catch((e) => {
-  //       console.error(e);
-  //     });
-  // }
-
   // 그래프 가져오기
   useEffect(() => {
     axiosInstance
       .get(`/graphs?spaceId=${space_id}`)
       .then((result) => {
-        console.log(result.data);
+        console.log("result.data:", result.data);
+        console.log("result.data.items:", result.data.items);
+        console.log("result.data.items.items:", result.data.items.items);
         setGraphId(result.data.graphId);
+
+        const graphItems = Array.isArray(result.data.items) ? result.data.items : result.data.items.items;
         const parsed = parseGraphItems(
-          result.data.items,
+          graphItems,
           null,
           [],
           [],

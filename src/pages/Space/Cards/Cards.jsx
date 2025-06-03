@@ -64,9 +64,9 @@ function Cards({card, handleDelete, handleEdit} ) {
         className="overflow-y-auto flex-1"
         style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
       >
-        <ul className="text-[15px] font-[400] list-disc list-inside">
+        <ul className="text-[15px] font-[400] list-disc list-outside">
           {card.cardlinks.map((cardlink, index) => (
-            <li key={index} className="text-gray-700">
+            <li key={index} className="text-gray-700 pr-5">
               {cardlink.content}    {/*cardlink 자체가 object여서 화면 출력에 오류 있었음. (cardlink 하위항목 : cardlinkId, chatId, content)*/}
             </li>
           ))}

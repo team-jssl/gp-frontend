@@ -13,6 +13,7 @@ import { Network } from "vis-network";
 import { DataSet } from "vis-data";
 import createAxiosInstance from '../../API/createAxiosInstance.jsx';
 
+import Cards_Info_edit from '../../pages/Space/Cards/Cards_Info_edit.jsx';
 
 function GetThreadsFromSpaceName(auth, spaceName) {
 
@@ -290,6 +291,25 @@ function Test() {
     return `${year}-${month}-${day}`;
   }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   return (
     <>
       <div className='h-screen'>
@@ -377,6 +397,15 @@ function Test() {
   
   <div className='h-[300px] w-[95%]'>sd</div>
 </div>
+
+      <Cards_Info_edit
+        card={card}
+        references={references}
+        setReferences={setReferences}
+        closeModal={closeModal}
+        exitEditMode={() => setIsEditMode(false)}
+      />
+
 
       </div>
     </>

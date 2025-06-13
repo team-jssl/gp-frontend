@@ -2,11 +2,11 @@ import Kebab from "./Cards_Kebab";
 import Cards_Info from "./Cards_Info";
 import { useState } from "react";
 
-function Cards({card, handleDelete, handleEdit} ) {
+function Cards({ card, handleDelete, handleEdit }) {
   const [isEditing, setIsEditing] = useState(false);
   const [newTitle, setNewTitle] = useState(card.title);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  
+
   // 제목 변경 핸들러
   const handleTitleChange = (e) => {
     setNewTitle(e.target.value);

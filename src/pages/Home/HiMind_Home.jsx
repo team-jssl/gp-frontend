@@ -19,8 +19,8 @@ export default function HiMind_Home() {
 
   const [spaceArr, setSpaceArr] = useState([]);
   const [threadRecentArr, setThreadRecentArr] = useState([]);
-  const [recentCardsData, setRecentCardsData] = useState(data.recentCardsData);
-  const [recentCardCreated, setRecentCardCreated] = useState(data.recentCardCreated)
+  const [recentCardsData, setRecentCardsData] = useState([]);
+  const [recentCardCreated, setRecentCardCreated] = useState([])
 
   //Query용
   const [questionContent, setQuestionContent] = useState("");

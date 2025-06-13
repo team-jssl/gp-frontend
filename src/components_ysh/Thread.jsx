@@ -563,14 +563,16 @@ function Thread() {
 
   // 유진코드
   const handleDeleteCard = (cardId) => {
+    const axiosInstance = createAxiosInstance(auth);
     axiosInstance
       .delete(`/cards/${cardId}`)
       .then(() => {
         setCards((prevCards) =>
           prevCards.filter((card) => card.cardId !== cardId)
         );
+        setIsCardModalOpen(false);
       })
-      .catch((e) => console.log(e));
+      .catch((e) => console.log(e));s
   };
 
   //console.log(qnAPairArrRecentRef);
@@ -762,7 +764,7 @@ function Thread() {
                             console.log(isCardModalOpen)
                           }}
                         >
-                          보기
+                          수정
                         </button>
                       </div>
 
@@ -811,7 +813,7 @@ function Thread() {
           <Cards_Info
             card={cardRef.current} //
             closeModal={() => { setIsCardModalOpen(false) }}
-            handleDelete = {handleDeleteCard}
+            handleDelete={handleDeleteCard}
           />
 
         )

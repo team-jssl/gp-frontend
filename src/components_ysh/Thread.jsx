@@ -37,8 +37,9 @@ import ring from '../assets/ring-resize.svg';
 import linkIcon from '../assets/link_icon.png';
 
 import Card_Modal from "./Thread_hilinkview/Card_Modal.jsx";
-import Cards from "../pages/Space/Cards/Cards.jsx";
 import Cards_Info_edit from "../pages/Space/Cards/Cards_Info_edit.jsx";
+import Cards from "../pages/Space/Cards/Cards.jsx";
+import Cards_Info from "../pages/Space/Cards/Cards_Info.jsx";
 
 // spaceId : b66aed52-9cb0-4e51-8587-1b295a026a44
 
@@ -560,7 +561,17 @@ function Thread() {
   }
 
 
-  
+  // 유진코드
+  const handleDeleteCard = (cardId) => {
+    axiosInstance
+      .delete(`/cards/${cardId}`)
+      .then(() => {
+        setCards((prevCards) =>
+          prevCards.filter((card) => card.cardId !== cardId)
+        );
+      })
+      .catch((e) => console.log(e));
+  };
 
   //console.log(qnAPairArrRecentRef);
   //console.log(qnAPairArrRef);
@@ -797,12 +808,10 @@ function Thread() {
             setNewCardTitle={setNewCardTitle}
             space_id={space_id}
           />*/
-          <Cards_Info_edit
+          <Cards_Info
             card={cardRef.current} //
-            references={card_references} //
-            setReferences={setCard_References}
-            closeModal={()=>{setIsCardModalOpen(false)}}
-            exitEditMode={() => {setIsCardModalEditMode(false)}}
+            closeModal={() => { setIsCardModalOpen(false) }}
+            handleDelete = {handleDeleteCard}
           />
 
         )

@@ -28,17 +28,17 @@ import { useAuth } from "react-oidc-context";
 
 import { motion } from "framer-motion";
 
-import Card_Modal from "./Thread_hilinkview/Card_Modal.jsx";
-
 import Study_Card from "../pages/Home/Study_Card.jsx";
 import { Pagination } from "react-bootstrap";
-
-import Cards from "../pages/Space/Cards/Cards.jsx";
 
 import Sidebar from "../pages/Home/Sidebar.jsx";
 
 import ring from '../assets/ring-resize.svg';
 import linkIcon from '../assets/link_icon.png';
+
+import Card_Modal from "./Thread_hilinkview/Card_Modal.jsx";
+import Cards from "../pages/Space/Cards/Cards.jsx";
+import Cards_Info_edit from "../pages/Space/Cards/Cards_Info_edit.jsx";
 
 // spaceId : b66aed52-9cb0-4e51-8587-1b295a026a44
 
@@ -67,7 +67,7 @@ function Thread() {
   const [spaceId, setSpaceId] = useState("");
   const [threadId, setThreadId] = useState("");
 
-  const [cards, setCards] = useState(data.cards_data);
+  const [cards, setCards] = useState([]);
 
 
   // 웹소켓
@@ -95,9 +95,28 @@ function Thread() {
   const [spaceArr, setSpaceArr] = useState([]);
   const [spaceNameNow, setSpaceNameNow] = useState();
   const [threadNameNow, setThreadNameNow] = useState();
+  const [isSpaceNameModifying, setIsSpaceNameModifying] = useState(false);
+  const [spaceNameInputValue, setSpaceNameInputValue] = useState("");
+
+  const handleSpaceNameInputChange = (e) => {
+    setSpaceNameInputValue(e.target.value);
+  };
 
   //thread 관련
   const [threadArr, setThreadArr] = useState([]);
+
+  const changeSpaceName = () => {
+
+    const axiosInstance = createAxiosInstance(auth);
+
+    axiosInstance.patch(`/spaces/${space_id}`, {
+      "title": spaceNameInputValue
+    }).then((result) => {
+      setSpaceNameNow(spaceNameInputValue);
+      setIsSpaceNameModifying(false);
+    });
+
+  }
 
   const [modifiedThread, setModifiedThread] = useState(({ modifying: false, ThreadId: 0 }));
   const ThreadNameinputRef = useRef(null);
@@ -153,7 +172,10 @@ function Thread() {
 
   // Card 관련
   const [isCardModalOpen, setIsCardModalOpen] = useState(false);
+  const [isCardModalEditMode, setIsCardModalEditMode] = useState(false);
   const cardId = useRef("");
+  const cardRef = useRef({})
+  const [card_references, setCard_References] = useState({}); // 상태로 관리
 
   const [intervalSpace, setIntervalSpace] = useState(null);
   const intervalRef = useRef(null);
@@ -383,9 +405,9 @@ function Thread() {
       //console.log(isChatLoading);
 
       console.log(chatStreamedRef.current.length)
-      if (chatStreamedRef.current.length == 0) { console.log("chatStreamedRef.current.length = 0");}
+      if (chatStreamedRef.current.length == 0) { console.log("chatStreamedRef.current.length = 0"); }
       console.log(qnAPairArrRef.current);
-      if (((chatStreamedRef.current.length==0) && (qnAPairArrRef.current[qnAPairArrRef.current.length - 1].type == "USER")) ||
+      if (((chatStreamedRef.current.length == 0) && (qnAPairArrRef.current[qnAPairArrRef.current.length - 1].type == "USER")) ||
         (qnAPairArrRef.current[qnAPairArrRef.current.length - 1].type == "AI" || chatStreamedRef.current[chatStreamedRef.current.length - 1].type == "USER")) {
         //if (qnAPairArrRecentRef.current.length > 0)
         //  console.log("USER", qnAPairArrRecentRef.current.length, qnAPairArrRecentRef.current[qnAPairArrRecentRef.current.length - 1].type);
@@ -533,6 +555,13 @@ function Thread() {
 
   }
 
+  const modifySpaceName = () => {
+    setIsSpaceNameModifying(true);
+  }
+
+
+  
+
   //console.log(qnAPairArrRecentRef);
   //console.log(qnAPairArrRef);
   return (
@@ -551,9 +580,29 @@ function Thread() {
         <nav className="headerTabContainer">
 
           <div className="w-1/2 h-[5vh] flex items-center justify-start">
-            <div className="h-[90%] ml-4 mr-4  rounded flex items-center justify-center text-center min-w-[150px] max-w-[300px] px-3  border select-none cursor-default text-gray-600 truncate overflow-hidden whitespace-nowrap">
-              {spaceNameNow}
-            </div>
+            {
+              isSpaceNameModifying == false &&
+              <div className="h-[90%] ml-4 mr-4  rounded flex items-center justify-center text-center min-w-[150px] max-w-[300px] px-3  border select-none cursor-default text-gray-600 truncate overflow-hidden whitespace-nowrap"
+                onDoubleClick={() => { modifySpaceName() }}
+              >
+                {spaceNameNow}
+              </div>
+            }
+
+            {isSpaceNameModifying == true &&
+              <input
+                type="text"
+                value={spaceNameInputValue}
+                onChange={handleSpaceNameInputChange}
+                className="h-[90%] ml-4 mr-4 rounded px-3 py-2 min-w-[150px] max-w-[300px] border border-gray-300 text-gray-600 bg-white cursor-text"
+                onBlur={() => { changeSpaceName() }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') changeSpaceName();
+                }}
+              />
+            }
+
+
             <button className="bg-transparent pl-[30px] min-w-[150px] max-w-[500px] h-[90%] ml-4 mr-4 rounded flex items-center justify-center text-center truncate overflow-hidden whitespace-nowrap " data-bs-toggle="dropdown" aria-expanded="false" style={{ fontWeight: 'bold' }}>
               {threadNameNow}
             </button>
@@ -691,16 +740,15 @@ function Thread() {
                       }
 
                       <div className="w-full flex justify-end">
-                        <button className="px-4 py-1 border border-gray-300 rounded text-gray-500 text-sm">
-                          요약 생성
-                        </button>
                         <button className="px-4 py-1 border border-gray-300 rounded text-gray-500 text-sm"
                           onClick={(event) => {
                             event.stopPropagation();
-                            cardId.current = card.cardId;
-                            console.log(cardId.current);
-
+                            //cardId.current = card.cardId;
+                            cardRef.current = card;
+                            setCard_References(card.cardlinks);
+                            console.log(cardRef.current);
                             setIsCardModalOpen(true); // 모달 열기
+                            console.log(isCardModalOpen)
                           }}
                         >
                           보기
@@ -734,7 +782,7 @@ function Thread() {
 
       {
         isCardModalOpen && (
-          <Card_Modal
+          /*<Card_Modal
             closeModal={() => setIsCardModalOpen(false)}
             cardId={cardId.current}
             axiosInstance={createAxiosInstance(auth)}
@@ -748,7 +796,15 @@ function Thread() {
             newCardTitle={newCardTitle}
             setNewCardTitle={setNewCardTitle}
             space_id={space_id}
+          />*/
+          <Cards_Info_edit
+            card={cardRef.current} //
+            references={card_references} //
+            setReferences={setCard_References}
+            closeModal={()=>{setIsCardModalOpen(false)}}
+            exitEditMode={() => {setIsCardModalEditMode(false)}}
           />
+
         )
       }
 

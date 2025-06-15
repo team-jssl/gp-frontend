@@ -24,43 +24,47 @@ function Space() {
   // space_title 받아옴
   // -> 지금은 하드 코딩된거라 추후에 홈화면측에서 타이틀도 같이 넘겨줄 것
   const location = useLocation();
-  const space_title = location.state?.title;
+  //const space_title = location.state?.title;
+  
   //console.log(space_title);
-
   const [spaceArr, setSpaceArr] = useState([]);
-  useEffect(() => {
+  const space_title = spaceArr.find((item) => item.spaceId === space_id)?.title;
 
+  useEffect(() => {
     const getInitialDataInSpaceView = async () => {
       try {
         console.log(auth);
         console.log(space_id);
         if (!auth || !space_id) return;
-        console.log("space_id 정보 새롭게 가져오기")
+        console.log("space_id 정보 새롭게 가져오기");
 
         const axiosInstance = createAxiosInstance(auth);
 
         console.log(axiosInstance);
-        axiosInstance.get("/spaces").then((result) => {
-          setSpaceArr(result.data);
-          console.log(result.data);
-        })
+        axiosInstance
+          .get("/spaces")
+          .then((result) => {
+            setSpaceArr(result.data);
+            console.log(result.data);
+          })
           .catch((e) => {
             console.log(e);
           });
-
       } catch (e) {
         console.error(e);
       }
-    }
+    };
 
     getInitialDataInSpaceView();
   }, [auth, space_id]);
 
   return (
     <div className="flex min-w-screen max-h-screen bg-gray-100">
-      <Sidebar spaceArr={spaceArr} navigate={navigate}
+      <Sidebar
+        spaceArr={spaceArr}
+        navigate={navigate}
         spaceOnClickEvent={(spaceId) => {
-          navigate(`/space/${spaceId}`)
+          navigate(`/space/${spaceId}`);
         }}
         userName={auth.isAuthenticated == true && auth.user.profile.name}
       ></Sidebar>

@@ -92,18 +92,17 @@ function Cards_Info_edit({
 
             {/* 레퍼런스 내용 */}
             <div className="flex flex-col gap-[12px] overflow-y-auto max-h-[60vh] py-[10px]">
-              <ul>
+              <ul className="p-0 m-0 px-3 list-none">
                 {tempReferences.map((reference, index) => (
-                  <li key={index} className="flex justify-between items-center">
+                  <li key={index} className="inline-flex items-start gap-2">
                     {/* 왼쪽: 점 + 링크 + 텍스트 */}
-                    <div className="flex items-center gap-2">
-                      <span className="text-black">•</span>
+                    <div className="flex items-start gap-2">
                       <img
                         src={link_icon}
                         alt="link icon"
-                        className="w-4 h-4"
+                        className="w-4 h-4 mt-1"
                       />
-                      <span className="text-black text-[16px] font-[400]">
+                      <span className="text-black text-[16px] font-[400] leading-normal">
                         {reference.content}
                       </span>
                     </div>

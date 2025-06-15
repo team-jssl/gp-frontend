@@ -18,7 +18,7 @@ function Cards_Content() {
       })
       .catch((e) => {
         console.log(e);
-      });
+      }, [space_id]);
 
     //   테스트용 지식링크
     // axiosInstance

@@ -19,7 +19,7 @@ function Threads_Content() {
       .catch((e) => {
         console.log(e);
       });
-  }, []);
+  }, [space_id]);
 
   return (
     <div className="grid grid-rows-[1fr] h-full">

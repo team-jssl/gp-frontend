@@ -271,7 +271,7 @@ function Graph_graph_section({
 
   return (
     <div
-      className="bg-blue-200 p-2"
+      className="bg-blue-100 p-2 rounded"
       style={{ width: `${leftWidth}%`, height: "100%" }}
     >
       <div

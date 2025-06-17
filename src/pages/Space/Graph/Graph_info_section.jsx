@@ -32,7 +32,7 @@ function Graph_info_section({
 
   return (
     <div
-      className="bg-green-200 flex-grow min-w-xl p-2"
+      className="bg-blue-50 flex-grow min-w-xl p-2 rounded"
       style={{ width: `${100 - leftWidth}%`, height: "100%" }}
     >
       <div

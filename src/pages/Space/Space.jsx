@@ -84,7 +84,10 @@ function Space() {
             <Tabs></Tabs>
           </div>
         </div>
-        <Querybar></Querybar>
+        <div className="p-1">
+          <Querybar></Querybar>
+        </div>
+        
       </div>
     </div>
   );

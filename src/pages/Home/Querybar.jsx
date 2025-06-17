@@ -47,7 +47,7 @@ function Querybar(props) {
 
 
   return (
-    <div className="p-4 flex sticky bottom-0 left-0 right-0">
+    <div className="p-2 flex sticky bottom-0 left-0 right-0">
       <div className="shadow flex items-center w-full max-w-screen-lg rounded-lg border px-4 py-2 bg-[#FFF]">
         <input
           type="text"

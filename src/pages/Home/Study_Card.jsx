@@ -1,6 +1,6 @@
 function Study_Card(props) {
   return (
-    <div className="bg-white p-[21px] rounded-lg flex-col min-w-[400px] max-w-[400px] shrink-0">
+    <div className="bg-white p-[21px] rounded-lg flex-col w-full min-w-[300px] max-h-[300px] overflow-y-auto">
       <div className="text-[20px] text-[#000] font-[700] mb-[20px] break-words whitespace-normal">
         {props.title}
       </div>

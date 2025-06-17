@@ -82,8 +82,8 @@ function Recent_Content(props) {
   ];
 
   return (
-    <div className="w-full max-w-[1000px] flex-1 flex flex-col gap-[20px]">
-      <div className="bg-white rounded p-[32px] flex-col">
+    <div className="w-full min-w-[720px] flex-1 flex flex-col gap-[20px]">
+      <div className="bg-white rounded p-[32px] flex-col ">
         <div className="text-[20px] text-[#333] font-semibold mb-[24px]">
           최근 학습 활동
         </div>

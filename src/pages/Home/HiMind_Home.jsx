@@ -10,17 +10,16 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "react-oidc-context";
 import Thread from "../../components_ysh/Thread";
 
-import * as data from "../../components_ysh/etc_ysh/data"
+import * as data from "../../components_ysh/etc_ysh/data";
 
 export default function HiMind_Home() {
-
   const auth = useAuth();
   const navigate = useNavigate();
 
   const [spaceArr, setSpaceArr] = useState([]);
   const [threadRecentArr, setThreadRecentArr] = useState([]);
   const [recentCardsData, setRecentCardsData] = useState([]);
-  const [recentCardCreated, setRecentCardCreated] = useState([])
+  const [recentCardCreated, setRecentCardCreated] = useState([]);
 
   //Query용
   const [questionContent, setQuestionContent] = useState("");
@@ -28,13 +27,11 @@ export default function HiMind_Home() {
   const [socket, setSocket] = useState();
 
   useEffect(() => {
-
     const fetchHomeData = async () => {
-
       function formatDateYYMMDD(date = new Date()) {
         const year = date.getFullYear().toString();
-        const month = String(date.getMonth() + 1).padStart(2, '0');
-        const day = String(date.getDate()).padStart(2, '0');
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
         return `${year}-${month}-${day}`;
       }
 
@@ -44,7 +41,7 @@ export default function HiMind_Home() {
 
         /* 1) space 데이터 로드 */
         const result1 = await axiosInstance.get("/spaces").then((result) => {
-          console.log(result.data)
+          console.log(result.data);
           setSpaceArr(result.data);
         });
 
@@ -53,26 +50,33 @@ export default function HiMind_Home() {
         const yesterday = new Date(); // today 복사
         yesterday.setDate(yesterday.getDate() - 1);
         //today.setDate(today.getDate() - 1); // 나중에 삭제 예정
-        const dateStr = today.toISOString().split('T')[0];
-        const result2 = await axiosInstance.get(`/stats/latest-activities?filterByDate=range&groupBy=spaceId&from=${formatDateYYMMDD(yesterday)}&to=${formatDateYYMMDD(today)}`).then((result) => {
-          console.log(result.data);
-          setRecentCardsData(result.data);
-        });
+        const dateStr = today.toISOString().split("T")[0];
+        const result2 = await axiosInstance
+          .get(
+            `/stats/latest-activities?filterByDate=range&groupBy=spaceId&from=${formatDateYYMMDD(
+              yesterday
+            )}&to=${formatDateYYMMDD(today)}`
+          )
+          .then((result) => {
+            console.log(result.data);
+            setRecentCardsData(result.data);
+          });
 
         /* 3) 최근 추가된 카드 가져오기 */
-        const result3 = await axiosInstance.get(`/cards/by-date?createdAt=${formatDateYYMMDD(today)}`).then((result) => {
-          setRecentCardCreated(result.data);
-          console.log(result.data)
-        });
-
-
-
+        const result3 = await axiosInstance
+          .get(`/cards/by-date?createdAt=${formatDateYYMMDD(today)}`)
+          .then((result) => {
+            setRecentCardCreated(result.data);
+            console.log(result.data);
+          });
 
         /* 4) 최근 thread 데이터 로드*/
-        const result4 = await axiosInstance.get("/threads?count=3&sortBy=updatedAt").then((result) => {
-          threadRecents = result.data;
-          //console.log(threadRecents);
-        });
+        const result4 = await axiosInstance
+          .get("/threads?count=3&sortBy=updatedAt")
+          .then((result) => {
+            threadRecents = result.data;
+            //console.log(threadRecents);
+          });
 
         /*for (const thread of threadRecents) {
           const result = await axiosInstance.get(`/threads/${thread.threadId}/chats`);
@@ -82,30 +86,26 @@ export default function HiMind_Home() {
         }*/
 
         const chatPromises = threadRecents.map(async (thread) => {
-          const result = await axiosInstance.get(`/threads/${thread.threadId}/chats`);
-          const userChat = result.data.filter(thrd => thrd.type === "USER");
+          const result = await axiosInstance.get(
+            `/threads/${thread.threadId}/chats`
+          );
+          const userChat = result.data.filter((thrd) => thrd.type === "USER");
           thread.userRecentChat = userChat;
         });
 
         // 모든 요청이 끝날 때까지 기다림
         await Promise.all(chatPromises);
 
-
-
         setThreadRecentArr(threadRecents);
         //threadRecents : createdAt, spaceId, threadId, title, updatedAt,
         // userRecentChat(chatId, content, creadtedAt, references, spaceId, threadId, type)
-
       } catch (error) {
         console.error("에러 발생:", error);
       }
-    }
-
-
+    };
 
     fetchHomeData();
-  }, [auth])
-
+  }, [auth]);
 
   return (
     <div className="flex min-w-screen max-h-screen bg-gray-100 relative">
@@ -114,7 +114,7 @@ export default function HiMind_Home() {
         spaceArr={spaceArr}
         navigate={navigate}
         spaceOnClickEvent={(spaceId) => {
-          navigate(`/threadview/${spaceId}`)
+          navigate(`/threadview/${spaceId}`);
         }}
         userName={auth.isAuthenticated == true && auth.user.profile.name}
       ></Sidebar>
@@ -136,19 +136,27 @@ export default function HiMind_Home() {
         {/* Content area */}
         <div className="flex-1 p-4 flex gap-3 overflow-y-auto">
           <div
-            className="flex-1 overflow-y-auto flex justify-center"
+            className="flex-1 flex flex-col items-center"
             style={{
-              scrollbarWidth: 'none',
-              msOverflowStyle: 'none',
+              scrollbarWidth: "none",
+              msOverflowStyle: "none",
             }}
           >
+            <div className="w-full max-w-screen-lg flex flex-col gap-5">
+              <Recent_Content
+                threadRecentArr={threadRecentArr}
+                navigate={navigate}
+                recentCardsData={recentCardsData}
+                setRecentCardsData={setRecentCardsData}
+              ></Recent_Content>
 
-            <Recent_Content
-              threadRecentArr={threadRecentArr}
-              navigate={navigate}
-              recentCardsData={recentCardsData}
-              setRecentCardsData={setRecentCardsData}
-            ></Recent_Content>
+              <Querybar
+                axiosInstance={createAxiosInstance(auth)}
+                questionContent={questionContent}
+                setQuestionContent={setQuestionContent}
+                navigate={navigate}
+              ></Querybar>
+            </div>
           </div>
 
           <Today_Content
@@ -156,13 +164,6 @@ export default function HiMind_Home() {
             navigate={navigate}
           ></Today_Content>
         </div>
-
-        <Querybar
-          axiosInstance={createAxiosInstance(auth)}
-          questionContent={questionContent}
-          setQuestionContent={setQuestionContent}
-          navigate={navigate}
-        ></Querybar>
       </div>
     </div>
   );

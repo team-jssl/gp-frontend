@@ -9,13 +9,12 @@ function Recent_Content(props) {
           최근 학습 활동
         </div>
 
-        {/* 테스트를 위해 잠시 주석... */}
         {/* 반복 렌더링 */}
-        {/* {props.recentCardsData.map((data, idx) => (
+        {props.recentCardsData.map((data, idx) => (
           <div key={idx} className="mb-6">
             <Recent_Card data={data} />
           </div>
-        ))} */}
+        ))}
       </div>
 
       <div className="bg-white rounded p-[32px] flex-col">
@@ -26,8 +25,7 @@ function Recent_Content(props) {
           {/*threadRecents : createdAt, spaceId, threadId, title, updatedAt,
             userRecentChat(chatId, content, creadtedAt, references, spaceId, threadId, type)*/}
 
-            {/* 테스트를 위해 잠시 주석 처리 */}
-          {/* {
+          {
             props.threadRecentArr.map((card, idx) => (
               <Thread_Card
                 key={idx}
@@ -35,7 +33,7 @@ function Recent_Content(props) {
                 navigate={props.navigate}
               />
             ))
-          } */}
+          }
           
         </div>
       </div>

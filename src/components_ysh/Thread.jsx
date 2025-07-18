@@ -45,6 +45,7 @@ import Cards_Info from "../pages/Space/Cards/Cards_Info.jsx";
 
 // ID: team.jssl.gp@gmail.com
 // PW: LqoTc&4zqgcJwcye9^wi
+// merge 전에 setInterval 조절하기
 
 //const testPost = { _initialChat: "킹콩캉콩" };
 //axiosInstance.post("/threads", testPost).then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
@@ -372,7 +373,7 @@ function Thread() {
     }
 
 
-    intervalRef.current = setInterval(fetchData, 3000); // 3초마다 호출
+    intervalRef.current = setInterval(fetchData, 300000); // 3초마다 호출
 
     return () => clearInterval(intervalRef.current); // 컴포넌트 언마운트 시 정리
   }, [intervalSpace]);
@@ -572,7 +573,7 @@ function Thread() {
         );
         setIsCardModalOpen(false);
       })
-      .catch((e) => console.log(e));s
+      .catch((e) => console.log(e));
   };
 
   //console.log(qnAPairArrRecentRef);
@@ -582,11 +583,13 @@ function Thread() {
     <div className="background h-screen">
       <Sidebar
         spaceArr={spaceArr}
+        setSpaceArr={setSpaceArr}
         navigate={navigate}
         spaceOnClickEvent={(spaceId) => {
           navigate(`/threadview/${spaceId}`)
         }}
         userName={auth.isAuthenticated == true && auth.user.profile.name}
+        auth_={auth}
       ></Sidebar>
 
       <div className="workPlace">

@@ -117,6 +117,7 @@ export default function HiMind_Home() {
           navigate(`/threadview/${spaceId}`);
         }}
         userName={auth.isAuthenticated == true && auth.user.profile.name}
+        auth_={auth}
       ></Sidebar>
       {/* <button onClick={() => { navigate("/access"); }}>Go to Access</button>
 

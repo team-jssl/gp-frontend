@@ -32,7 +32,7 @@ function Cards_Content() {
     //   .catch((e) => {
     //     console.log(e);
     //   });
-  }, []);
+  }, [space_id]);
 
   const handleDeleteCard = (cardId) => {
     axiosInstance

@@ -9,6 +9,8 @@ function Sidebar(props) {
   const [isEditing, setIsEditing] = useState(""); // spaceId를 갖고있음
   const [newTitle, setNewTitle] = useState("");
 
+  const [isPublic, setisPublic] = useState(true);
+
   const [modalOpenObj, setModalOpenObj] = useState("");
 
   const changeSpaceName = () => {
@@ -177,6 +179,17 @@ function Sidebar(props) {
                       </svg>
                       삭제하기
                     </p>
+                    <p className="text-center"><button onClick={() => { setisPublic(!isPublic) }}
+                      style={{
+                        backgroundColor: isPublic ? '#16a34a' : '#dc2626',
+                        color: 'white',
+                        padding: '0.5rem 1rem',
+                        borderRadius: '0.375rem',
+                        width: '150px',
+                        cursor: 'pointer',
+                      }}>
+                      {isPublic == true ? "Public" : "Private"}
+                    </button></p>
                   </div>
                 )}
 
@@ -243,7 +256,7 @@ function Sidebar(props) {
               })
               .catch((e) => console.log(e));
           }
-        }
+          }
           cardId={modalOpenObj} // dropdown이 되는 객체의 spaceId이므로.?
         />
       )}

@@ -119,18 +119,9 @@ export default function HiMind_Home() {
         userName={auth.isAuthenticated == true && auth.user.profile.name}
         auth_={auth}
       ></Sidebar>
-      {/* <button onClick={() => { navigate("/access"); }}>Go to Access</button>
+      {/*<button onClick={() => { navigate("/access"); }}>Go to Access</button>*/}
 
-      스페이스뷰 작업을 위한 임시 네비게이트
-      <button
-        onClick={() => {
-          navigate("/space/df5f846d-1d60-4969-85e4-6ccc28419f6f", {
-            state: { title: "숫자 코드" },
-          });
-        }}
-      >
-        Go to Space
-      </button> */}
+ 
 
       {/* Main content - Blue outlined areas */}
       <div className="flex-1 flex flex-col min-h-screen">

@@ -1,6 +1,9 @@
 import React from "react";
 import { useState, forwardRef, useEffect, useLayoutEffect } from "react";
 import ReactMarkdown from 'react-markdown';
+
+import MarkdownRenderer from "./MarkdownRenderer.jsx";
+
 import createAxiosInstance from "../../API/createAxiosInstance.jsx";
 import { recentCardsData } from "./data.jsx";
 import threedots from "../../assets/3-dots-fade.svg"
@@ -260,7 +263,7 @@ const ShowChatView = forwardRef(function ShowChatView(props) {
                                             )
                                         }
                                     </div>
-                                    <ReactMarkdown>{item.content}</ReactMarkdown>
+                                    <MarkdownRenderer markdownText={item.content} />
 
                                 </div>
                             </>
@@ -323,7 +326,7 @@ const ShowChatView = forwardRef(function ShowChatView(props) {
                                             )
                                         }
                                     </div>
-                                    <ReactMarkdown>{item.content}</ReactMarkdown>
+                                    <MarkdownRenderer markdownText={item.content} />
 
                                 </div>
                             </>
@@ -388,7 +391,7 @@ const ShowChatView = forwardRef(function ShowChatView(props) {
                                                 )
                                             }
                                         </div>
-                                        <ReactMarkdown>{item.content}</ReactMarkdown>
+                                        <MarkdownRenderer markdownText={item.content} />
 
                                     </div>
                                 </>

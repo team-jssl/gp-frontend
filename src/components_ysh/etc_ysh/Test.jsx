@@ -300,16 +300,6 @@ function Test() {
 
 
 
-
-
-
-
-
-
-
-
-
-
   return (
     <>
       <div className='h-screen'>
@@ -398,16 +388,12 @@ function Test() {
   <div className='h-[300px] w-[95%]'>sd</div>
 </div>
 
-      <Cards_Info_edit
-        card={card}
-        references={references}
-        setReferences={setReferences}
-        closeModal={closeModal}
-        exitEditMode={() => setIsEditMode(false)}
-      />
+
 
 
       </div>
+
+      {ToggleSwitch()}
     </>
   );
 }

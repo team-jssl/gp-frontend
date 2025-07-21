@@ -863,3 +863,17 @@ textarea:focus {
   border-radius: 5px !important;
 
 }
+
+
+.markdown-body table {
+  @apply border-collapse w-full;
+}
+
+.markdown-body th,
+.markdown-body td {
+  @apply border border-gray-300 px-4 py-2;
+}
+
+.markdown-body th {
+  @apply bg-gray-100 text-left;
+}

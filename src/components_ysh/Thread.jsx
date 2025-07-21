@@ -45,6 +45,7 @@ import Cards_Info from "../pages/Space/Cards/Cards_Info.jsx";
 
 // ID: team.jssl.gp@gmail.com
 // PW: LqoTc&4zqgcJwcye9^wi
+// merge 전에 setInterval 조절하기
 
 //const testPost = { _initialChat: "킹콩캉콩" };
 //axiosInstance.post("/threads", testPost).then((result)=>{console.log(result.data)}).catch((e)=>{console.log(e)});
@@ -103,6 +104,11 @@ function Thread() {
     setSpaceNameInputValue(e.target.value);
   };
 
+    const handleThreadNameInputChange = (e) => {
+    setThreadNameInputValue(e.target.value);
+  };
+
+
   //thread 관련
   const [threadArr, setThreadArr] = useState([]);
 
@@ -119,8 +125,28 @@ function Thread() {
 
   }
 
+  const renameThread = () => {setIsThreadNameModifying(true);}
+
+  const changethreadName = () => {
+
+    const axiosInstance = createAxiosInstance(auth);
+
+    axiosInstance.patch(`/threads/${thread_id}`, {
+      "title": threadNameInputValue
+    }).then((result) => {
+      setThreadNameNow(threadNameInputValue);
+      setIsThreadNameModifying(false);
+    });
+
+  }
+
+
   const [modifiedThread, setModifiedThread] = useState(({ modifying: false, ThreadId: 0 }));
   const ThreadNameinputRef = useRef(null);
+
+  const [isThreadNameModifying, setIsThreadNameModifying] = useState(false);
+
+  const [threadNameInputValue, setThreadNameInputValue] = useState("");
 
   // Scroll 관련
   const scrollRef = useRef(null);
@@ -372,7 +398,7 @@ function Thread() {
     }
 
 
-    intervalRef.current = setInterval(fetchData, 3000); // 3초마다 호출
+    intervalRef.current = setInterval(fetchData, 300000); // 3초마다 호출
 
     return () => clearInterval(intervalRef.current); // 컴포넌트 언마운트 시 정리
   }, [intervalSpace]);
@@ -572,8 +598,65 @@ function Thread() {
         );
         setIsCardModalOpen(false);
       })
-      .catch((e) => console.log(e));s
+      .catch((e) => console.log(e));
   };
+
+
+
+  const deleteThread = (thread_id) => {
+    const axiosInstance = createAxiosInstance(auth);
+
+    let deletedThreadArr = threadArr;
+
+    axiosInstance
+      .delete(`/threads/${thread_id}`)
+      .then(() => {
+        console.log(thread_id);
+        console.log(threadArr);
+
+        deletedThreadArr = threadArr.filter((thread) => thread.threadId != thread_id);
+        setThreadArr(deletedThreadArr);
+      }).then(() => {
+
+        if (deletedThreadArr.length != 0) {
+          setSearchParams({ threadId: deletedThreadArr[0].threadId });
+          resetqnArrRecent();
+        }
+        else if (deletedThreadArr.length == 0) {
+          newChat.current = true; setThreadNameNow("new chat");
+          const newParams = new URLSearchParams(searchParams.toString());
+          newParams.delete("threadId");
+          setSearchParams(newParams);
+          socketRef.current.close(); // 연결 종료 요청
+          socketRef.current = null;  // 참조 해제
+          setSocket(null);           // 상태도 초기화 (필요 시)
+          console.log("웹소켓 수동 종료");
+          resetqnArrRecent;
+        }
+
+      })
+      .catch((e) => console.log(e));
+
+
+
+
+  }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
   //console.log(qnAPairArrRecentRef);
   //console.log(qnAPairArrRef);
@@ -582,17 +665,18 @@ function Thread() {
     <div className="background h-screen">
       <Sidebar
         spaceArr={spaceArr}
+        setSpaceArr={setSpaceArr}
         navigate={navigate}
         spaceOnClickEvent={(spaceId) => {
           navigate(`/threadview/${spaceId}`)
         }}
         userName={auth.isAuthenticated == true && auth.user.profile.name}
+        auth_={auth}
       ></Sidebar>
 
       <div className="workPlace">
-        <nav className="headerTabContainer">
-
-          <div className="w-1/2 h-[5vh] flex items-center justify-start">
+        <nav className="headerTabContainer flex">
+          <div className="w-[55.5%] h-[5vh] flex items-center justify-start">
             {
               isSpaceNameModifying == false &&
               <div className="h-[90%] ml-4 mr-4  rounded flex items-center justify-center text-center min-w-[150px] max-w-[300px] px-3  border select-none cursor-default text-gray-600 truncate overflow-hidden whitespace-nowrap"
@@ -615,16 +699,32 @@ function Thread() {
               />
             }
 
+            {isThreadNameModifying == false &&
+              <>
+                <button className="bg-transparent pl-[30px] min-w-[150px] max-w-[500px] h-[90%] ml-4 mr-4 rounded flex items-center justify-center text-center truncate overflow-hidden whitespace-nowrap " data-bs-toggle="dropdown" aria-expanded="false" style={{ fontWeight: 'bold' }}>
+                  {threadNameNow}
+                </button>
+                <ul class="dropdown-menu">
 
-            <button className="bg-transparent pl-[30px] min-w-[150px] max-w-[500px] h-[90%] ml-4 mr-4 rounded flex items-center justify-center text-center truncate overflow-hidden whitespace-nowrap " data-bs-toggle="dropdown" aria-expanded="false" style={{ fontWeight: 'bold' }}>
-              {threadNameNow}
-            </button>
-            <ul class="dropdown-menu">
-
-              {threadArr.map(item => (
-                <li key={item.threadId} className="cursor-default"><a class="dropdown-item" onClick={() => { setSearchParams({ threadId: item.threadId }); resetqnArrRecent(); }}>{item.title}</a></li>
-              ))}
-            </ul>
+                  {[...threadArr].map(item => (
+                    <li key={item.threadId} className="cursor-default"><a class="dropdown-item" onClick={() => { setSearchParams({ threadId: item.threadId }); resetqnArrRecent(); }}>{item.title}</a></li>
+                  ))}
+                </ul>
+              </>
+            }
+            {
+              isThreadNameModifying == true &&
+              <input
+                type="text"
+                value={threadNameInputValue}
+                onChange={handleThreadNameInputChange}
+                className="h-[90%] ml-4 mr-4 rounded px-3 py-2 min-w-[150px] max-w-[300px] border border-gray-300 text-gray-600 bg-white cursor-text"
+                onBlur={() => { changethreadName() }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') changethreadName();
+                }}
+              />
+            }
 
             <button className="w-8 h-8 bg-gray-800 text-black rounded-full flex items-center justify-center"
               onClick={() => {
@@ -641,12 +741,40 @@ function Thread() {
               +
             </button>
 
-            <div>
+            <div className="flex-1 flex flex-row-reverse">
+
+              {newChat.current != true && <><button className="p-0 border-none bg-transparent" data-bs-toggle="dropdown" aria-expanded="false" style={{ fontWeight: 'bold' }}
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  strokeWidth={1.8}
+                  stroke="currentColor"
+                  className="size-6 cursor-pointer"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M12 6.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 12.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 18.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Z"
+                  />
+                </svg>
+              </button>
+                <ul class="dropdown-menu">
+                  <li className="cursor-default"><a class="dropdown-item" onClick={() => { deleteThread(thread_id) }}>스레드 삭제</a></li>
+                  <li className="cursor-default"><a class="dropdown-item" onClick={() => { renameThread() }}>스레드 이름 수정</a></li>
+                </ul>
+              </>
+              }
+
+
+
 
             </div>
+
           </div>
 
-          <div className="w-1/2 h-[5vh] flex justify-end items-center">
+          <div className="w-[44.5%] h-[5vh] flex justify-end items-center">
             <button type="button" className="btn btn-secondary !mr-2 !ml-2" style={{ backgroundColor: '#3366CC', fontWeight: 'bold' }}
 
               onClick={() => {

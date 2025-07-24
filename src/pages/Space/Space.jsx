@@ -16,6 +16,7 @@ function Space() {
   const axiosInstance = createAxiosInstance(auth);
   let dispatch = useDispatch();
   dispatch(setAxiosInstance(axiosInstance));
+  
 
   // 파라미터에서 space_id 받아옴
   const { space_id } = useParams();

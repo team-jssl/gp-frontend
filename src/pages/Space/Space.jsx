@@ -16,7 +16,9 @@ function Space() {
   const axiosInstance = createAxiosInstance(auth);
   let dispatch = useDispatch();
   dispatch(setAxiosInstance(axiosInstance));
-  
+
+  //Query용
+  const [questionContent, setQuestionContent] = useState("");
 
   // 파라미터에서 space_id 받아옴
   const { space_id } = useParams();
@@ -26,7 +28,7 @@ function Space() {
   // -> 지금은 하드 코딩된거라 추후에 홈화면측에서 타이틀도 같이 넘겨줄 것
   const location = useLocation();
   //const space_title = location.state?.title;
-  
+
   //console.log(space_title);
   const [spaceArr, setSpaceArr] = useState([]);
   const space_title = spaceArr.find((item) => item.spaceId === space_id)?.title;
@@ -86,9 +88,13 @@ function Space() {
           </div>
         </div>
         <div className="p-1">
-          <Querybar></Querybar>
+          <Querybar
+            axiosInstance={createAxiosInstance(auth)}
+            questionContent={questionContent}
+            setQuestionContent={setQuestionContent}
+            navigate={navigate}
+          ></Querybar>
         </div>
-        
       </div>
     </div>
   );

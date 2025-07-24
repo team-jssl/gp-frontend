@@ -9,12 +9,19 @@ function Recent_Content(props) {
           최근 학습 활동
         </div>
 
-        {/* 반복 렌더링 */}
-        {props.recentCardsData.map((data, idx) => (
-          <div key={idx} className="mb-6">
-            <Recent_Card data={data} />
+        {props.recentCardsData.length === 0 ? (
+          <div className="bg-[#E2EDFF] p-[20px] rounded ">
+            <div className="text-[#36C] text-[16px] font-extrabold pb-2">
+              최근 학습 활동이 없습니다.
+            </div>
           </div>
-        ))}
+        ) : (
+          props.recentCardsData.map((data, idx) => (
+            <div key={idx} className="mb-6">
+              <Recent_Card data={data} />
+            </div>
+          ))
+        )}
       </div>
 
       <div className="bg-white rounded p-[32px] flex-col">
@@ -22,19 +29,19 @@ function Recent_Content(props) {
           최근 스레드
         </div>
         <div className="flex flex-col gap-4">
-          {/*threadRecents : createdAt, spaceId, threadId, title, updatedAt,
-            userRecentChat(chatId, content, creadtedAt, references, spaceId, threadId, type)*/}
-
-          {
-            props.threadRecentArr.map((card, idx) => (
-              <Thread_Card
-                key={idx}
-                card={card}
-                navigate={props.navigate}
-              />
-            ))
-          }
-          
+          {props.threadRecentArr.length === 0 ? (
+            <div className="bg-[#E2EDFF] p-[20px] rounded ">
+              <div className="text-[#36C] text-[16px] font-extrabold pb-2">
+                최근 스레드가 없습니다.
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-4">
+              {props.threadRecentArr.map((card, idx) => (
+                <Thread_Card key={idx} card={card} navigate={props.navigate} />
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>

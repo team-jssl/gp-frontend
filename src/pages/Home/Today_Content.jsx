@@ -1,7 +1,7 @@
 function Today_Content(props) {
   return (
-    <div className="w-96">
-      <div className="bg-white flex flex-col gap-[20px] px-[28px] py-[32px] rounded">
+    <div className="w-80">
+      <div className="bg-white flex flex-col gap-[20px] px-[20px] py-[20px] rounded">
         <div className="text-[20px] text-[#333] font-bold">
           오늘의 학습 현황
         </div>

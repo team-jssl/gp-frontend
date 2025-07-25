@@ -134,7 +134,7 @@ export default function HiMind_Home() {
               msOverflowStyle: "none",
             }}
           >
-            <div className="w-full max-w-screen-lg flex flex-col justify-between flex-1">
+            <div className="w-full max-w-screen flex flex-col justify-between flex-1">
               <Recent_Content
                 threadRecentArr={threadRecentArr}
                 navigate={navigate}

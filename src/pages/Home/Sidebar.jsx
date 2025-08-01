@@ -9,8 +9,6 @@ function Sidebar(props) {
   const [isEditing, setIsEditing] = useState(""); // spaceId를 갖고있음
   const [newTitle, setNewTitle] = useState("");
 
-  const [isPublic, setisPublic] = useState(true);
-
   const [modalOpenObj, setModalOpenObj] = useState("");
 
   const changeSpaceName = () => {
@@ -179,17 +177,67 @@ function Sidebar(props) {
                       </svg>
                       삭제하기
                     </p>
-                    <p className="text-center"><button onClick={() => { setisPublic(!isPublic) }}
-                      style={{
-                        backgroundColor: isPublic ? '#16a34a' : '#dc2626',
-                        color: 'white',
-                        padding: '0.5rem 1rem',
-                        borderRadius: '0.375rem',
-                        width: '150px',
-                        cursor: 'pointer',
-                      }}>
-                      {isPublic == true ? "Public" : "Private"}
-                    </button></p>
+
+                    {
+                      item.isShared == true && <p
+                        className="flex items-center px-3 py-2 m-0 text-sm text-gray-800 hover:bg-gray-200"
+                        onClick={() => {
+                          navigator.clipboard.writeText("https://localhost:5173/shared/" + item.sharingId);
+                          alert("복사되었습니다!");
+                        }}>
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                          className="mr-2 size-5 text-gray-600"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"
+                          />
+                        </svg>
+
+                        링크 복사하기
+                      </p>
+                    }
+
+                    <p className="text-center">
+                      <button onClick={() => {
+
+                        const axiosInstance = createAxiosInstance(props.auth_);
+
+                        axiosInstance
+                          .patch(`/spaces/${item.spaceId}`, { "isShared": !item.isShared })
+                          .then((result) => {
+                            console.log(result);
+
+                            const changedSpaceArr = props.spaceArr.map(item_ =>
+                              item_.spaceId === item.spaceId
+                                ? { ...item_, isShared: result.data.isShared } // 원하는 내용만 변경
+                                : item_
+                            );
+
+                            props.setSpaceArr(changedSpaceArr);
+
+                            console.log("isShared 테스트");
+                            console.log(changedSpaceArr);
+                          })
+                          .catch((e) => { console.log(e) });
+                      }}
+                        style={{
+                          backgroundColor: item.isShared ? '#16a34a' : '#dc2626',
+                          color: 'white',
+                          padding: '0.5rem 1rem',
+                          borderRadius: '0.375rem',
+                          width: '150px',
+                          cursor: 'pointer',
+                        }}>
+                        {item.isShared == true ? "Public" : "Private"}
+                      </button>
+                    </p>
                   </div>
                 )}
 

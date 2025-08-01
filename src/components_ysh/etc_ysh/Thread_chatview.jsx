@@ -82,7 +82,7 @@ const ShowChatView = forwardRef(function ShowChatView(props) {
                 .catch((e) => { console.log(e); });
             props.newChat.current = false;
         }
-        
+
         else { addQnAPair(props.questionInputValue); }
         props.setisChatAvailable(true);
         props.isChatLoadingRef.current = true;
@@ -426,6 +426,12 @@ const ShowChatView = forwardRef(function ShowChatView(props) {
                         className="flex-1 outline-none text-[16px] chatInput"
                         value={props.questionInputValue}
                         onChange={handleInputChange}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' && !e.shiftKey) {
+                                e.preventDefault();
+                                handleSendButtonClick();
+                            }
+                        }}
                     />
                     <svg
                         xmlns="http://www.w3.org/2000/svg"

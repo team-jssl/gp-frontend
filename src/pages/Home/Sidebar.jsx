@@ -10,10 +10,42 @@ function Sidebar(props) {
   const [newTitle, setNewTitle] = useState("");
 
   const [modalOpenObj, setModalOpenObj] = useState("");
+  const [isSpaceDeleteModalOpen, setIsSpaceDeleteModalOpen] = useState(false);
+
+  const [isSpaceCreateModalOpen, setIsSpaceCreateModalOpen] = useState(false);
+  const [newSpaceName, setNewSpaceName] = useState("");
+
+  const handleNewSpaceNameInputChange = (e) => {
+    setNewSpaceName(e.target.value);
+  };
+
+  const createNewSpace = () => {
+    const axiosInstance = createAxiosInstance(props.auth_);
+    if (!newSpaceName || newSpaceName.trim() === "") {
+      console.log("empty name")
+      setNewSpaceName("");
+      return;
+    }
+
+    axiosInstance.post(`/spaces`, {
+      "title": newSpaceName
+    }).then((result) => {
+      //setSpaceNameNow(newTitle);
+      //setIsSpaceNameModifying(false);
+      setNewSpaceName("");
+      props.navigate(`/threadview/${result.data.spaceId}`);
+    });
+
+  }
 
   const changeSpaceName = () => {
     console.log(props.auth_);
     const axiosInstance = createAxiosInstance(props.auth_);
+
+    if (!newTitle || newTitle.trim() === "") {
+      setIsEditing("")
+      return;
+    }
 
     axiosInstance.patch(`/spaces/${isEditing}`, {
       "title": newTitle
@@ -26,7 +58,7 @@ function Sidebar(props) {
 
   }
 
-
+  // Space 이름 변경
   const updateSpaceItem = (spaceId, newTitle) => {
     props.setSpaceArr(prev =>
       prev.map(space =>
@@ -37,6 +69,19 @@ function Sidebar(props) {
     );
   };
 
+  // Space 삭제
+  const deleteSpace = (space_id) => {
+    console.log(space_id);
+    const axiosInstance = createAxiosInstance(props.auth_);
+    axiosInstance
+      .delete(`/spaces/${space_id}`)
+      .then(() => {
+        props.setSpaceArr((prevSpaceArr) =>
+          prevSpaceArr.filter((item) => item.spaceId !== space_id)
+        );
+      })
+      .catch((e) => console.log(e));
+  }
 
   // 제목 변경 관련
   const handleTitleChange = (e) => {
@@ -79,7 +124,19 @@ function Sidebar(props) {
 
       {/* Spaces section */}
       <div className="mt-4 px-4 flex-1 flex flex-col overflow-hidden">
-        <div className="text-sm text-gray-500 pb-3">스페이스</div>
+
+        <div className="group flex items-center rounded cursor-default relative
+              flex justify-between">
+
+          <div className="text-sm text-gray-500">스페이스</div>
+          <button className="w-10 h-5 !bg-blue-500 border-3 !border-blue-600 text-white !rounded-[7px] flex items-center justify-center !ml-[30px] !text-xs leading-none"
+            onClick={() => { setIsSpaceCreateModalOpen(true) }}
+          >
+            new
+          </button>
+
+        </div>
+
 
         {/* Space items */}
         <div
@@ -140,7 +197,7 @@ function Sidebar(props) {
                       onClick={(event) => {
                         event.stopPropagation();
                         setIsEditing(item.spaceId); // 제목 편집 모드 활성화
-                        setDropdownObj("");
+                        setDropdownObj(""); //드롭다운 해제
                         setNewTitle(item.title)
                       }}
                     >
@@ -159,7 +216,8 @@ function Sidebar(props) {
                       className="flex items-center px-3 py-2 m-0 text-sm text-gray-800 hover:bg-gray-200"
                       onClick={(event) => {
                         event.stopPropagation();
-                        setModalOpenObj(dropdownObj); // 모달 열기
+                        setModalOpenObj(dropdownObj);
+                        setIsSpaceDeleteModalOpen(true);
                         setDropdownObj(""); // 드롭다운 닫기
                       }}
                     >
@@ -215,8 +273,8 @@ function Sidebar(props) {
                             console.log(result);
 
                             const changedSpaceArr = props.spaceArr.map(item_ =>
-                              item_.spaceId === item.spaceId
-                                ? { ...item_, isShared: result.data.isShared } // 원하는 내용만 변경
+                              item_.spaceId == item.spaceId
+                                ? { ...item_, isShared: result.data.isShared, sharingId: result.data.sharingId } // 원하는 내용만 변경
                                 : item_
                             );
 
@@ -241,23 +299,30 @@ function Sidebar(props) {
                   </div>
                 )}
 
-              </div>) : (
-                <input
-                  className="p-1 w-full border border-gray-300 rounded-md"
-                  type="text"
-                  value={newTitle}
-                  onChange={handleTitleChange}
-                  onBlur={
-                    () => { changeSpaceName(newTitle) }
-                  }
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      changeSpaceName(newTitle); // 엔터 누르면 실행할 함수
+              </div>
+              ) : (
+                <div className="group mt-2 p-2 flex items-center bg-gray-100 rounded cursor-default relative
+              flex justify-between">
+                  <input
+                    className="w-full border border-gray-300 rounded-md"
+                    type="text"
+                    value={newTitle}
+                    onChange={handleTitleChange}
+                    onBlur={
+                      () => { changeSpaceName(newTitle) }
                     }
-                  }}
-                  onClick={(e) => e.stopPropagation()}
-                  autoFocus
-                />
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        changeSpaceName(newTitle); // 엔터 누르면 실행할 함수
+                      }
+                      if (e.key === 'Escape') {
+                        setIsEditing("")
+                      }
+                    }}
+                    onClick={(e) => e.stopPropagation()}
+                    autoFocus
+                  />
+                </div>
               )
           ))
 
@@ -289,25 +354,146 @@ function Sidebar(props) {
         </div>
       </div>
 
-      {modalOpenObj != "" && (
-        <Cards_delete_modal
-          closeModal={() => setModalOpenObj("")}
-          handleDelete={(space_id) => {
-            console.log(space_id);
-            const axiosInstance = createAxiosInstance(props.auth_);
-            axiosInstance
-              .delete(`/spaces/${space_id}`)
-              .then(() => {
-                props.setSpaceArr((prevSpaceArr) =>
-                  prevSpaceArr.filter((item) => item.spaceId !== space_id)
-                );
-              })
-              .catch((e) => console.log(e));
-          }
-          }
-          cardId={modalOpenObj} // dropdown이 되는 객체의 spaceId이므로.?
-        />
-      )}
+
+
+      {isSpaceDeleteModalOpen == true && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 " onClick={(event) => event.stopPropagation()}>
+          <div className="w-[23%] p-4 shadow-lg bg-neutral-700 rounded-2xl dark:bg-gray-800 ">
+            <div className="text-center">
+              <svg
+                width="40"
+                height="40"
+                className="w-12 h-12 mx-auto mt-4 text-red-500"
+                fill="currentColor"
+                viewBox="0 0 1792 1792"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path d="M704 1376v-704q0-14-9-23t-23-9h-64q-14 0-23 9t-9 23v704q0 14 9 23t23 9h64q14 0 23-9t9-23zm256 0v-704q0-14-9-23t-23-9h-64q-14 0-23 9t-9 23v704q0 14 9 23t23 9h64q14 0 23-9t9-23zm256 0v-704q0-14-9-23t-23-9h-64q-14 0-23 9t-9 23v704q0 14 9 23t23 9h64q14 0 23-9t9-23zm-544-992h448l-48-117q-7-9-17-11h-317q-10 2-17 11zm928 32v64q0 14-9 23t-23 9h-96v948q0 83-47 143.5t-113 60.5h-832q-66 0-113-58.5t-47-141.5v-952h-96q-14 0-23-9t-9-23v-64q0-14 9-23t23-9h309l70-167q15-37 54-63t79-26h320q40 0 79 26t54 63l70 167h309q14 0 23 9t9 23z"></path>
+              </svg>
+              <p className="mt-4 text-xl font-bold text-gray-200 dark:text-gray-200">
+                스페이스를 삭제하시겠습니까?
+              </p>
+              <p className="mt-2 text-xs text-red-500">
+                삭제한 스페이스는 복구할 수 없습니다. 또한 스페이스 내부 정보들도 모두 소실됩니다.
+              </p>
+
+              <div className="flex items-center justify-between w-full gap-4 mt-2">
+                <div
+                  type="button"
+                  onClick={() => { setIsSpaceDeleteModalOpen(false) }}
+                  className="w-full px-4 py-2 text-base font-semibold text-center text-black transition duration-200 ease-in bg-white rounded-lg shadow-md"
+                >
+                  취소
+                </div>
+
+                <div
+                  type="button"
+                  className="w-full px-4 py-2 text-base font-semibold text-center text-white transition duration-200 ease-in bg-red-500 rounded-lg shadow-md"
+                  onClick={() => {
+                    deleteSpace(modalOpenObj); setIsSpaceDeleteModalOpen(false); // space 삭제 및 모달 지우기
+
+                    const newSpaceArr = props.spaceArr.filter(item => item.spaceId !== modalOpenObj);
+                    if (newSpaceArr.length >= 1) // 새 스페이스(최근 스페이스)가 화면에 오도록 함.
+                      props.navigate(`/threadview/${props.spaceArr.filter(item => item.spaceId !== modalOpenObj)[0].spaceId}`)
+                    else props.navigate(`/`); // 향후 변경 예정
+                  }}
+                >
+                  삭제
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </div>
+      )
+
+      }
+
+      {isSpaceCreateModalOpen == true &&
+        <>
+          {/* 배경 오버레이 */}
+          <div
+            className="fixed inset-0 bg-black bg-opacity-50 z-40"
+            onClick={() => { setIsSpaceCreateModalOpen(false); }}
+          ></div>
+
+          <div className="fixed inset-0 z-50 flex items-center justify-center">
+            <div
+              className="bg-white p-[30px] flex flex-col gap-[18px] rounded-lg shadow-xl max-w-[30vw] w-full  overflow-hidden"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* 모달 헤더 */}
+              <div className="flex justify-between items-center">
+                <div className="text-[20px] font-[700] text-black">
+                  새 스페이스 생성
+                </div>
+                <div
+                  onClick={() => {
+                    setIsSpaceCreateModalOpen(false);
+                  }}
+                  className="text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
+                >
+                  <svg
+                    className="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M6 18L18 6M6 6l12 12"
+                    />
+                  </svg>
+                </div>
+              </div>
+
+              {/* 모달 내용 */}
+              <div className="flex flex-col">
+                <input
+                  type="text"
+                  value={newSpaceName}
+                  onChange={handleNewSpaceNameInputChange}
+                  placeholder="스페이스 이름을 입력하세요"
+                  className="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 w-[100%]"
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      createNewSpace(); // 새 스페이스 생성
+                      setIsSpaceCreateModalOpen(false);
+                    }
+                  }}
+                />
+              </div>
+
+              {/* 버튼 영역 */}
+              <div className="flex justify-between">
+                {/* 취소 버튼 */}
+                <button
+                  onClick={() => setIsSpaceCreateModalOpen(false)}
+                  className="bg-gray-300 text-gray-800 px-4 py-2 !rounded-lg hover:bg-gray-400 transition-colors"
+                >
+                  취소
+                </button>
+
+                {/* 확인 버튼 */}
+                <button
+                  onClick={() => {
+                    createNewSpace(); // 새 스페이스 생성
+                    setIsSpaceCreateModalOpen(false);
+                  }}
+                  className="bg-blue-500 text-white px-4 py-2 !rounded-lg hover:bg-blue-600 transition-colors"
+                >
+                  확인
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </>
+
+
+      }
 
     </div>
   );

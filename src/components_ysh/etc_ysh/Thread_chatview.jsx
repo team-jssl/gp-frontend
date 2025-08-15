@@ -69,6 +69,7 @@ const ShowChatView = forwardRef(function ShowChatView(props) {
     const handleSendButtonClick = () => {
 
         if (props.isChatAvailable == false) return;
+        if (!props.questionInputValue || props.questionInputValue.trim() === "") return;
 
         const axiosInstance = createAxiosInstance(props.auth);
         if (props.newChat.current) {

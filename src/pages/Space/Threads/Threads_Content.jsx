@@ -30,7 +30,7 @@ function Threads_Content() {
             msOverflowStyle: 'none'
           }}
         >
-          {threads.map((thread, idx) => (
+          {[...threads].map((thread, idx) => (
             <Thread_Card
               key={idx}
               threadId = {thread.threadId}

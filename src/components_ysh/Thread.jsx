@@ -26,19 +26,12 @@ import createAxiosInstance from "../API/createAxiosInstance.jsx";
 
 import { useAuth } from "react-oidc-context";
 
-import { motion } from "framer-motion";
 
-import Study_Card from "../pages/Home/Study_Card.jsx";
-import { Pagination } from "react-bootstrap";
 
 import Sidebar from "../pages/Home/Sidebar.jsx";
 
 import ring from '../assets/ring-resize.svg';
-import linkIcon from '../assets/link_icon.png';
 
-import Card_Modal from "./Thread_hilinkview/Card_Modal.jsx";
-import Cards_Info_edit from "../pages/Space/Cards/Cards_Info_edit.jsx";
-import Cards from "../pages/Space/Cards/Cards.jsx";
 import Cards_Info from "../pages/Space/Cards/Cards_Info.jsx";
 
 // spaceId : b66aed52-9cb0-4e51-8587-1b295a026a44
@@ -104,7 +97,7 @@ function Thread() {
     setSpaceNameInputValue(e.target.value);
   };
 
-    const handleThreadNameInputChange = (e) => {
+  const handleThreadNameInputChange = (e) => {
     setThreadNameInputValue(e.target.value);
   };
 
@@ -120,12 +113,18 @@ function Thread() {
       "title": spaceNameInputValue
     }).then((result) => {
       setSpaceNameNow(spaceNameInputValue);
-      setIsSpaceNameModifying(false);
+      setIsThreadRenameModalOpen(false);
     });
 
   }
 
-  const renameThread = () => {setIsThreadNameModifying(true);}
+
+
+  const renameThread = () => {
+    //setIsThreadNameModifying(true);
+
+    setIsThreadRenameModalOpen(true);
+  }
 
   const changethreadName = () => {
 
@@ -145,6 +144,8 @@ function Thread() {
   const ThreadNameinputRef = useRef(null);
 
   const [isThreadNameModifying, setIsThreadNameModifying] = useState(false);
+  const [isThreadRenameModalOpen, setIsThreadRenameModalOpen] = useState(false);
+  const [isThreadDeleteModalOpen, setIsThreadDeleteModalOpen] = useState(false);
 
   const [threadNameInputValue, setThreadNameInputValue] = useState("");
 
@@ -677,56 +678,26 @@ function Thread() {
       <div className="workPlace">
         <nav className="headerTabContainer flex">
           <div className="w-[55.5%] h-[5vh] flex items-center justify-start">
-            {
-              isSpaceNameModifying == false &&
-              <div className="h-[90%] ml-4 mr-4  rounded flex items-center justify-center text-center min-w-[150px] max-w-[300px] px-3  border select-none cursor-default text-gray-600 truncate overflow-hidden whitespace-nowrap"
-                onDoubleClick={() => { modifySpaceName() }}
-              >
-                {spaceNameNow}
-              </div>
-            }
 
-            {isSpaceNameModifying == true &&
-              <input
-                type="text"
-                value={spaceNameInputValue}
-                onChange={handleSpaceNameInputChange}
-                className="h-[90%] ml-4 mr-4 rounded px-3 py-2 min-w-[150px] max-w-[300px] border border-gray-300 text-gray-600 bg-white cursor-text"
-                onBlur={() => { changeSpaceName() }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') changeSpaceName();
-                }}
-              />
-            }
+            <div className="h-[90%] ml-4 mr-4  rounded flex items-center justify-center text-center min-w-[150px] max-w-[300px] px-3  border select-none cursor-default text-gray-600 truncate overflow-hidden whitespace-nowrap"
+            >
+              {spaceNameNow}
+            </div>
 
-            {isThreadNameModifying == false &&
-              <>
-                <button className="bg-transparent pl-[30px] min-w-[150px] max-w-[500px] h-[90%] ml-4 mr-4 rounded flex items-center justify-center text-center truncate overflow-hidden whitespace-nowrap " data-bs-toggle="dropdown" aria-expanded="false" style={{ fontWeight: 'bold' }}>
-                  {threadNameNow}
-                </button>
-                <ul class="dropdown-menu">
 
-                  {[...threadArr].map(item => (
-                    <li key={item.threadId} className="cursor-default"><a class="dropdown-item" onClick={() => { setSearchParams({ threadId: item.threadId }); resetqnArrRecent(); }}>{item.title}</a></li>
-                  ))}
-                </ul>
-              </>
-            }
-            {
-              isThreadNameModifying == true &&
-              <input
-                type="text"
-                value={threadNameInputValue}
-                onChange={handleThreadNameInputChange}
-                className="h-[90%] ml-4 mr-4 rounded px-3 py-2 min-w-[150px] max-w-[300px] border border-gray-300 text-gray-600 bg-white cursor-text"
-                onBlur={() => { changethreadName() }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') changethreadName();
-                }}
-              />
-            }
+            <>
+              <button className="bg-transparent min-w-[150px] max-w-[500px] h-[90%] ml-4 mr-4 rounded flex items-center justify-center text-center truncate overflow-hidden whitespace-nowrap " data-bs-toggle="dropdown" aria-expanded="false" style={{ fontWeight: 'bold' }}>
+                {threadNameNow}
+              </button>
+              <ul class="dropdown-menu">
 
-            <button className="w-8 h-8 bg-gray-800 text-black rounded-full flex items-center justify-center"
+                {[...threadArr].map(item => (
+                  <li key={item.threadId} className="cursor-default"><a class="dropdown-item" onClick={() => { setSearchParams({ threadId: item.threadId }); resetqnArrRecent(); }}>{item.title}</a></li>
+                ))}
+              </ul>
+            </>
+
+            <button className="w-8 h-8 bg-white text-black !rounded-[30%] flex items-center justify-center !ml-[30px]"
               onClick={() => {
                 newChat.current = true; setThreadNameNow("new chat");
                 const newParams = new URLSearchParams(searchParams.toString());
@@ -761,8 +732,8 @@ function Thread() {
                 </svg>
               </button>
                 <ul class="dropdown-menu">
-                  <li className="cursor-default"><a class="dropdown-item" onClick={() => { deleteThread(thread_id) }}>스레드 삭제</a></li>
-                  <li className="cursor-default"><a class="dropdown-item" onClick={() => { renameThread() }}>스레드 이름 수정</a></li>
+                  <li className="cursor-default"><a class="dropdown-item" onClick={() => { setIsThreadDeleteModalOpen(true)/*deleteThread(thread_id)*/ }}>스레드 삭제</a></li>
+                  <li className="cursor-default"><a class="dropdown-item" onClick={() => { setThreadNameInputValue(threadNameNow); setIsThreadRenameModalOpen(true); }}>스레드 이름 수정</a></li>
                 </ul>
               </>
               }
@@ -948,7 +919,142 @@ function Thread() {
       }
 
 
+
+      {
+        isThreadRenameModalOpen && (
+          <>
+            {/* 배경 오버레이 */}
+            <div
+              className="fixed inset-0 bg-black bg-opacity-50 z-40"
+              onClick={() => { setIsThreadRenameModalOpen(false) }}
+            ></div>
+
+            <div className="fixed inset-0 z-50 flex items-center justify-center">
+              <div
+                className="bg-white p-[30px] flex flex-col gap-[18px] rounded-lg shadow-xl max-w-[30vw] w-full  overflow-hidden"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {/* 모달 헤더 */}
+                <div className="flex justify-between items-center">
+                  <div className="text-[20px] font-[700] text-black">
+                    스레드 이름 수정
+                  </div>
+                  <div
+                    onClick={() => {
+                      setIsThreadRenameModalOpen(false);
+                    }}
+                    className="text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
+                  >
+                    <svg
+                      className="w-5 h-5"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M6 18L18 6M6 6l12 12"
+                      />
+                    </svg>
+                  </div>
+                </div>
+
+                {/* 모달 내용 */}
+                <div className="flex flex-col">
+                  <input
+                    type="text"
+                    value={threadNameInputValue}
+                    onChange={handleThreadNameInputChange}
+                    placeholder="새 이름"
+                    className="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 w-[100%]"
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        changethreadName();
+                        setIsThreadRenameModalOpen(false);
+                      }
+                    }}
+                  />
+                </div>
+
+                {/* 버튼 영역 */}
+                <div className="flex justify-between">
+                  {/* 취소 버튼 */}
+                  <button
+                    onClick={() => setIsThreadRenameModalOpen(false)}
+                    className="bg-gray-300 text-gray-800 px-4 py-2 !rounded-lg hover:bg-gray-400 transition-colors"
+                  >
+                    취소
+                  </button>
+
+                  {/* 확인 버튼 */}
+                  <button
+                    onClick={() => {
+                      changethreadName();
+                      setIsThreadRenameModalOpen(false);
+                    }}
+                    className="bg-blue-500 text-white px-4 py-2 !rounded-lg hover:bg-blue-600 transition-colors"
+                  >
+                    확인
+                  </button>
+                </div>
+              </div>
+            </div>
+
+          </>
+        )
+      }
+
+      {
+        isThreadDeleteModalOpen &&
+        (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 " onClick={(event) => event.stopPropagation()}>
+            <div className="w-[23%] p-4 shadow-lg bg-neutral-700 rounded-2xl dark:bg-gray-800 ">
+              <div className="text-center">
+                <svg
+                  width="40"
+                  height="40"
+                  className="w-12 h-12 mx-auto mt-4 text-red-500"
+                  fill="currentColor"
+                  viewBox="0 0 1792 1792"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path d="M704 1376v-704q0-14-9-23t-23-9h-64q-14 0-23 9t-9 23v704q0 14 9 23t23 9h64q14 0 23-9t9-23zm256 0v-704q0-14-9-23t-23-9h-64q-14 0-23 9t-9 23v704q0 14 9 23t23 9h64q14 0 23-9t9-23zm256 0v-704q0-14-9-23t-23-9h-64q-14 0-23 9t-9 23v704q0 14 9 23t23 9h64q14 0 23-9t9-23zm-544-992h448l-48-117q-7-9-17-11h-317q-10 2-17 11zm928 32v64q0 14-9 23t-23 9h-96v948q0 83-47 143.5t-113 60.5h-832q-66 0-113-58.5t-47-141.5v-952h-96q-14 0-23-9t-9-23v-64q0-14 9-23t23-9h309l70-167q15-37 54-63t79-26h320q40 0 79 26t54 63l70 167h309q14 0 23 9t9 23z"></path>
+                </svg>
+                <p className="mt-4 text-xl font-bold text-gray-200 dark:text-gray-200">
+                  대화내용을 삭제하시겠습니까?
+                </p>
+                <p className="mt-2 text-xs text-red-500">
+                  삭제한 대화는 복구할 수 없습니다. 또한 <br />대화내용 속 관련 정보들도 모두 소실됩니다. {/* 아직 백엔드에서의 반영은 되지 않음.*/}
+                </p>
+
+                <div className="flex items-center justify-between w-full gap-4 mt-2">
+                  <div
+                    type="button"
+                    onClick={() => { setIsThreadDeleteModalOpen(false) }}
+                    className="w-full px-4 py-2 text-base font-semibold text-center text-black transition duration-200 ease-in bg-white rounded-lg shadow-md"
+                  >
+                    취소
+                  </div>
+
+                  <div
+                    type="button"
+                    className="w-full px-4 py-2 text-base font-semibold text-center text-white transition duration-200 ease-in bg-red-500 rounded-lg shadow-md"
+                    onClick={() => { deleteThread(thread_id); setIsThreadDeleteModalOpen(false); }}
+                  >
+                    삭제
+                  </div>
+
+                </div>
+              </div>
+            </div>
+          </div>
+        )
+      }
+
     </div >
+
   );
 }
 

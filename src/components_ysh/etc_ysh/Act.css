@@ -857,12 +857,12 @@ textarea:focus {
 }
 
 /* vis 버튼 조작 */
-.vis-button {
+/*.vis-button {
   background-color: #ccc !important;
   color: black !important;
   border-radius: 5px !important;
 
-}
+}*/
 
 
 .markdown-body table {

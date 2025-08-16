@@ -90,11 +90,11 @@ button:focus-visible {
 }
 .animate-word-delay-1 {
   animation: word 6s infinite;
-  animation-delay: 2s;
+  animation-delay: -2s;
 }
 .animate-word-delay-2 {
   animation: word 6s infinite;
-  animation-delay: 4s;
+  animation-delay: -4s;
 }
 /* .animate-word-delay-3 {
   animation: word 7s infinite;

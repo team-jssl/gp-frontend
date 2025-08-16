@@ -26,10 +26,10 @@ function Introduce_hero() {
             <span className="animate-word col-span-full row-span-full">
               Ask
             </span>
-            <span className="animate-word-delay-1 col-span-full row-span-full">
+            <span className="animate-word-delay-2 col-span-full row-span-full">
               Summary
             </span>
-            <span className="animate-word-delay-2 col-span-full row-span-full">
+            <span className="animate-word-delay-1 col-span-full row-span-full">
               Share
             </span>
           </div>

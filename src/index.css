@@ -172,7 +172,7 @@ button:focus-visible {
 	list-style: none;
 	width: 20px;
 	height: 20px;
-	background-image: radial-gradient(rgb(29, 101, 255) 1%, rgba(174, 0, 255, 0.062) 2%, rgba(229, 164, 255, 0.075) 50%);
+	background-image: radial-gradient(rgb(29, 101, 255) 1%, rgba(161, 82, 197, 0.027) 2%, rgba(195, 42, 255, 0.014) 50%);
 	animation: animate 25s linear infinite;
 	bottom: -150px;
 	border-radius: 50%;

@@ -7,7 +7,7 @@ import Introduce_divider from "./components/Introduce_divider.jsx";
 
 function Introduce() {
   return (
-    <div className="w-screen min-h-screen bg-[#fff4f4] flex flex-col">
+    <div className="w-screen min-h-screen bg-[#fffbfb] flex flex-col">
       <Introduce_navbar></Introduce_navbar>
       <Introduce_hero></Introduce_hero>
       <Introduce_divider></Introduce_divider>

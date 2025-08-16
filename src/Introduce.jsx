@@ -4,6 +4,7 @@ import Introduce_hero from "./components/Introduce_hero.jsx";
 import Inroduce_slider from "./components/Introduce_slider.jsx";
 import Introduce_detail from "./components/Introduce_detail.jsx";
 import Introduce_divider from "./components/Introduce_divider.jsx";
+import Introduce_footer from "./components/Introduce_Footer.jsx";
 
 function Introduce() {
   return (
@@ -14,6 +15,7 @@ function Introduce() {
       <Inroduce_slider></Inroduce_slider>
       <Introduce_divider></Introduce_divider>
       <Introduce_detail></Introduce_detail>
+      <Introduce_footer></Introduce_footer>
     </div>
   );
 }

@@ -1,27 +1,12 @@
 import React, { useState } from "react";
 import link_icon from "../../../assets/link_icon.png";
-import Cards_Info_edit from "./Cards_Info_edit";
-import Cards_delete_modal from "./Cards_delete_modal";
+
 import { useSelector } from "react-redux";
 
-function Cards_Info({ card, closeModal, handleDelete }) {
+function Cards_Info_Sharing({ card, closeModal, handleDelete }) {
   const axiosInstance = useSelector((state) => state.axiosInstance);
-  const [isEditMode, setIsEditMode] = useState(false);
   const [references, setReferences] = useState(card.cardlinks);
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const [aiSummary, setAiSummary] = useState(card.aiSummary);
-
-  if (isEditMode) {
-    return (
-      <Cards_Info_edit
-        card={card}
-        references={references}
-        setReferences={setReferences}
-        closeModal={closeModal}
-        exitEditMode={() => setIsEditMode(false)}
-      />
-    );
-  }
 
   return (
     <>
@@ -79,22 +64,7 @@ function Cards_Info({ card, closeModal, handleDelete }) {
                       })
                       .catch((e) => console.log(e));
                   }}
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="20"
-                    height="20"
-                    fill="none"
-                    viewBox="0 0 20 20"
-                  >
-                    <path
-                      d="M15.0002 5L14.3327 15.0107C14.2743 15.8875 14.2451 16.3259 14.0557 16.6583C13.889 16.951 13.6375 17.1863 13.3344 17.3332C12.9902 17.5 12.5507 17.5 11.672 17.5H8.3283C7.44955 17.5 7.01018 17.5 6.6659 17.3332C6.3628 17.1863 6.11132 16.951 5.9446 16.6583C5.75522 16.3259 5.726 15.8875 5.66755 15.0107L5.00016 5M3.3335 5H16.6668M13.3335 5L13.108 4.32339C12.8894 3.66771 12.7801 3.33987 12.5774 3.09748C12.3984 2.88344 12.1686 2.71777 11.9089 2.61565C11.6148 2.5 11.2693 2.5 10.5782 2.5H9.42216C8.731 2.5 8.3855 2.5 8.09142 2.61565C7.83176 2.71777 7.6019 2.88344 7.4229 3.09748C7.2202 3.33987 7.11093 3.66771 6.89236 4.32339L6.66683 5M11.6668 8.33333V14.1667M8.3335 8.33333V14.1667"
-                      stroke="#717171"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </div>
+                ></div>
               </div>
               <ul className="p-0 m-0 px-3 list-none">
                 {(aiSummary
@@ -133,61 +103,10 @@ function Cards_Info({ card, closeModal, handleDelete }) {
               </ul>
             </div>
           </div>
-
-          {/* ✅ 모달 푸터 - 고정 위치 */}
-          <div className="flex justify-between pt-2">
-            <div
-              className="flex w-[120px] h-[30px] px-[20px] justify-center items-center border-[1px] border-[#D10000] rounded-[8px] cursor-pointer"
-              onClick={(event) => {
-                event.stopPropagation();
-                setIsModalOpen(true);
-              }}
-            >
-              <div className="text-[14px] text-[#D10000] font-[600]">
-                카드 삭제
-              </div>
-            </div>
-
-            <div className="flex gap-[10px]">
-              <div
-                className="flex w-[120px] h-[30px] px-[20px] justify-center items-center border-[1px] border-[#ABABAB] rounded-[8px] cursor-pointer"
-                onClick={() => {
-                  axiosInstance
-                    .put(`/cards/${card.cardId}/aiSummary`, { _update: true })
-                    .then((result) => {
-                      setAiSummary(result.data.aiSummary);
-                      console.log(result.data);
-                    })
-                    .catch((e) => console.log(e));
-                }}
-              >
-                <div className="text-[14px] text-[#A6A6A6] hover:text-gray-600 font-[600]">
-                  요약 재생성
-                </div>
-              </div>
-
-              <div
-                className="flex w-[120px] h-[30px] px-[20px] justify-center items-center border-[1px] border-[#ABABAB] rounded-[8px] cursor-pointer"
-                onClick={() => setIsEditMode(true)}
-              >
-                <div className="text-[14px] text-[#A6A6A6] hover:text-gray-600 font-[600]">
-                  수정
-                </div>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
-
-      {isModalOpen && (
-        <Cards_delete_modal
-          closeModal={() => setIsModalOpen(false)}
-          handleDelete={handleDelete}
-          cardId={card.cardId}
-        />
-      )}
     </>
   );
 }
 
-export default Cards_Info;
+export default Cards_Info_Sharing;

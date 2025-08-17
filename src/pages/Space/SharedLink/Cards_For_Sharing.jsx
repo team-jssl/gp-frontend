@@ -1,4 +1,4 @@
-import Cards_Info from "../Cards/Cards_Info";
+import Cards_Info from "./Cards_Info_Sharing.jsx";
 import { useState } from "react";
 
 function CardsForSharing({ card, handleDelete, handleEdit }) {

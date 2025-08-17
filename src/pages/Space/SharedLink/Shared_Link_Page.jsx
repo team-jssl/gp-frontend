@@ -11,20 +11,11 @@ import { setAxiosInstance } from "../../../store.js";
 
 function Shared_Link() {
   const auth = useAuth();
-  const navigate = useNavigate();
   const axiosInstance = createAxiosInstance(auth);
   let dispatch = useDispatch();
   dispatch(setAxiosInstance(axiosInstance));
 
   const { sharing_id } = useParams();
-
-  // space_title 받아옴
-  // -> 지금은 하드 코딩된거라 추후에 홈화면측에서 타이틀도 같이 넘겨줄 것
-  const location = useLocation();
-  //const space_title = location.state?.title;
-
-  //console.log(space_title);
-  const [spaceArr, setSpaceArr] = useState([]);
   const [cards, setCards] = useState([]);
   const [space_title, setTitle] = useState("");
 

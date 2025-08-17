@@ -16,7 +16,6 @@ function Shared_Link() {
   dispatch(setAxiosInstance(axiosInstance));
 
   const { sharing_id } = useParams();
-  const [cards, setCards] = useState([]);
   const [space_title, setTitle] = useState("");
 
   useEffect(() => {
@@ -31,15 +30,6 @@ function Shared_Link() {
         const axiosInstance = createAxiosInstance(auth);
 
         console.log(axiosInstance);
-        axiosInstance
-          .get(`/share/${sharing_id}/cards`)
-          .then((result) => {
-            console.log(result.data);
-            setCards(result.data);
-          })
-          .catch((e) => {
-            console.log(e);
-          });
 
         axiosInstance
           .get(`/share/${sharing_id}/space`)

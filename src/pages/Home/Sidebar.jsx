@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import createAxiosInstance from "../../API/createAxiosInstance";
 import Cards_delete_modal from "../Space/Cards/Cards_delete_modal";
+import logo from "../../assets/HiMind.png";
 
 function Sidebar(props) {
   const [dropdownObj, setDropdownObj] = useState(""); // spaceId를 갖고있음
@@ -101,13 +102,8 @@ function Sidebar(props) {
   return (
     <div className="w-64 h-screen bg-white shadow-md flex flex-col overflow-hidden">
       {/* Logo */}
-      <div className="p-4">
-        <div
-          className="font-bold text-[#36C] text-[24px] cursor-pointer"
-          onClick={() => props.navigate("/")}
-        >
-          HiMind
-        </div>
+      <div className="flex items-center p-3 ml-2" onClick={() => props.navigate("/")} role="button">
+        <img src={logo} className="h-12" alt="Landwind Logo" />
       </div>
 
       {/* Home button */}

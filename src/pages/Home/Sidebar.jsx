@@ -3,7 +3,6 @@ import createAxiosInstance from "../../API/createAxiosInstance";
 import Cards_delete_modal from "../Space/Cards/Cards_delete_modal";
 
 function Sidebar(props) {
-
   const [dropdownObj, setDropdownObj] = useState(""); // spaceId를 갖고있음
   const dropdownRef = useRef(null);
   const [isEditing, setIsEditing] = useState(""); // spaceId를 갖고있음
@@ -22,49 +21,49 @@ function Sidebar(props) {
   const createNewSpace = () => {
     const axiosInstance = createAxiosInstance(props.auth_);
     if (!newSpaceName || newSpaceName.trim() === "") {
-      console.log("empty name")
+      console.log("empty name");
       setNewSpaceName("");
       return;
     }
 
-    axiosInstance.post(`/spaces`, {
-      "title": newSpaceName
-    }).then((result) => {
-      //setSpaceNameNow(newTitle);
-      //setIsSpaceNameModifying(false);
-      setNewSpaceName("");
-      props.navigate(`/threadview/${result.data.spaceId}`);
-    });
-
-  }
+    axiosInstance
+      .post(`/spaces`, {
+        title: newSpaceName,
+      })
+      .then((result) => {
+        //setSpaceNameNow(newTitle);
+        //setIsSpaceNameModifying(false);
+        setNewSpaceName("");
+        props.navigate(`/threadview/${result.data.spaceId}`);
+      });
+  };
 
   const changeSpaceName = () => {
     console.log(props.auth_);
     const axiosInstance = createAxiosInstance(props.auth_);
 
     if (!newTitle || newTitle.trim() === "") {
-      setIsEditing("")
+      setIsEditing("");
       return;
     }
 
-    axiosInstance.patch(`/spaces/${isEditing}`, {
-      "title": newTitle
-    }).then((result) => {
-      //setSpaceNameNow(newTitle);
-      //setIsSpaceNameModifying(false);
-      setIsEditing("");
-      updateSpaceItem(isEditing, newTitle);
-    });
-
-  }
+    axiosInstance
+      .patch(`/spaces/${isEditing}`, {
+        title: newTitle,
+      })
+      .then((result) => {
+        //setSpaceNameNow(newTitle);
+        //setIsSpaceNameModifying(false);
+        setIsEditing("");
+        updateSpaceItem(isEditing, newTitle);
+      });
+  };
 
   // Space 이름 변경
   const updateSpaceItem = (spaceId, newTitle) => {
-    props.setSpaceArr(prev =>
-      prev.map(space =>
-        space.spaceId === spaceId
-          ? { ...space, title: newTitle }
-          : space
+    props.setSpaceArr((prev) =>
+      prev.map((space) =>
+        space.spaceId === spaceId ? { ...space, title: newTitle } : space
       )
     );
   };
@@ -81,7 +80,7 @@ function Sidebar(props) {
         );
       })
       .catch((e) => console.log(e));
-  }
+  };
 
   // 제목 변경 관련
   const handleTitleChange = (e) => {
@@ -95,10 +94,9 @@ function Sidebar(props) {
       }
     }
 
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
-
 
   return (
     <div className="w-64 h-screen bg-white shadow-md flex flex-col overflow-hidden">
@@ -124,19 +122,17 @@ function Sidebar(props) {
 
       {/* Spaces section */}
       <div className="mt-4 px-4 flex-1 flex flex-col overflow-hidden">
-
-        <div className="group flex items-center rounded cursor-default relative
-              flex justify-between">
-
+        <div className="group flex items-center rounded cursor-default relative justify-between">
           <div className="text-sm text-gray-500">스페이스</div>
-          <button className="w-10 h-5 !bg-blue-500 border-3 !border-blue-600 text-white !rounded-[7px] flex items-center justify-center !ml-[30px] !text-xs leading-none"
-            onClick={() => { setIsSpaceCreateModalOpen(true) }}
+          <button
+            className="w-10 h-5 !bg-blue-500 border-3 !border-blue-600 text-white !rounded-[7px] flex items-center justify-center !ml-[30px] !text-xs leading-none"
+            onClick={() => {
+              setIsSpaceCreateModalOpen(true);
+            }}
           >
             new
           </button>
-
         </div>
-
 
         {/* Space items */}
         <div
@@ -156,14 +152,14 @@ function Sidebar(props) {
     `}
           </style>
 
-          {props.spaceArr.map((item) => (
-
-            isEditing != item.spaceId ?
-              (<div
+          {props.spaceArr.map((item) =>
+            isEditing != item.spaceId ? (
+              <div
                 key={item.spaceId}
-                className="group mt-2 p-2 flex items-center hover:bg-gray-100 rounded cursor-default relative
-              flex justify-between"
-                onClick={() => props.spaceOnClickEvent(item.spaceId, item.title)}
+                className="group mt-2 p-2 flex items-center hover:bg-gray-100 rounded cursor-default relative justify-between"
+                onClick={() =>
+                  props.spaceOnClickEvent(item.spaceId, item.title)
+                }
               >
                 <div>{item.title}</div>
                 <svg
@@ -187,7 +183,8 @@ function Sidebar(props) {
                 </svg>
 
                 {dropdownObj == item.spaceId && (
-                  <div className="absolute right-0 top-full translate-y-1 z-20 w-48 mt-2 overflow-hidden rounded-md shadow-xl bg-neutral-50"
+                  <div
+                    className="absolute right-0 top-full translate-y-1 z-20 w-48 mt-2 overflow-hidden rounded-md shadow-xl bg-neutral-50"
                     ref={dropdownRef}
                   >
                     <p
@@ -198,7 +195,7 @@ function Sidebar(props) {
                         event.stopPropagation();
                         setIsEditing(item.spaceId); // 제목 편집 모드 활성화
                         setDropdownObj(""); //드롭다운 해제
-                        setNewTitle(item.title)
+                        setNewTitle(item.title);
                       }}
                     >
                       <svg
@@ -236,13 +233,16 @@ function Sidebar(props) {
                       삭제하기
                     </p>
 
-                    {
-                      item.isShared == true && <p
+                    {item.isShared == true && (
+                      <p
                         className="flex items-center px-3 py-2 m-0 text-sm text-gray-800 hover:bg-gray-200"
                         onClick={() => {
-                          navigator.clipboard.writeText("https://localhost:5173/shared/" + item.sharingId);
+                          navigator.clipboard.writeText(
+                            "https://localhost:5173/shared/" + item.sharingId
+                          );
                           alert("복사되었습니다!");
-                        }}>
+                        }}
+                      >
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
                           viewBox="0 0 24 24"
@@ -257,76 +257,85 @@ function Sidebar(props) {
                             d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"
                           />
                         </svg>
-
                         링크 복사하기
                       </p>
-                    }
+                    )}
 
                     <p className="text-center">
-                      <button onClick={() => {
+                      <button
+                        onClick={() => {
+                          const axiosInstance = createAxiosInstance(
+                            props.auth_
+                          );
 
-                        const axiosInstance = createAxiosInstance(props.auth_);
+                          axiosInstance
+                            .patch(`/spaces/${item.spaceId}`, {
+                              isShared: !item.isShared,
+                            })
+                            .then((result) => {
+                              console.log(result);
 
-                        axiosInstance
-                          .patch(`/spaces/${item.spaceId}`, { "isShared": !item.isShared })
-                          .then((result) => {
-                            console.log(result);
+                              const changedSpaceArr = props.spaceArr.map(
+                                (item_) =>
+                                  item_.spaceId == item.spaceId
+                                    ? {
+                                        ...item_,
+                                        isShared: result.data.isShared,
+                                        sharingId: result.data.sharingId,
+                                      } // 원하는 내용만 변경
+                                    : item_
+                              );
 
-                            const changedSpaceArr = props.spaceArr.map(item_ =>
-                              item_.spaceId == item.spaceId
-                                ? { ...item_, isShared: result.data.isShared, sharingId: result.data.sharingId } // 원하는 내용만 변경
-                                : item_
-                            );
+                              props.setSpaceArr(changedSpaceArr);
 
-                            props.setSpaceArr(changedSpaceArr);
-
-                            console.log("isShared 테스트");
-                            console.log(changedSpaceArr);
-                          })
-                          .catch((e) => { console.log(e) });
-                      }}
+                              console.log("isShared 테스트");
+                              console.log(changedSpaceArr);
+                            })
+                            .catch((e) => {
+                              console.log(e);
+                            });
+                        }}
                         style={{
-                          backgroundColor: item.isShared ? '#16a34a' : '#dc2626',
-                          color: 'white',
-                          padding: '0.5rem 1rem',
-                          borderRadius: '0.375rem',
-                          width: '150px',
-                          cursor: 'pointer',
-                        }}>
+                          backgroundColor: item.isShared
+                            ? "#16a34a"
+                            : "#dc2626",
+                          color: "white",
+                          padding: "0.5rem 1rem",
+                          borderRadius: "0.375rem",
+                          width: "150px",
+                          cursor: "pointer",
+                        }}
+                      >
                         {item.isShared == true ? "Public" : "Private"}
                       </button>
                     </p>
                   </div>
                 )}
-
               </div>
-              ) : (
-                <div className="group mt-2 p-2 flex items-center bg-gray-100 rounded cursor-default relative
-              flex justify-between">
-                  <input
-                    className="w-full border border-gray-300 rounded-md"
-                    type="text"
-                    value={newTitle}
-                    onChange={handleTitleChange}
-                    onBlur={
-                      () => { changeSpaceName(newTitle) }
+            ) : (
+              <div className="group mt-2 p-2 flex items-center bg-gray-100 rounded cursor-default relative justify-between">
+                <input
+                  className="w-full border border-gray-300 rounded-md"
+                  type="text"
+                  value={newTitle}
+                  onChange={handleTitleChange}
+                  onBlur={() => {
+                    changeSpaceName(newTitle);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      changeSpaceName(newTitle); // 엔터 누르면 실행할 함수
                     }
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        changeSpaceName(newTitle); // 엔터 누르면 실행할 함수
-                      }
-                      if (e.key === 'Escape') {
-                        setIsEditing("")
-                      }
-                    }}
-                    onClick={(e) => e.stopPropagation()}
-                    autoFocus
-                  />
-                </div>
-              )
-          ))
-
-          }
+                    if (e.key === "Escape") {
+                      setIsEditing("");
+                    }
+                  }}
+                  onClick={(e) => e.stopPropagation()}
+                  autoFocus
+                />
+              </div>
+            )
+          )}
         </div>
       </div>
 
@@ -354,10 +363,11 @@ function Sidebar(props) {
         </div>
       </div>
 
-
-
       {isSpaceDeleteModalOpen == true && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 " onClick={(event) => event.stopPropagation()}>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 "
+          onClick={(event) => event.stopPropagation()}
+        >
           <div className="w-[23%] p-4 shadow-lg bg-neutral-700 rounded-2xl dark:bg-gray-800 ">
             <div className="text-center">
               <svg
@@ -374,13 +384,16 @@ function Sidebar(props) {
                 스페이스를 삭제하시겠습니까?
               </p>
               <p className="mt-2 text-xs text-red-500">
-                삭제한 스페이스는 복구할 수 없습니다. 또한 스페이스 내부 정보들도 모두 소실됩니다.
+                삭제한 스페이스는 복구할 수 없습니다. 또한 스페이스 내부
+                정보들도 모두 소실됩니다.
               </p>
 
               <div className="flex items-center justify-between w-full gap-4 mt-2">
                 <div
                   type="button"
-                  onClick={() => { setIsSpaceDeleteModalOpen(false) }}
+                  onClick={() => {
+                    setIsSpaceDeleteModalOpen(false);
+                  }}
                   className="w-full px-4 py-2 text-base font-semibold text-center text-black transition duration-200 ease-in bg-white rounded-lg shadow-md"
                 >
                   취소
@@ -390,31 +403,40 @@ function Sidebar(props) {
                   type="button"
                   className="w-full px-4 py-2 text-base font-semibold text-center text-white transition duration-200 ease-in bg-red-500 rounded-lg shadow-md"
                   onClick={() => {
-                    deleteSpace(modalOpenObj); setIsSpaceDeleteModalOpen(false); // space 삭제 및 모달 지우기
+                    deleteSpace(modalOpenObj);
+                    setIsSpaceDeleteModalOpen(false); // space 삭제 및 모달 지우기
 
-                    const newSpaceArr = props.spaceArr.filter(item => item.spaceId !== modalOpenObj);
-                    if (newSpaceArr.length >= 1) // 새 스페이스(최근 스페이스)가 화면에 오도록 함.
-                      props.navigate(`/threadview/${props.spaceArr.filter(item => item.spaceId !== modalOpenObj)[0].spaceId}`)
+                    const newSpaceArr = props.spaceArr.filter(
+                      (item) => item.spaceId !== modalOpenObj
+                    );
+                    if (newSpaceArr.length >= 1)
+                      // 새 스페이스(최근 스페이스)가 화면에 오도록 함.
+                      props.navigate(
+                        `/threadview/${
+                          props.spaceArr.filter(
+                            (item) => item.spaceId !== modalOpenObj
+                          )[0].spaceId
+                        }`
+                      );
                     else props.navigate(`/`); // 향후 변경 예정
                   }}
                 >
                   삭제
                 </div>
-
               </div>
             </div>
           </div>
         </div>
-      )
+      )}
 
-      }
-
-      {isSpaceCreateModalOpen == true &&
+      {isSpaceCreateModalOpen == true && (
         <>
           {/* 배경 오버레이 */}
           <div
             className="fixed inset-0 bg-black bg-opacity-50 z-40"
-            onClick={() => { setIsSpaceCreateModalOpen(false); }}
+            onClick={() => {
+              setIsSpaceCreateModalOpen(false);
+            }}
           ></div>
 
           <div className="fixed inset-0 z-50 flex items-center justify-center">
@@ -489,12 +511,8 @@ function Sidebar(props) {
               </div>
             </div>
           </div>
-
         </>
-
-
-      }
-
+      )}
     </div>
   );
 }

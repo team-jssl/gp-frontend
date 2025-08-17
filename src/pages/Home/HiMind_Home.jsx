@@ -113,8 +113,13 @@ export default function HiMind_Home() {
       <Sidebar
         spaceArr={spaceArr}
         navigate={navigate}
-        spaceOnClickEvent={(spaceId) => {
-          navigate(`/threadview/${spaceId}`);
+        // spaceOnClickEvent={(spaceId) => {
+        //   navigate(`/space/${spaceId}`);
+        // }}
+        spaceOnClickEvent={(spaceId, spaceNameNow) => {
+          navigate(`/space/${spaceId}`, {
+                  state: { title: spaceNameNow },
+                });
         }}
         userName={auth.isAuthenticated == true && auth.user.profile.name}
         auth_={auth}

@@ -399,7 +399,7 @@ function Thread() {
     }
 
 
-    intervalRef.current = setInterval(fetchData, 300000); // 3초마다 호출
+    intervalRef.current = setInterval(fetchData, 3000); // 3초마다 호출
 
     return () => clearInterval(intervalRef.current); // 컴포넌트 언마운트 시 정리
   }, [intervalSpace]);
@@ -450,12 +450,14 @@ function Thread() {
           type: "AI"
         }
         chatStreamedRef.current = [...chatStreamedRef.current, newChat];
+        console.log(chatStreamedRef.current);
         setchatStreamed(() => [...chatStreamedRef.current])
 
         if (isChatLoadingRef.current == true) {
           console.log("isChatLoading == true");
           isChatLoadingRef.current = false; setisChatLoading(isChatLoadingRef.current);
         }
+        return;
       }
 
       // if : 받은 애의 chatId가 바로 위의 배열과 같다면
@@ -772,37 +774,47 @@ function Thread() {
             <ShowChatView
               auth={auth}
               space_id={space_id}
+              thread_id={thread_id}
+              searchParams={searchParams}
+              navigate={navigate}
+              /* 쿼리 내용 관리 */
               questionInputValue={questionInputValue}
               setquestioninputValue={setquestioninputValue}
+              /* qnA Pair 관리 */
               qnAPairArr={qnAPairArr}
               setqnAPairArr={setqnAPairArr}
+              qnAPairArrRef={qnAPairArrRef}
+              /* 최근 qnA Pair 관리 */
               qnAPairArrRecent={qnAPairArrRecent}
               setqnAPairArrRecent={setqnAPairArrRecent}
               qnAPairArrRecentRef={qnAPairArrRecentRef}
+              /* 소켓 관리 */
               socket={socket}
               setSocket={setSocket}
               socketRef={socketRef}
-              thread_id={thread_id}
+              /* 애니메이션 효과 및 페이지네이션을 위한 기타 속성들의 관리 */
               scrollRef={scrollRef}
               bottomRef={bottomRef}
               isPaginationLoading={isPaginationLoading}
               chatPageRef={chatPageRef}
-              searchParams={searchParams}
-              qnAPairArrRef={qnAPairArrRef}
               offsetRef={offsetRef}
               zoomingChatIdRef={zoomingChatIdRef}
               setZoomingChatId={setZoomingChatId}
               newChat={newChat}
-              navigate={navigate}
+              /* threedots Loading 관련 관리(아마) <- 대화방 처음 들어갔을 때 */
               isChatLoading={isChatLoading}
               setisChatLoading={setisChatLoading}
               isChatLoadingRef={isChatLoadingRef}
+
+              /* 채팅 입력 가능 상태인지 관리(응답중 질문 못하도록) */
               isChatAvailable={isChatAvailable}
               setisChatAvailable={setisChatAvailable}
+              /* 최근의 [내가 질문한 내용 & 그 답변] => 이 두가지의 스트리밍을 관리 */
               chatStreamed={chatStreamed}
               setchatStreamed={setchatStreamed}
               chatStreamedRef={chatStreamedRef}
-              ischatStarted={ischatStarted}
+              /* 새 질문시 1) 스크롤을 아래로 내리고 2) 아래 공간 넓게 할당시키기 위한 목적 */
+              ischatStarted={ischatStarted}          // 채팅이 시작했는지
               setischatStarted={setischatStarted}
               ischatStartedRef={ischatStartedRef}
             ></ShowChatView>

@@ -1,8 +1,6 @@
 import { useState } from "react";
 import GraphForSharing from "./Graph_For_Sharing";
 import Cards_Content_ForSharing from "./Cards_Content_For_Sharing";
-import Threads_Content from "../Threads/Threads_Content";
-import { useNavigate } from "react-router-dom";
 
 function TabsForSharing() {
   const [activeTab, setActiveTab] = useState(0);

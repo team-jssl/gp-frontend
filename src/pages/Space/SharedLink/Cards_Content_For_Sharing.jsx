@@ -16,24 +16,13 @@ function Cards_Content_ForSharing() {
         setCards(result.data);
         console.log(result.data);
       })
-      .catch((e) => {
-        console.log(e);
-      }, [sharing_id]);
-
-    //   테스트용 지식링크
-    // axiosInstance
-    //   .post(`/cards/dd6b4306-d11a-46f8-bb03-4cdac862b33e/cardlinks`, {
-    //     chatId: null,
-    //     content: "test1",
-    //   })
-    //   .then((result) => {
-    //     console.log(result.data);
-    //   })
-    //   .catch((e) => {
-    //     console.log(e);
-    //   });
+      .catch(
+        (e) => {
+          console.log(e);
+        },
+        [sharing_id]
+      );
   }, [sharing_id]);
-
 
   return (
     <div className="grid grid-rows-[1fr] h-full">
@@ -41,10 +30,7 @@ function Cards_Content_ForSharing() {
         <div className="grid grid-cols-1 gap-3 px-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4 h-full content-start">
           {cards.map((card, idx) => (
             <div key={idx} className="h-[250px]">
-              <CardsForSharing
-                card={card}
-                cardlinks={card.cardlinks}
-              />
+              <CardsForSharing card={card} cardlinks={card.cardlinks} />
             </div>
           ))}
         </div>

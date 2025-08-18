@@ -65,11 +65,13 @@ function Space() {
     <div className="flex min-w-screen max-h-screen bg-gray-100">
       <Sidebar
         spaceArr={spaceArr}
+        setSpaceArr={setSpaceArr}
         navigate={navigate}
         spaceOnClickEvent={(spaceId) => {
           navigate(`/space/${spaceId}`);
         }}
         userName={auth.isAuthenticated == true && auth.user.profile.name}
+        auth_={auth}
       ></Sidebar>
 
       <div

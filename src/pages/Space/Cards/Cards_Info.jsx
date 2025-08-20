@@ -117,9 +117,9 @@ function Cards_Info({ card, closeModal, handleDelete }) {
 
             {/* 레퍼런스 내용 */}
             <div className="flex flex-col gap-[12px] p-[20px]">
-              <ul className="p-0 m-0 px-3 list-none">
+              <ul className="p-0 m-0 px-3 list-none space-y-2">
                 {references.map((reference, index) => (
-                  <li key={index} className="inline-flex items-start gap-2">
+                  <li key={index} className="flex items-start gap-2">
                     <img
                       src={link_icon}
                       alt="link icon"

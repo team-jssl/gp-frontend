@@ -1,10 +1,7 @@
+import { useNavigate } from "react-router-dom";
+
 function Querybar(props) {
-
-  //props.axiosInstance
-  //props.questionContent
-  //props.setQuestionContent
-
-
+  const navigate = useNavigate();
 
   const handleQuestionContent = (e) => {
     props.setQuestionContent(e.target.value);
@@ -12,39 +9,37 @@ function Querybar(props) {
 
   // 제목 저장 핸들러
   const savesetQuestionContent = () => {
-
-    props.axiosInstance.patch(`/cards/${props.cardId}`,
-      {
-        "title": props.questionContent
-      }).then(() => {
-        let copied = { ...props.cardModal }
-        copied.title = props.questionContent
-        props.setCardModal(copied)
-        props.setIsCardTitleEditting(false)
+    props.axiosInstance
+      .patch(`/cards/${props.cardId}`, {
+        title: props.questionContent,
+      })
+      .then(() => {
+        let copied = { ...props.cardModal };
+        copied.title = props.questionContent;
+        props.setCardModal(copied);
+        props.setIsCardTitleEditting(false);
       })
       .catch((e) => {
         console.log(e);
       });
   };
 
-
-
   const createNewThread = () => {
     if (!props.questionContent || props.questionContent.trim() === "") return;
-    console.log("새 스레드 생성 함수 호출")
-    props.axiosInstance.post(`/threads`,
-      {
-        "_initialChat": props.questionContent
-      }
-    ).then((result) => {
-      props.navigate(`/threadview/${result.data.spaceId}?threadId=${result.data.threadId}`)
-    })
+    console.log("새 스레드 생성 함수 호출");
+    props.axiosInstance
+      .post(`/threads`, {
+        _initialChat: props.questionContent,
+      })
+      .then((result) => {
+        navigate(
+          `/threadview/${result.data.spaceId}?threadId=${result.data.threadId}`
+        );
+      })
       .catch((e) => {
         console.log(e);
       });
-  }
-
-
+  };
 
   return (
     <div className="p-2 flex sticky bottom-0 left-0 right-0">
@@ -56,9 +51,10 @@ function Querybar(props) {
           value={props.questionContent}
           onChange={handleQuestionContent}
           onKeyDown={(e) => {
-            if (e.key === "Enter") { createNewThread(); }
-          }
-          }
+            if (e.key === "Enter") {
+              createNewThread();
+            }
+          }}
         />
         <svg
           xmlns="http://www.w3.org/2000/svg"

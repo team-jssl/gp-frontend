@@ -94,7 +94,6 @@ function Space() {
             axiosInstance={createAxiosInstance(auth)}
             questionContent={questionContent}
             setQuestionContent={setQuestionContent}
-            navigate={navigate}
           ></Querybar>
         </div>
       </div>

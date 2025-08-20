@@ -94,7 +94,7 @@ function Cards_Info_edit({
             <div className="flex flex-col gap-[12px] overflow-y-auto max-h-[60vh] py-[10px]">
               <ul className="p-0 m-0 px-3 list-none">
                 {tempReferences.map((reference, index) => (
-                  <li key={index} className="inline-flex items-start gap-2">
+                  <li key={index} className="flex items-start gap-2">
                     {/* 왼쪽: 점 + 링크 + 텍스트 */}
                     <div className="flex items-start gap-2">
                       <img

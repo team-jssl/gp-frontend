@@ -92,7 +92,7 @@ function Cards_Info_edit({
 
             {/* 레퍼런스 내용 */}
             <div className="flex flex-col gap-[12px] overflow-y-auto max-h-[60vh] py-[10px]">
-              <ul className="p-0 m-0 px-3 list-none space-y-2 ">
+              <ul className="px-3 list-none space-y-2 bg-amber-200">
                 {tempReferences.map((reference, index) => (
                   <li key={index} className="relative flex items-start justify-between gap-2 hover:bg-blue-100 cursor-pointer rounded ">
                     {/* 왼쪽: 점 + 링크 + 텍스트 */}

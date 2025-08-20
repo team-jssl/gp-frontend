@@ -64,7 +64,7 @@ function Cards_Info_edit({
           className="bg-white p-[30px] flex flex-col justify-between gap-[18px] rounded-lg shadow-xl max-w-2xl w-full max-h-[60vh] h-full overflow-hidden"
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="flex flex-col gap-[18px] ">
+          <div className="flex flex-col gap-[18px] overflow-y-auto ">
             {/* 모달 헤더 */}
             <div className="flex justify-between items-center ">
               <div className="text-[20px] font-[700] text-black">

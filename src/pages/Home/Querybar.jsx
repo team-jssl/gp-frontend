@@ -1,72 +1,75 @@
-function Querybar(props) {
+import { useNavigate } from "react-router-dom";
+import { useRef, useEffect } from "react";
 
-  //props.axiosInstance
-  //props.questionContent
-  //props.setQuestionContent
-
-
+function Querybar({ axiosInstance, questionContent, setQuestionContent }) {
+  const navigate = useNavigate();
+  const textareaRef = useRef(null);
 
   const handleQuestionContent = (e) => {
-    props.setQuestionContent(e.target.value);
+    setQuestionContent(e.target.value);
+
+    // 자동 높이 조절
+    const ta = textareaRef.current;
+    if (ta) {
+      ta.style.height = "auto"; // 높이 초기화
+      ta.style.height = Math.min(ta.scrollHeight, 950) + "px"; // 최대 높이 150px
+    }
   };
 
-  // 제목 저장 핸들러
-  const savesetQuestionContent = () => {
-
-    props.axiosInstance.patch(`/cards/${props.cardId}`,
-      {
-        "title": props.questionContent
-      }).then(() => {
-        let copied = { ...props.cardModal }
-        copied.title = props.questionContent
-        props.setCardModal(copied)
-        props.setIsCardTitleEditting(false)
+  const createNewThread = () => {
+    if (!questionContent || questionContent.trim() === "") return;
+    console.log("새 스레드 생성 함수 호출");
+    axiosInstance
+      .post(`/threads`, {
+        _initialChat: questionContent,
+      })
+      .then((result) => {
+        navigate(
+          `/threadview/${result.data.spaceId}?threadId=${result.data.threadId}`
+        );
       })
       .catch((e) => {
         console.log(e);
       });
   };
 
-
-
-  const createNewThread = () => {
-    if (!props.questionContent || props.questionContent.trim() === "") return;
-    console.log("새 스레드 생성 함수 호출")
-    props.axiosInstance.post(`/threads`,
-      {
-        "_initialChat": props.questionContent
-      }
-    ).then((result) => {
-      props.navigate(`/threadview/${result.data.spaceId}?threadId=${result.data.threadId}`)
-    })
-      .catch((e) => {
-        console.log(e);
-      });
-  }
-
-
+  // 초기 렌더 시 textarea 높이 맞추기
+  useEffect(() => {
+    handleQuestionContent({ target: { value: questionContent } });
+  }, []);
 
   return (
-    <div className="p-2 flex sticky bottom-0 left-0 right-0">
-      <div className="shadow flex items-center w-full  rounded-lg border px-4 py-2 bg-[#FFF]">
-        <input
-          type="text"
+    <div className="p-2 flex-col sticky z-10 shadow bg-[#FFF] rounded-2xl border ">
+      <div className=" flex items-end w-full p-2 ">
+        <textarea
+          ref={textareaRef}
           placeholder="AI에게 질문하여 새로운 지식 추가하기"
-          className="flex-1 outline-none text-[16px] "
-          value={props.questionContent}
+          className="flex-1 outline-none text-[16px] resize-none overflow-y-auto max-h-[350px] leading-6"
+          style={{
+            resize: "none",
+            WebkitAppearance: "none",
+            MozAppearance: "none",
+            appearance: "none",
+          }}
+          value={questionContent}
           onChange={handleQuestionContent}
+          rows={1}
           onKeyDown={(e) => {
-            if (e.key === "Enter") { createNewThread(); }
-          }
-          }
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              createNewThread();
+            }
+          }}
         />
+      </div>
+      <div className="flex justify-end items-center p-1">
         <svg
           xmlns="http://www.w3.org/2000/svg"
           fill="none"
           viewBox="0 0 24 24"
           strokeWidth="2"
-          stroke="currentColor"
-          className="w-4 h-4 text-gray-400"
+          stroke={questionContent.trim() ? "#3B82F6" : "#D1D5DB"}
+          className="w-6 h-6 ml-2 cursor-pointer"
           onClick={createNewThread}
         >
           <path

@@ -92,11 +92,11 @@ function Cards_Info_edit({
 
             {/* 레퍼런스 내용 */}
             <div className="flex flex-col gap-[12px] overflow-y-auto max-h-[60vh] py-[10px]">
-              <ul className="p-0 m-0 px-3 list-none space-y-2">
+              <ul className="p-0 m-0 px-3 list-none space-y-2 ">
                 {tempReferences.map((reference, index) => (
-                  <li key={index} className="flex items-start gap-2">
+                  <li key={index} className="relative flex items-start justify-between gap-2 hover:bg-blue-100 cursor-pointer rounded ">
                     {/* 왼쪽: 점 + 링크 + 텍스트 */}
-                    <div className="flex items-start gap-2">
+                    <div className="flex items-start gap-2 pr-16">
                       <img
                         src={link_icon}
                         alt="link icon"
@@ -109,7 +109,7 @@ function Cards_Info_edit({
 
                     {/* 오른쪽: 삭제 아이콘 */}
                     <div
-                      className="text-gray-400 hover:text-gray-600 transition-colors cursor-pointer pr-8"
+                      className="absolute right-2 top-1/2 -translate-y-1/2  text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
                       onClick={() => handleDeleteReference(index)}
                     >
                       <svg

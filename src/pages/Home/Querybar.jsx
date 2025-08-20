@@ -1,35 +1,18 @@
 import { useNavigate } from "react-router-dom";
 
-function Querybar(props) {
+function Querybar({ axiosInstance, questionContent, setQuestionContent }) {
   const navigate = useNavigate();
 
   const handleQuestionContent = (e) => {
-    props.setQuestionContent(e.target.value);
-  };
-
-  // 제목 저장 핸들러
-  const savesetQuestionContent = () => {
-    props.axiosInstance
-      .patch(`/cards/${props.cardId}`, {
-        title: props.questionContent,
-      })
-      .then(() => {
-        let copied = { ...props.cardModal };
-        copied.title = props.questionContent;
-        props.setCardModal(copied);
-        props.setIsCardTitleEditting(false);
-      })
-      .catch((e) => {
-        console.log(e);
-      });
+    setQuestionContent(e.target.value);
   };
 
   const createNewThread = () => {
-    if (!props.questionContent || props.questionContent.trim() === "") return;
+    if (!questionContent || questionContent.trim() === "") return;
     console.log("새 스레드 생성 함수 호출");
-    props.axiosInstance
+    axiosInstance
       .post(`/threads`, {
-        _initialChat: props.questionContent,
+        _initialChat: questionContent,
       })
       .then((result) => {
         navigate(
@@ -48,7 +31,7 @@ function Querybar(props) {
           type="text"
           placeholder="AI에게 질문하여 새로운 지식 추가하기"
           className="flex-1 outline-none text-[16px] "
-          value={props.questionContent}
+          value={questionContent}
           onChange={handleQuestionContent}
           onKeyDown={(e) => {
             if (e.key === "Enter") {

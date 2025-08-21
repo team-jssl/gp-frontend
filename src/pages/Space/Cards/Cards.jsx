@@ -2,7 +2,7 @@ import Kebab from "./Cards_Kebab";
 import Cards_Info from "./Cards_Info";
 import { useState } from "react";
 
-function Cards({ card, handleDelete, handleEdit }) {
+function Cards({ card, handleDelete, handleEdit, updateCard }) {
   const [isEditing, setIsEditing] = useState(false);
   const [newTitle, setNewTitle] = useState(card.title);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -48,7 +48,9 @@ function Cards({ card, handleDelete, handleEdit }) {
             autoFocus
           />
         ) : (
-          <div className="font-[700] text-[16px] w-full break-all">{card.title}</div>
+          <div className="font-[700] text-[16px] w-full break-all">
+            {card.title}
+          </div>
         )}
         <div onClick={(e) => e.stopPropagation()}>
           <Kebab
@@ -67,7 +69,8 @@ function Cards({ card, handleDelete, handleEdit }) {
         <ul className="text-[15px] font-[400] list-disc list-outside">
           {card.cardlinks.map((cardlink, index) => (
             <li key={index} className="text-gray-700 pr-5">
-              {cardlink.content}    {/*cardlink 자체가 object여서 화면 출력에 오류 있었음. (cardlink 하위항목 : cardlinkId, chatId, content)*/}
+              {cardlink.content}{" "}
+              {/*cardlink 자체가 object여서 화면 출력에 오류 있었음. (cardlink 하위항목 : cardlinkId, chatId, content)*/}
             </li>
           ))}
         </ul>
@@ -84,6 +87,7 @@ function Cards({ card, handleDelete, handleEdit }) {
           card={card}
           closeModal={closeModal}
           handleDelete={handleDelete}
+          updateCard={updateCard}
         />
       )}
     </div>

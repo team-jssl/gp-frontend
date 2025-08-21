@@ -2,7 +2,6 @@ import { useState } from "react";
 import Graph from "./Graph/Graph";
 import Cards_Content from "./Cards/Cards_Content";
 import Threads_Content from "./Threads/Threads_Content";
-import { useNavigate } from "react-router-dom";
 
 function Tabs() {
   const [activeTab, setActiveTab] = useState(0);

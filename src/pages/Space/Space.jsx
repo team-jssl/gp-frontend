@@ -4,7 +4,7 @@ import Tabs from "./Tabs";
 import Space_Header from "./Space_Header";
 
 import { useEffect, useState } from "react";
-import { useNavigate, useLocation, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "react-oidc-context";
 import { useDispatch } from "react-redux";
 import createAxiosInstance from "../../API/createAxiosInstance.jsx";
@@ -22,14 +22,7 @@ function Space() {
 
   // 파라미터에서 space_id 받아옴
   const { space_id } = useParams();
-  //console.log(space_id);
 
-  // space_title 받아옴
-  // -> 지금은 하드 코딩된거라 추후에 홈화면측에서 타이틀도 같이 넘겨줄 것
-  const location = useLocation();
-  //const space_title = location.state?.title;
-
-  //console.log(space_title);
   const [spaceArr, setSpaceArr] = useState([]);
   const space_title = spaceArr.find((item) => item.spaceId === space_id)?.title;
 

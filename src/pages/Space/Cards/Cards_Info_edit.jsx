@@ -9,6 +9,7 @@ function Cards_Info_edit({
   setReferences,
   closeModal,
   exitEditMode,
+  updateCard,
 }) {
   const axiosInstance = useSelector((state) => state.axiosInstance);
 
@@ -42,8 +43,8 @@ function Cards_Info_edit({
           )
         )
       );
-      // 실제 상태에 반영
-      setReferences(tempReferences);
+      setReferences(tempReferences); // 실제 상태에 반영
+      updateCard({ ...card, cardlinks: tempReferences }); // 부모 상태 반영
       exitEditMode();
     } catch (err) {
       console.error("삭제 실패:", err);
@@ -94,7 +95,10 @@ function Cards_Info_edit({
             <div className="flex flex-col overflow-y-auto max-h-[60vh]">
               <ul className="list-none p-1">
                 {tempReferences.map((reference, index) => (
-                  <li key={index} className="relative flex items-start justify-between p-2 hover:bg-blue-100 cursor-pointer rounded ">
+                  <li
+                    key={index}
+                    className="relative flex items-start justify-between p-2 hover:bg-blue-100 cursor-pointer rounded "
+                  >
                     {/* 왼쪽: 점 + 링크 + 텍스트 */}
                     <div className="flex items-start gap-2 pr-16">
                       <img

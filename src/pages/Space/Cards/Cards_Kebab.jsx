@@ -1,17 +1,10 @@
 import React from "react";
 import { useState } from "react";
 import Cards_delete_modal from "./Cards_delete_modal";
-import { useSelector } from "react-redux";
 
 function Cards_Kebab({cardId, handleDelete, setIsEditing }) {
-
   let [dropdownOpen, setDropdownOpen] = useState(false);
   let [isModalOpen, setIsModalOpen] = useState(false); // 모달 상태 추가
-
-  // redux에서 axiosInstance 가져다가 쓰기
-//   let axiosInstance = useSelector((state) => {
-//     return state.axiosInstance;
-//   });
 
   return (
     <div className="flex justify-end">

@@ -1,11 +1,16 @@
 import Kebab from "./Cards_Kebab";
 import Cards_Info from "./Cards_Info";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 function Cards({ card, handleDelete, handleEdit, updateCard }) {
   const [isEditing, setIsEditing] = useState(false);
   const [newTitle, setNewTitle] = useState(card.title);
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  // card가 바뀔 때마다 newTitle을 동기화
+  useEffect(() => {
+    setNewTitle(card.title);
+  }, [card.title]);
 
   // 제목 변경 핸들러
   const handleTitleChange = (e) => {
@@ -44,6 +49,13 @@ function Cards({ card, handleDelete, handleEdit, updateCard }) {
             value={newTitle}
             onChange={handleTitleChange}
             onBlur={saveNewTitle}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                if (e.key === "Enter") {
+                  e.currentTarget.blur(); // 👈 blur 트리거 → onBlur에서 저장됨
+                }
+              }
+            }}
             onClick={(e) => e.stopPropagation()}
             autoFocus
           />

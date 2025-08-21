@@ -36,7 +36,6 @@ function Cards_Info({ card, closeModal, handleDelete, updateCard }) {
       .catch((e) => console.log(e));
   };
 
-
   // 요약 재생성 핸들러
   const regenerateSummary = () => {
     axiosInstance
@@ -95,15 +94,6 @@ function Cards_Info({ card, closeModal, handleDelete, updateCard }) {
                 <div className="text-[16px] font-[600] text-black">요약</div>
                 <div
                   className="text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
-                  // onClick={() => {
-                  //   axiosInstance
-                  //     .delete(`/cards/${card.cardId}/aiSummary`)
-                  //     .then((result) => {
-                  //       setAiSummary("");
-                  //       console.log(result.data);
-                  //     })
-                  //     .catch((e) => console.log(e));
-                  // }}
                   onClick={deleteSummary}
                 >
                   <svg
@@ -160,7 +150,7 @@ function Cards_Info({ card, closeModal, handleDelete, updateCard }) {
             </div>
           </div>
 
-          {/* ✅ 모달 푸터 - 고정 위치 */}
+          {/* 모달 푸터 */}
           <div className="flex justify-between pt-2">
             <div
               className="flex w-[120px] h-[30px] px-[20px] justify-center items-center border-[1px] border-[#D10000] rounded-[8px] cursor-pointer"
@@ -177,15 +167,6 @@ function Cards_Info({ card, closeModal, handleDelete, updateCard }) {
             <div className="flex gap-[10px]">
               <div
                 className="flex w-[120px] h-[30px] px-[20px] justify-center items-center border-[1px] border-[#ABABAB] rounded-[8px] cursor-pointer"
-                // onClick={() => {
-                //   axiosInstance
-                //     .put(`/cards/${card.cardId}/aiSummary`, { _update: true })
-                //     .then((result) => {
-                //       setAiSummary(result.data.aiSummary);
-                //       console.log(result.data);
-                //     })
-                //     .catch((e) => console.log(e));
-                // }}
                 onClick={regenerateSummary}
               >
                 <div className="text-[14px] text-[#A6A6A6] hover:text-gray-600 font-[600]">

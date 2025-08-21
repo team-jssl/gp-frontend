@@ -51,9 +51,11 @@ function Cards({ card, handleDelete, handleEdit, updateCard }) {
             onBlur={saveNewTitle}
             onKeyDown={(e) => {
               if (e.key === "Enter") {
-                if (e.key === "Enter") {
-                  e.currentTarget.blur(); // 👈 blur 트리거 → onBlur에서 저장됨
-                }
+                e.currentTarget.blur(); // Enter → blur 발생 → 저장됨
+              }
+              if (e.key === "Escape") {
+                setNewTitle(card.title); // 원래 제목으로 복구
+                setIsEditing(false); // 편집 모드 종료
               }
             }}
             onClick={(e) => e.stopPropagation()}

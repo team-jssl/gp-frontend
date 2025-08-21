@@ -9,6 +9,7 @@ function Cards_Info_edit({
   setReferences,
   closeModal,
   exitEditMode,
+  updateCard
 }) {
   const axiosInstance = useSelector((state) => state.axiosInstance);
 

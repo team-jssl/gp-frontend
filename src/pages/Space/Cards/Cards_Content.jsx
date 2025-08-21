@@ -19,21 +19,9 @@ function Cards_Content() {
       .catch((e) => {
         console.log(e);
       }, [space_id]);
-
-    //   테스트용 지식링크
-    // axiosInstance
-    //   .post(`/cards/dd6b4306-d11a-46f8-bb03-4cdac862b33e/cardlinks`, {
-    //     chatId: null,
-    //     content: "test1",
-    //   })
-    //   .then((result) => {
-    //     console.log(result.data);
-    //   })
-    //   .catch((e) => {
-    //     console.log(e);
-    //   });
   }, [space_id]);
 
+  // 카드 삭제 핸들러
   const handleDeleteCard = (cardId) => {
     axiosInstance
       .delete(`/cards/${cardId}`)
@@ -45,6 +33,7 @@ function Cards_Content() {
       .catch((e) => console.log(e));
   };
 
+  // 카드 제목 수정 핸들러
   const handleEditCard = (cardId, newTitle) => {
     const patchData = { title: newTitle };
     axiosInstance

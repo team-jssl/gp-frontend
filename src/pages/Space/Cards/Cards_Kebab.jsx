@@ -47,8 +47,6 @@ function Cards_Kebab({cardId, handleDelete, setIsEditing }) {
           <div className="absolute right-0 z-20 w-48 mt-2 overflow-hidden rounded-md shadow-xl bg-neutral-50">
             <p
               className="flex items-center px-3 py-2 m-0 text-sm text-gray-800 hover:bg-gray-200"
-              // redux axiosInstance test code
-              //onClick={()=>{axiosInstance.get("/threads").then((result) => {console.log(result.data);}).catch((e) => {console.log(e);});}}
               onClick={(event) => {
                 event.stopPropagation();
                 setIsEditing(true); // 제목 편집 모드 활성화

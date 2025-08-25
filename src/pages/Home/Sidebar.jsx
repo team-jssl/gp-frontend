@@ -57,6 +57,7 @@ function Sidebar(props) {
         //setIsSpaceNameModifying(false);
         setIsEditing("");
         updateSpaceItem(isEditing, newTitle);
+        props.setSpaceName(newTitle);
       });
   };
 
@@ -275,10 +276,10 @@ function Sidebar(props) {
                                 (item_) =>
                                   item_.spaceId == item.spaceId
                                     ? {
-                                        ...item_,
-                                        isShared: result.data.isShared,
-                                        sharingId: result.data.sharingId,
-                                      } // 원하는 내용만 변경
+                                      ...item_,
+                                      isShared: result.data.isShared,
+                                      sharingId: result.data.sharingId,
+                                    } // 원하는 내용만 변경
                                     : item_
                               );
 
@@ -405,16 +406,37 @@ function Sidebar(props) {
                     const newSpaceArr = props.spaceArr.filter(
                       (item) => item.spaceId !== modalOpenObj
                     );
-                    if (newSpaceArr.length >= 1)
-                      // 새 스페이스(최근 스페이스)가 화면에 오도록 함.
-                      props.navigate(
-                        `/threadview/${
-                          props.spaceArr.filter(
+
+                    if (props.pathInfo == "threadview") {
+                      if (newSpaceArr.length >= 1)
+                        // 새 스페이스(최근 스페이스)가 화면에 오도록 함.
+
+                        props.navigate(
+                          `/threadview/${props.spaceArr.filter(
                             (item) => item.spaceId !== modalOpenObj
                           )[0].spaceId
-                        }`
-                      );
-                    else props.navigate(`/`); // 향후 변경 예정
+                          }`
+                        );
+                      else props.navigate(`/`); // 향후 변경 예정
+
+                    } else if (props.pathInfo == "space") {
+                      if (newSpaceArr.length >= 1)
+                        // 새 스페이스(최근 스페이스)가 화면에 오도록 함.
+
+                        props.navigate(
+                          `/space/${props.spaceArr.filter(
+                            (item) => item.spaceId !== modalOpenObj
+                          )[0].spaceId
+                          }`
+                        );
+                      else props.navigate(`/`); // 향후 변경 예정
+
+                    } else if (props.pathInfo = "home") {
+
+                    }
+
+
+
                   }}
                 >
                   삭제

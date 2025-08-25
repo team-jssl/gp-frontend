@@ -9,7 +9,7 @@ function Thread({ key, spaceId, threadId, title, date, content }) {
     <div
       className="shadow px-[23px] py-[24px] flex-col rounded bg-white"
       onClick={() => {
-        navigate(`/threadview/${spaceId}`, {
+        navigate(`/threadview/${spaceId}?threadId=${threadId}`, { // 승호 - 뒤에 queryparam 붙여서 해당하는 페이지로 이동하게 함 (state는 사용 x)
             state: { threadId: threadId },
           });
       }}

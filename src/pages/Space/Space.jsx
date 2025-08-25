@@ -31,7 +31,8 @@ function Space() {
 
   //console.log(space_title);
   const [spaceArr, setSpaceArr] = useState([]);
-  const space_title = spaceArr.find((item) => item.spaceId === space_id)?.title;
+  // 사이드바 이름 변경시 업데이트 오류 해결을 위한 코드추가 (승호/25.08.24)
+  const [space_title,setSpace_title] = useState(spaceArr.find((item) => item.spaceId === space_id)?.title);
 
   useEffect(() => {
     const getInitialDataInSpaceView = async () => {
@@ -66,12 +67,14 @@ function Space() {
       <Sidebar
         spaceArr={spaceArr}
         setSpaceArr={setSpaceArr}
+        setSpaceName={setSpace_title} // 승호 - 25.08.24
         navigate={navigate}
         spaceOnClickEvent={(spaceId) => {
           navigate(`/space/${spaceId}`);
         }}
         userName={auth.isAuthenticated == true && auth.user.profile.name}
         auth_={auth}
+        placeInfo={"space"} // ㅅㅎ - 25.08.24
       ></Sidebar>
 
       <div

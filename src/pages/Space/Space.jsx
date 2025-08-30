@@ -79,7 +79,7 @@ function Space() {
             <Space_Header space_title={space_title}></Space_Header>
           </div>
           <div className="flex-1">
-            <Tabs></Tabs>
+            <Tabs space_title={space_title}></Tabs>
           </div>
         </div>
         <div className="px-4 pb-3" >

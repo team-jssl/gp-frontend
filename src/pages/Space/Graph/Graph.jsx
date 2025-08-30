@@ -6,12 +6,8 @@ import { useSelector } from "react-redux";
 import { parseGraphItems } from "./parseGraphItems";
 import { DataSet } from "vis-data";
 
-function Graph() {
+function Graph({space_title}) {
   const { space_id } = useParams();
-
-  const location = useLocation();
-  const space_title = location.state?.title;
-
   const axiosInstance = useSelector((state) => state.axiosInstance);
 
   const [leftWidth, setLeftWidth] = useState(50); // 왼쪽 패널 너비 (%)

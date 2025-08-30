@@ -2,23 +2,20 @@ import Graph_toolbar from "./Graph_toolbar";
 import { Network } from "vis-network";
 import { DataSet } from "vis-data";
 import { useEffect, useRef, useState } from "react";
-import { useLocation, useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
-
 import { parseGraphItems } from "./parseGraphItems";
 import graphOptions from "./graphOptions";
-import { initialNodes, initialEdges } from "./initialGraphData";
+import useEnableDragZoom from "./useEnableDragZoom";
+import Graph_NewNodeInputBox from "./Graph_NewNodeInputBox";
+import Graph_DeleteConfirmModal from "./Graph_DeleteConfirmModal";
+import Graph_RenameNodeInput from "./Graph_RenameNodeInput";
+import { convertGraphToServerFormat } from "./convertGraphToServerFormat"; 
 import {
   handleClickAddNode,
   handleClickDeleteNode,
   handleClickRenameNode,
   handleClickConnectNode,
 } from "./graphEventHandlers";
-import useEnableDragZoom from "./useEnableDragZoom";
-import Graph_NewNodeInputBox from "./Graph_NewNodeInputBox";
-import Graph_DeleteConfirmModal from "./Graph_DeleteConfirmModal";
-import Graph_RenameNodeInput from "./Graph_RenameNodeInput";
-import { convertGraphToServerFormat } from "./convertGraphToServerFormat"; 
 
 function Graph_graph_section({
   nodes,
@@ -39,9 +36,6 @@ function Graph_graph_section({
   const [activeButton, setActiveButton] = useState(null);
   const container = useRef(null);
   const networkRef = useRef(null);
-  // 더미데이터
-  // const nodes  = useRef(initialNodes);
-  // const edges = useRef(initialEdges);
 
   // 그래프 데이터 반영
   useEffect(() => {

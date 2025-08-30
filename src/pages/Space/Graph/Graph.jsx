@@ -1,4 +1,3 @@
-import React from "react";
 import Graph_graph_section from "./Graph_graph_section";
 import Graph_info_section from "./Graph_info_section";
 import { useState, useRef, useEffect } from "react";
@@ -8,9 +7,6 @@ import { parseGraphItems } from "./parseGraphItems";
 import { DataSet } from "vis-data";
 
 function Graph() {
-  // 작업용 space_id !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-  //const space_id = "43479d53-292f-4ca9-9a00-8560ad077317";
-
   const { space_id } = useParams();
 
   const location = useLocation();
@@ -44,7 +40,9 @@ function Graph() {
         console.log("result.data.items.items:", result.data.items.items);
         setGraphId(result.data.graphId);
 
-        const graphItems = Array.isArray(result.data.items) ? result.data.items : result.data.items.items;
+        const graphItems = Array.isArray(result.data.items)
+          ? result.data.items
+          : result.data.items.items;
         const parsed = parseGraphItems(
           graphItems,
           null,
@@ -62,16 +60,19 @@ function Graph() {
       });
   }, [space_id]);
 
+  // 마우스 다운 이벤트 핸들러
   const handleMouseMove = (e) => {
     if (!isResizing.current) return;
     const newWidth = (e.clientX / window.innerWidth) * 100;
     setLeftWidth(Math.min(Math.max(newWidth, 20), 80)); // 최소 20%, 최대 80%
   };
 
+  // 마우스 업 이벤트 핸들러
   const handleMouseUp = () => {
     isResizing.current = false;
   };
 
+  // 하이링크 섹션에서 카드 삭제
   const handleDeleteCard = async (cardId) => {
     try {
       await axiosInstance.delete(`/cards/${cardId}`);
@@ -83,6 +84,7 @@ function Graph() {
     }
   };
 
+  // 하이링크 섹션에서 카드 제목 수정
   const handleEditCard = (cardId, newTitle) => {
     const patchData = { title: newTitle };
     axiosInstance

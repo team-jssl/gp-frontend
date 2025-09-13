@@ -82,7 +82,7 @@ function Space() {
             <Tabs space_title={space_title}></Tabs>
           </div>
         </div>
-        <div className="px-4 pb-3" >
+        <div>
           <Querybar
             axiosInstance={createAxiosInstance(auth)}
             questionContent={questionContent}

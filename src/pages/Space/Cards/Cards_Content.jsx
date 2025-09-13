@@ -4,25 +4,9 @@ import { useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import Cards from "./Cards";
 
-function Cards_Content() {
+function Cards_Content({cards, setCards}) {
   const { space_id } = useParams();
   const axiosInstance = useSelector((state) => state.axiosInstance);
-  const [cards, setCards] = useState([]);
-
-  useEffect(() => {
-    axiosInstance
-      .get(`/cards/by-space?spaceId=${space_id}`)
-      .then((result) => {
-        setCards(result.data);
-        console.log(result.data);
-      })
-      .catch(
-        (e) => {
-          console.log(e);
-        },
-        [space_id]
-      );
-  }, [space_id]);
 
   // 카드 삭제 핸들러
   const handleDeleteCard = (cardId) => {

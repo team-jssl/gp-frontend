@@ -3,7 +3,7 @@ import Sidebar from "../Home/Sidebar";
 import Tabs from "./Tabs";
 import Space_Header from "./Space_Header";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "react-oidc-context";
 import { useDispatch } from "react-redux";
@@ -56,12 +56,17 @@ function Space() {
 
   // 카드 관리
   const [cards, setCards] = useState([]);
+  // 한 번에 가져올 카드 수
+  const count = 1000;
+
   useEffect(() => {
     axiosInstance
-      .get(`/cards/by-space?spaceId=${space_id}`)
+      .get(
+        `/cards/by-space?spaceId=${space_id}&count=${count}`
+      )
       .then((result) => {
-        setCards(result.data);
         console.log(result.data);
+        setCards(result.data);
       })
       .catch(
         (e) => {
@@ -101,10 +106,10 @@ function Space() {
             ></Space_Header>
           </div>
           <div className="flex-1">
-            <Tabs 
-            space_title={space_title}
-            cards={cards}
-            setCards={setCards}
+            <Tabs
+              space_title={space_title}
+              cards={cards}
+              setCards={setCards}
             ></Tabs>
           </div>
         </div>

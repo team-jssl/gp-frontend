@@ -54,6 +54,23 @@ function Space() {
     getInitialDataInSpaceView();
   }, [auth, space_id]);
 
+  // 카드 관리
+  const [cards, setCards] = useState([]);
+  useEffect(() => {
+    axiosInstance
+      .get(`/cards/by-space?spaceId=${space_id}`)
+      .then((result) => {
+        setCards(result.data);
+        console.log(result.data);
+      })
+      .catch(
+        (e) => {
+          console.log(e);
+        },
+        [space_id]
+      );
+  }, [space_id]);
+
   return (
     <div className="flex min-w-screen max-h-screen bg-gray-100">
       <Sidebar
@@ -76,10 +93,19 @@ function Space() {
           data-section="content flex area"
         >
           <div className="h-10 ">
-            <Space_Header space_title={space_title}></Space_Header>
+            <Space_Header
+              space_title={space_title}
+              spaceId={space_id}
+              cards={cards}
+              setCards={setCards}
+            ></Space_Header>
           </div>
           <div className="flex-1">
-            <Tabs space_title={space_title}></Tabs>
+            <Tabs 
+            space_title={space_title}
+            cards={cards}
+            setCards={setCards}
+            ></Tabs>
           </div>
         </div>
         <div>

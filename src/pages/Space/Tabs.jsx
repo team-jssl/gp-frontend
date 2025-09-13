@@ -3,7 +3,7 @@ import Graph from "./Graph/Graph";
 import Cards_Content from "./Cards/Cards_Content";
 import Threads_Content from "./Threads/Threads_Content";
 
-function Tabs({space_title}) {
+function Tabs({space_title, cards, setCards}) {
   const [activeTab, setActiveTab] = useState(0);
 
   const tabs = [
@@ -41,7 +41,7 @@ function Tabs({space_title}) {
       </div>
 
       <div className="flex-1 p-2 overflow-hidden">
-        {activeTab === 0 && <div className="h-full w-full"><Cards_Content/></div>}
+        {activeTab === 0 && <div className="h-full w-full"><Cards_Content cards={cards} setCards={setCards}/></div>}
         {activeTab === 1 && <div className="h-full w-full"><Graph space_title={space_title}/></div>}
         {activeTab === 2 && <div className="h-full w-full"><Threads_Content/></div>}
       </div>

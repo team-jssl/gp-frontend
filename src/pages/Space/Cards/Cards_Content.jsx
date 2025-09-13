@@ -62,8 +62,8 @@ function Cards_Content() {
 
   return (
     <div className="grid grid-rows-[1fr] h-full">
-      <div className="h-full w-full overflow-auto">
-        <div className="grid grid-cols-1 gap-3 px-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4 h-full content-start">
+      <div className="h-[calc(100vh-250px)] w-full">
+        <div className="overflow-y-auto grid grid-cols-1 gap-3 px-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4 h-full content-start">
           {cards.map((card, idx) => (
             <div key={idx} className="h-[250px]">
               <Cards
@@ -78,6 +78,8 @@ function Cards_Content() {
         </div>
       </div>
     </div>
+
+    
   );
 }
 

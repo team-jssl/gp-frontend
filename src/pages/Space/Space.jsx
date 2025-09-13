@@ -1,4 +1,4 @@
-import Querybar from "../Home/Querybar";
+import Querybar from "./Querybar";
 import Sidebar from "../Home/Sidebar";
 import Tabs from "./Tabs";
 import Space_Header from "./Space_Header";

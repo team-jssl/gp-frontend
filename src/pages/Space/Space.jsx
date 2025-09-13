@@ -1,4 +1,4 @@
-import Querybar from "../Home/Querybar";
+import Querybar from "./Querybar";
 import Sidebar from "../Home/Sidebar";
 import Tabs from "./Tabs";
 import Space_Header from "./Space_Header";
@@ -82,7 +82,7 @@ function Space() {
             <Tabs space_title={space_title}></Tabs>
           </div>
         </div>
-        <div className="px-4 pb-3" >
+        <div>
           <Querybar
             axiosInstance={createAxiosInstance(auth)}
             questionContent={questionContent}

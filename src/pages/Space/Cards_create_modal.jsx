@@ -13,10 +13,8 @@ function Cards_create_modal({ spaceId, axiosInstance, onClose, setCards }) {
       })
       .then((res) => {
         console.log("카드 생성 완료:", res.data);
-
-        // ✅ 항상 최신 cards 상태를 기반으로 추가
-        setCards(prevCards => [...prevCards, res.data]);
-
+        // 항상 최신 cards 상태를 기반으로 추가
+setCards(prevCards => [res.data, ...prevCards]); // 새 카드가 맨 앞
         onClose(); // 모달 닫기
       })
       .catch((err) => {
@@ -25,14 +23,13 @@ function Cards_create_modal({ spaceId, axiosInstance, onClose, setCards }) {
   };
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center z-50">
-      <div className="bg-white p-4 rounded-lg shadow-lg max-w-md w-full">
+    <div className="fixed top-16 right-10 z-50">
+      <div className="bg-white px-8 py-3 rounded-lg shadow-lg max-w-md w-full">
         <div className="text-xl font-semibold">새 카드 생성</div>
         <div className="text-gray-600 mb-1">카드 제목을 입력하세요.</div>
         <div className="mb-2">
           <input
             type="text"
-            placeholder="예: NAT(Network Address Translation)"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             className="w-full px-4 py-2 border rounded-lg text-gray-700 focus:border-blue-500"

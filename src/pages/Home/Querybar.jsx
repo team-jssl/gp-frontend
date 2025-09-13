@@ -39,7 +39,7 @@ function Querybar({ axiosInstance, questionContent, setQuestionContent }) {
   }, []);
 
   return (
-    <div className="p-2 flex-col sticky z-10 shadow bg-[#FFF] rounded-2xl border ">
+    <div className="ml-70 mr-60 mb-3 p-2 fixed bottom-0 left-0 right-0 flex-col shadow bg-[#FFF] rounded-2xl border">
       <div className=" flex items-end w-full p-2 ">
         <textarea
           ref={textareaRef}

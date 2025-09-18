@@ -20,7 +20,7 @@ export default function HiMind_Home() {
   const [threadRecentArr, setThreadRecentArr] = useState([]);
   const [recentCardsData, setRecentCardsData] = useState([]);
   const [recentCardCreated, setRecentCardCreated] = useState([]);
-
+  
   //Query용
   const [questionContent, setQuestionContent] = useState("");
 
@@ -112,6 +112,7 @@ export default function HiMind_Home() {
       {/* Sidebar - Red outlined area */}
       <Sidebar
         spaceArr={spaceArr}
+        setSpaceArr={setSpaceArr}
         navigate={navigate}
         // spaceOnClickEvent={(spaceId) => {
         //   navigate(`/space/${spaceId}`);
@@ -123,6 +124,7 @@ export default function HiMind_Home() {
         }}
         userName={auth.isAuthenticated == true && auth.user.profile.name}
         auth_={auth}
+        placeInfo="home"
       ></Sidebar>
       {/*<button onClick={() => { navigate("/access"); }}>Go to Access</button>*/}
 

@@ -102,6 +102,60 @@ function Thread() {
   };
 
 
+
+
+  // Drag Event 관련
+  const [showDropdown, setShowDropdown] = useState(false);
+  const [isDraggedAndClicked, setisDraggedAndClicked] = useState(false);
+  const [SelectedTextAndChatId, setSelectedTextAndChatId] = useState({ "chatId": "", "text": "" });
+  const [confirmedTextAndChatId, setconfirmedTextAndChatId] = useState({ "chatId": "", "text": "" });
+  const [isDraggedChatModalOpen, setisDraggedChatModalOpen] = useState(false);
+  const cardIdForAddingText = useRef("");
+  // 정보 추가하기 -> 버튼 클릭 시 나오는 TextArea의 Ref
+  const cardlinkInputTextareaRef = useRef(null);
+  // 정보 추가하기 -> 버튼 클릭 시 나오는 Modal의 Ref
+  const cardlinkTextInputModalRef = useRef(null);
+
+  const [cardlinkTextInputValue, setcardlinkTextInputValue] = useState("");
+
+  const handleCardlinkTextInputChange = (e) => {
+    setcardlinkTextInputValue(e.target.value);
+  };
+
+  const addCardlinks = async (card) => {
+    try {
+      const axiosInstance = createAxiosInstance(auth);
+
+      /* 1) 특정 card에 드래그된 text */
+      const result1 = await axiosInstance.post(`/cards/${card.cardId}/cardlinks`, {
+        "chatId": confirmedTextAndChatId.chatId,
+        "content": cardlinkTextInputValue
+      }).then((result) => {
+        console.log(result);
+      });
+
+      /* 2) card정보 재조회 */
+      const result3 = await axiosInstance.get(`/cards/by-space?spaceId=${space_id}`).then((result) => {
+        console.log(result.data);
+        setCards(result.data);
+      }).catch((e) => { console.log(e); setCards([]); });
+      /*const result2 = await axiosInstance.get(`/cards/${card.cardId}`).then((result) => {
+        setCards((prevCards) =>
+          prevCards.map((c) =>
+            c.cardId === card.cardId ? result.data : c
+          )
+        );
+      }).catch((e) => { console.log(e) });*/
+
+      setisDraggedAndClicked(false);
+    } catch (e) {
+      console.error(e);
+    }
+
+  }
+
+  //func();
+
   //thread 관련
   const [threadArr, setThreadArr] = useState([]);
 
@@ -224,6 +278,67 @@ function Thread() {
 
 
   //**************       useEffect들       ****************/
+
+  // ESC KeyDown시의 효과들
+  useEffect(() => {
+    const handleEsc = (event) => {
+      if (event.key === "Escape") {
+        // ESC 누르면 상태값 변경
+        setisDraggedAndClicked(false);
+        setShowDropdown(false);
+
+
+        const selection = window.getSelection();
+        if (selection) {
+          selection.removeAllRanges();
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleEsc);
+
+    // cleanup (컴포넌트 unmount 시 이벤트 제거)
+    return () => {
+      window.removeEventListener("keydown", handleEsc);
+    };
+  }, []);
+
+  // 정보 추가하기 -> 클릭 시 나오는 TextArea의 조작
+  /*useEffect(() => {
+
+    cardlinkTextInputModalRef
+
+    if (cardlinkInputTextareaRef.current != null) {
+      cardlinkInputTextareaRef.current.style.height = "auto";
+      cardlinkInputTextareaRef.current.style.height = `${cardlinkInputTextareaRef.current.scrollHeight}px`;
+    }
+  }, [cardlinkTextInputValue])*/
+
+  useEffect(() => {
+
+    // 1) cardlinkTextInputRef와 cardlinkInputTextareaRef가 모두 존재 하는지 확인
+    // 2) cardlinkInputTextareaRef의 높이가 변했을 때 -> 모달 높이가 화면의 90%를 넘지 않는다면 또는 textarea의 높이가 화면의 80%를 넘지 않는다면 -> [InputRef의 크기를 바꿈.]
+
+    if (cardlinkInputTextareaRef.current != null && cardlinkTextInputModalRef != null) {
+
+      //cardlinkInputTextareaRef.current.style.height = "auto";
+      //const maxModalHeight = window.innerHeight * 0.9; // 화면 높이의 90%
+      const maxTextareaHeight = window.innerHeight * 0.7; // 화면 높이의 70%
+
+      //console.log(cardlinkTextInputModalRef.current.getBoundingClientRect().height);
+      //console.log(maxModalHeight);
+      console.log(cardlinkInputTextareaRef.current.scrollHeight);
+      console.log(maxTextareaHeight)
+
+      if (/*cardlinkTextInputModalRef.current.getBoundingClientRect().height >= maxModalHeight &&*/ cardlinkInputTextareaRef.current.scrollHeight >= maxTextareaHeight) {
+        cardlinkInputTextareaRef.current.style.height = `${maxTextareaHeight}px`
+      }
+      else {
+        cardlinkInputTextareaRef.current.style.height = `${cardlinkInputTextareaRef.current.scrollHeight}px`;
+      }
+    }
+  }, [cardlinkTextInputValue]);
+
 
   // join 보내는 메서드. Websocket open시 자동 실행됨.
   const TestWebSocketSendJoin = (socket) => {
@@ -399,7 +514,7 @@ function Thread() {
     }
 
 
-    intervalRef.current = setInterval(fetchData, 3000); // 3초마다 호출
+    intervalRef.current = setInterval(fetchData, 300000); // 3초마다 호출
 
     return () => clearInterval(intervalRef.current); // 컴포넌트 언마운트 시 정리
   }, [intervalSpace]);
@@ -669,12 +784,14 @@ function Thread() {
       <Sidebar
         spaceArr={spaceArr}
         setSpaceArr={setSpaceArr}
+        setSpaceName={setSpaceNameNow}
         navigate={navigate}
         spaceOnClickEvent={(spaceId) => {
           navigate(`/threadview/${spaceId}`)
         }}
         userName={auth.isAuthenticated == true && auth.user.profile.name}
         auth_={auth}
+        placeInfo={"threadview"}
       ></Sidebar>
 
       <div className="workPlace">
@@ -817,24 +934,45 @@ function Thread() {
               ischatStarted={ischatStarted}          // 채팅이 시작했는지
               setischatStarted={setischatStarted}
               ischatStartedRef={ischatStartedRef}
+
+              // 드래그 효과 관련
+
+              isDraggedAndClicked={isDraggedAndClicked}
+              setisDraggedAndClicked={setisDraggedAndClicked}
+              showDropdown={showDropdown}
+              setShowDropdown={setShowDropdown}
+              SelectedTextAndChatId={SelectedTextAndChatId}
+              setSelectedTextAndChatId={setSelectedTextAndChatId}
+              confirmedTextAndChatId={confirmedTextAndChatId}
+              setconfirmedTextAndChatId={setconfirmedTextAndChatId}
             ></ShowChatView>
             <div className="adjustBar"> </div>
 
 
-            <div className="hiLinkOrGraphRec relative">
+            <div className={`hiLinkOrGraphRec relative `}>
+              {isDraggedAndClicked && <div class="absolute bottom-5 left-1/2 -translate-x-1/2 bg-blue-400 w-[95%] text-white p-2 rounded cursor-default select-none"> 정보를 담고싶은 카드를 선택하세요.</div>}
               {isCardLoading && <img src={ring} alt="loading..." className="w-10 h-10 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50" />}
-              <div className="hiLinkOrGraphView flex flex-wrap overflow-y-auto overscroll-contain">
+              <div className={`hiLinkOrGraphView flex flex-wrap overflow-y-auto overscroll-contain ${isDraggedAndClicked ? "!bg-sky-50" : "!bg-white"}`}>
                 <div className="emptyBoxOnHiLinkOrGraph" style={{ width: '100%', height: '2%' }}></div>
                 <div className={`w-full h-[80%] flex flex-col items-start ${isCardLoading ? "blur-lg" : ""}`}>
 
                   {cards.map((card, idx) => (
-                    <div className="w-full bg-white p-[21px] rounded-lg flex-col ">
-                      <div className="text-[20px] text-[#000] font-[700] mb-[20px] break-words whitespace-normal cursor-default">
+                    <div className={`border border-2 !border-transparent w-[95%] mx-auto ${isDraggedAndClicked ? "!bg-sky-50 hover:!bg-sky-100 hover:!border-sky-300 cursor-pointer" : "!bg-white"} p-[15px] rounded-lg flex-col mb-2`}
+                      onClick={() => {
+                        if (!isDraggedAndClicked) return;
+
+                        setcardlinkTextInputValue(confirmedTextAndChatId.text)
+                        cardIdForAddingText.current = card;
+                        setisDraggedChatModalOpen(true);
+
+                      }}
+                    >
+                      <div className={`text-[20px] text-[#000] font-[700] mb-[20px] break-words whitespace-normal ${isDraggedAndClicked ? "cursor-pointer" : "cursor-default"}`}>
                         {card.title}
                       </div>
                       <ul className="list-disc text-[14px] text-[#000] font-[400] break-words whitespace-normal">
                         {card.cardlinks.map((link, idx) => (
-                          <li className={`${!isCardLoading ? "cursor-pointer hover:underline hover:text-gray-500" : "cursor-default"}`} key={idx} onClick={() => { if (!isCardLoading) showCorrespondChat(link.chatId) }}>
+                          <li className={`${isCardLoading ? "cursor-default" : isDraggedAndClicked ? "cursor-pointer" : "cursor-pointer hover:underline hover:text-gray-500"}`} key={idx} onClick={() => { if (!isCardLoading && !isDraggedAndClicked) showCorrespondChat(link.chatId) }}>
                             {link.content}
                           </li>
                         ))}
@@ -863,7 +1001,7 @@ function Thread() {
                           */
                       }
 
-                      <div className="w-full flex justify-end">
+                      <div className={`w-full flex justify-end ${isDraggedAndClicked ? "invisible" : "visible"}`}>
                         <button className="px-4 py-1 border border-gray-300 rounded text-gray-500 text-sm"
                           onClick={(event) => {
                             event.stopPropagation();
@@ -1062,6 +1200,94 @@ function Thread() {
               </div>
             </div>
           </div>
+        )
+      }
+
+      {
+        isDraggedChatModalOpen && (
+          <>
+            {/* 배경 오버레이 */}
+            <div
+              className="fixed inset-0 bg-black bg-opacity-50 z-40"
+              onClick={() => { console.log("ㅇㄹ"); setisDraggedChatModalOpen(false) }}
+            ></div>
+
+            <div className="fixed inset-0 z-50 flex items-center justify-center">
+              <div
+                className="bg-white p-[30px] flex flex-col gap-[18px] rounded-lg shadow-xl max-w-[30vw] w-full  overflow-hidden" ref={cardlinkTextInputModalRef}
+                onClick={(e) => e.stopPropagation()}
+              >
+                {/* 모달 헤더 */}
+                <div className="flex justify-between items-center">
+                  <div className="text-[20px] font-[700] text-black">
+                    정보 추가하기
+                  </div>
+                  <div
+                    onClick={() => {
+                      setisDraggedChatModalOpen(false);
+                    }}
+                    className="text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
+                  >
+                    <svg
+                      className="w-5 h-5"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M6 18L18 6M6 6l12 12"
+                      />
+                    </svg>
+                  </div>
+                </div>
+
+                {/* 모달 내용 */}
+                <div className="flex flex-col">
+                  <textarea
+                    type="text"
+                    ref={cardlinkInputTextareaRef}
+                    value={cardlinkTextInputValue}
+                    onChange={handleCardlinkTextInputChange}
+                    placeholder="새 이름"
+                    className="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 w-[100%]"
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        addCardlinks(cardIdForAddingText.current);
+                        setisDraggedChatModalOpen(false);
+                      }
+                    }}
+                  />
+
+                </div>
+
+                {/* 버튼 영역 */}
+                <div className="flex justify-between">
+                  {/* 취소 버튼 */}
+                  <button
+                    onClick={() => setisDraggedChatModalOpen(false)}
+                    className="bg-gray-300 text-gray-800 px-4 py-2 !rounded-lg hover:bg-gray-400 transition-colors"
+                  >
+                    취소
+                  </button>
+
+                  {/* 확인 버튼 */}
+                  <button
+                    onClick={() => {
+                      addCardlinks(cardIdForAddingText.current);
+                      setisDraggedChatModalOpen(false);
+                    }}
+                    className="bg-blue-500 text-white px-4 py-2 !rounded-lg hover:bg-blue-600 transition-colors"
+                  >
+                    확인
+                  </button>
+                </div>
+              </div>
+            </div>
+
+          </>
         )
       }
 

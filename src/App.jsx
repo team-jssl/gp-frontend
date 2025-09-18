@@ -7,6 +7,7 @@ import Shared_Link from "./pages/Space/SharedLink/Shared_Link_Page";
 //import Graph from "./Graph";
 import Act2ForTest from "./Act2ForTest";
 import Test from "./components_ysh/etc_ysh/Test";
+import Test2 from "./components_ysh/etc_ysh/Test2";
 import Space from "./pages/Space/Space";
 
 import axios from 'axios';
@@ -29,6 +30,7 @@ function App() {
       <Route path="/threadview_chat_test/:space_id" element={<ThreadTest />} />
       <Route path="/act2" element={<Act2ForTest />} />
       <Route path="/test" element={<Test />} />
+      <Route path="/test2" element={<Test2 />} />
       {/* <Route path="/graph/:space_id" element={<Graph />} /> */}
       <Route path="/access" element={<After_Login />} />
       <Route path="/shared/:sharing_id" element={<Shared_Link />}></Route>

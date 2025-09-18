@@ -1,5 +1,5 @@
 import React from "react";
-import { useState, forwardRef, useEffect, useLayoutEffect } from "react";
+import { useState, forwardRef, useEffect, useLayoutEffect, useRef } from "react";
 import ReactMarkdown from 'react-markdown';
 
 import MarkdownRenderer from "./MarkdownRenderer.jsx";
@@ -11,6 +11,90 @@ import threedots from "../../assets/3-dots-fade.svg"
 const ShowChatView = forwardRef(function ShowChatView(props) {
 
     const { scrollRef, bottomRef } = props;
+
+    const questionInputTextareaRef = useRef(null)
+
+
+
+    //////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /*                                                /드래그 관련 기능들                                          */
+
+    const [position, setPosition] = useState({ x: 0, y: 0 });
+
+
+    useEffect(() => {
+
+        const parentRect = scrollRef.current.getBoundingClientRect();
+
+        setPosition({
+            x: parentRect.left + 8.85 * parentRect.width / 10,  // 부모 div의 가운데
+            y: parentRect.bottom - 50                 // 부모 div의 아래쪽에서 10px 위
+        });
+
+        // class 이름이 answerRec인 div를 찾아 그 div의 Id를 return함.(출처부분 포함되도 null 반환)
+        const getAnswerRecParentId = (node) => {
+            let current = node.nodeType === 3 ? node.parentNode : node; // 텍스트 노드면 부모부터 시작
+            while (current) {
+                if (current.classList && current.classList.contains("references")) return null;
+                if (current.classList && current.classList.contains("answerRec")) {
+                    return current.id; // answerRec의 id 반환
+                }
+                current = current.parentNode;
+            }
+            return null;
+        };
+
+        // 시작 지점과 끝 지점이 하나의 answerRec 내부에 있는지 확인함.
+        const checkSelectionInSameAnswerRec = () => {
+            const selection = window.getSelection();
+            if (!selection || selection.isCollapsed || selection.rangeCount === 0) return false;
+
+            const range = selection.getRangeAt(0);
+
+            const startId = getAnswerRecParentId(range.startContainer);
+            const endId = getAnswerRecParentId(range.endContainer);
+
+            console.log("startId", startId, "endId", endId);
+
+
+            return { "startId": startId, "endId": endId }//startId && endId && startId === endId;
+        };
+
+
+        const handleMouseUp = () => {
+            const startAndEnd = checkSelectionInSameAnswerRec();
+            const startId = startAndEnd.startId;
+            const endId = startAndEnd.endId;
+
+            if (startId==null || endId==null || startId != endId) {
+                props.setShowDropdown(false);
+                //props.setisDraggedAndClicked(false);
+                return;
+            }
+
+            const selection = window.getSelection();
+            const text = selection.toString().trim();
+
+            if (text) {
+                props.setSelectedTextAndChatId({ "chatId": startId, "text": text });
+                props.setShowDropdown(true);
+                //props.setisAiChatDragged(true);
+            } else {
+                props.setShowDropdown(false);
+            }
+        };
+
+        document.addEventListener("mouseup", handleMouseUp);
+        return () => {
+            document.removeEventListener("mouseup", handleMouseUp);
+        };
+    }, []);
+
+
+
+    /*                                                드래그 관련 기능들/                                          */
+    //////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 
 
 
@@ -65,6 +149,27 @@ const ShowChatView = forwardRef(function ShowChatView(props) {
     const handleInputChange = (e) => {
         props.setquestioninputValue(e.target.value);
     };
+
+    useEffect(() => {
+        // 1) cardlinkTextInputRef와 cardlinkInputTextareaRef가 모두 존재 하는지 확인
+        // 2) cardlinkInputTextareaRef의 높이가 변했을 때 -> 모달 높이가 화면의 90%를 넘지 않는다면 또는 textarea의 높이가 화면의 80%를 넘지 않는다면 -> [InputRef의 크기를 바꿈.]
+
+        if (questionInputTextareaRef.current != null) {
+
+            const maxTextareaHeight = window.innerHeight * 0.3; // 화면 높이의 70%
+
+            //console.log(cardlinkTextInputModalRef.current.getBoundingClientRect().height);
+            //console.log(maxModalHeight);
+            console.log(maxTextareaHeight)
+
+            if (/*cardlinkTextInputModalRef.current.getBoundingClientRect().height >= maxModalHeight &&*/ questionInputTextareaRef.current.scrollHeight >= maxTextareaHeight) {
+            }
+            else {
+                questionInputTextareaRef.current.style.height = `${questionInputTextareaRef.current.scrollHeight}px`;
+            }
+        }
+
+    }, [props.questionInputValue])
 
     const handleSendButtonClick = () => {
 
@@ -217,12 +322,16 @@ const ShowChatView = forwardRef(function ShowChatView(props) {
 
     //console.log(props.qnAPairArrRecent);
     //scroll-container h-[400px] overflow-auto border
-    console.log(props.isChatLoading);
+    // console.log(props.isChatLoading);
+    if(scrollRef.current)
+    {
+    console.log(scrollRef.current.clientHeight)
+    console.log(scrollRef.current.scrollHeight)
+    }
     return <div className="chatRec">
         <div className="chatView relative">
 
-            <div className="flex flex-col gap-2.5 h-[83.5%] w-[95%] overflow-auto mt-[2.5%] mb-[16%]" ref={scrollRef}>
-
+            <div className="absolute flex flex-col gap-2.5 h-[96%] w-[95%] overflow-auto mt-[2.5%] mb-[16%]" ref={scrollRef}>
                 <div className="h-[30px] w-[100%] shrink-0"></div>
 
 
@@ -231,7 +340,7 @@ const ShowChatView = forwardRef(function ShowChatView(props) {
                         {item.type === "AI" &&
                             <>
                                 <div className="answerRec" id={item.chatId}>
-                                    <div className="max-w-[100%] overflow-x-auto flex">
+                                    <div className="max-w-[100%] overflow-x-auto flex references">
                                         <div class="bg-white w-[50px] h-[50px] rounded border-1 mr-3
                                                     flex items-center justify-center shrink-0 border-gray-300 cursor-default">
                                             출처
@@ -413,44 +522,57 @@ const ShowChatView = forwardRef(function ShowChatView(props) {
 
 
                 </div>
-                <div ref={bottomRef}></div>
+                {/*sticky bottom-0 left-0 right-0*/}
+                <div className={`sticky mt-auto bottom-0 right-0 p-4 flex flex-col w-[100%]`}> {/* newChat.current -> 임시방편 해결임. 스크롤 높이 고려하여 해야 함. */}
+
+                    {props.showDropdown && (
+
+                        <div className="w-full flex justify-end mb-[7px]">
+                            <button className="text-left px-3 py-2.5 hover:!bg-gray-100 !bg-white border !rounded-lg !shadow-lg z-10"
+                                onClick={() => { props.setconfirmedTextAndChatId(props.SelectedTextAndChatId); props.setShowDropdown(false); props.setisDraggedAndClicked(true); }}
+                            >
+                                정보 추가하기
+                            </button>
+                        </div>
+                    )}
 
 
-            </div>
-
-            {/*sticky bottom-0 left-0 right-0*/}
-            <div className="absolute bottom-0 right-0 p-2 p-4 flex w-[100%]">
-                <div className="shadow flex items-center w-full rounded-lg border px-4 py-2 bg-[#FFF]">
-                    <textarea
-                        type="text"
-                        placeholder="AI에게 질문하여 새로운 지식 추가하기"
-                        className="flex-1 outline-none text-[16px] chatInput"
-                        value={props.questionInputValue}
-                        onChange={handleInputChange}
-                        onKeyDown={(e) => {
-                            if (e.key === 'Enter' && !e.shiftKey) {
-                                e.preventDefault();
-                                handleSendButtonClick();
-                            }
-                        }}
-                    />
-                    <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        strokeWidth="2"
-                        stroke="currentColor"
-                        className="w-4 h-4 text-gray-400"
-                        onClick={handleSendButtonClick}
-                    >
-                        <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"
+                    <div className="shadow flex items-center w-full rounded-lg border px-4 py-2 bg-[#FFF]">
+                        <textarea
+                            type="text"
+                            placeholder="AI에게 질문하여 새로운 지식 추가하기"
+                            className="flex-1 outline-none text-[16px] chatInput"
+                            value={props.questionInputValue}
+                            ref={questionInputTextareaRef}
+                            onChange={handleInputChange}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' && !e.shiftKey) {
+                                    e.preventDefault();
+                                    handleSendButtonClick();
+                                }
+                            }}
                         />
-                    </svg>
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            strokeWidth="2"
+                            stroke="currentColor"
+                            className="w-4 h-4 text-gray-400"
+                            onClick={handleSendButtonClick}
+                        >
+                            <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"
+                            />
+                        </svg>
+                    </div>
                 </div>
+
+                <div ref={bottomRef}></div>
             </div>
+
 
 
             {/*<div className="chatInputRec">
@@ -468,6 +590,8 @@ const ShowChatView = forwardRef(function ShowChatView(props) {
             </div>*/}
 
         </div>
+
+
 
 
 

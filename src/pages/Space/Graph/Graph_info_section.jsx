@@ -74,10 +74,10 @@ function Graph_info_section({
                   <ul>
                     {(card.aiSummary
                       ? card.aiSummary
-                          .split("\n")
-                          .map((line) => line.trim())
-                          .filter((line) => line)
-                          .map((line) => line.replace(/^-\s*/, ""))
+                        .split("\n")
+                        .map((line) => line.trim())
+                        .filter((line) => line)
+                        .map((line) => line.replace(/^-\s*/, ""))
                       : []
                     ).map((summary, index) => (
                       <li key={index} className="flex items-start">
@@ -117,6 +117,7 @@ function Graph_info_section({
           handleDelete={handleDelete}
         />
       )}
+
     </div>
   );
 }

@@ -1,10 +1,10 @@
-import Querybar from "../Home/Querybar";
+import Querybar from "./Querybar";
 import Sidebar from "../Home/Sidebar";
 import Tabs from "./Tabs";
 import Space_Header from "./Space_Header";
 
-import { useEffect, useState } from "react";
-import { useNavigate, useLocation, useParams } from "react-router-dom";
+import { useEffect, useState, useRef } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "react-oidc-context";
 import { useDispatch } from "react-redux";
 import createAxiosInstance from "../../API/createAxiosInstance.jsx";
@@ -22,14 +22,7 @@ function Space() {
 
   // 파라미터에서 space_id 받아옴
   const { space_id } = useParams();
-  //console.log(space_id);
 
-  // space_title 받아옴
-  // -> 지금은 하드 코딩된거라 추후에 홈화면측에서 타이틀도 같이 넘겨줄 것
-  const location = useLocation();
-  //const space_title = location.state?.title;
-
-  //console.log(space_title);
   const [spaceArr, setSpaceArr] = useState([]);
   // 사이드바 이름 변경시 업데이트 오류 해결을 위한 코드추가 (승호/25.08.24)
   const [space_title,setSpace_title] = useState(spaceArr.find((item) => item.spaceId === space_id)?.title);
@@ -62,6 +55,28 @@ function Space() {
     getInitialDataInSpaceView();
   }, [auth, space_id]);
 
+  // 카드 관리
+  const [cards, setCards] = useState([]);
+  // 한 번에 가져올 카드 수
+  const count = 1000;
+
+  useEffect(() => {
+    axiosInstance
+      .get(
+        `/cards/by-space?spaceId=${space_id}&count=${count}`
+      )
+      .then((result) => {
+        console.log(result.data);
+        setCards(result.data);
+      })
+      .catch(
+        (e) => {
+          console.log(e);
+        },
+        [space_id]
+      );
+  }, [space_id]);
+
   return (
     <div className="flex min-w-screen max-h-screen bg-gray-100">
       <Sidebar
@@ -86,18 +101,26 @@ function Space() {
           data-section="content flex area"
         >
           <div className="h-10 ">
-            <Space_Header space_title={space_title}></Space_Header>
+            <Space_Header
+              space_title={space_title}
+              spaceId={space_id}
+              cards={cards}
+              setCards={setCards}
+            ></Space_Header>
           </div>
           <div className="flex-1">
-            <Tabs></Tabs>
+            <Tabs
+              space_title={space_title}
+              cards={cards}
+              setCards={setCards}
+            ></Tabs>
           </div>
         </div>
-        <div className="p-1">
+        <div>
           <Querybar
             axiosInstance={createAxiosInstance(auth)}
             questionContent={questionContent}
             setQuestionContent={setQuestionContent}
-            navigate={navigate}
           ></Querybar>
         </div>
       </div>

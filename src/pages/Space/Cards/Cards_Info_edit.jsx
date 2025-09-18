@@ -9,6 +9,7 @@ function Cards_Info_edit({
   setReferences,
   closeModal,
   exitEditMode,
+  updateCard,
 }) {
   const axiosInstance = useSelector((state) => state.axiosInstance);
 
@@ -42,8 +43,8 @@ function Cards_Info_edit({
           )
         )
       );
-      // 실제 상태에 반영
-      setReferences(tempReferences);
+      setReferences(tempReferences); // 실제 상태에 반영
+      updateCard({ ...card, cardlinks: tempReferences }); // 부모 상태 반영
       exitEditMode();
     } catch (err) {
       console.error("삭제 실패:", err);
@@ -64,7 +65,7 @@ function Cards_Info_edit({
           className="bg-white p-[30px] flex flex-col justify-between gap-[18px] rounded-lg shadow-xl max-w-2xl w-full max-h-[60vh] h-full overflow-hidden"
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="flex flex-col gap-[18px] ">
+          <div className="flex flex-col gap-[18px] overflow-y-auto ">
             {/* 모달 헤더 */}
             <div className="flex justify-between items-center ">
               <div className="text-[20px] font-[700] text-black">
@@ -91,12 +92,15 @@ function Cards_Info_edit({
             </div>
 
             {/* 레퍼런스 내용 */}
-            <div className="flex flex-col gap-[12px] overflow-y-auto max-h-[60vh] py-[10px]">
-              <ul className="p-0 m-0 px-3 list-none">
+            <div className="flex flex-col overflow-y-auto max-h-[60vh]">
+              <ul className="list-none p-1">
                 {tempReferences.map((reference, index) => (
-                  <li key={index} className="inline-flex items-start gap-2">
+                  <li
+                    key={index}
+                    className="relative flex items-start justify-between p-2 hover:bg-blue-100 cursor-pointer rounded "
+                  >
                     {/* 왼쪽: 점 + 링크 + 텍스트 */}
-                    <div className="flex items-start gap-2">
+                    <div className="flex items-start gap-2 pr-16">
                       <img
                         src={link_icon}
                         alt="link icon"
@@ -109,7 +113,7 @@ function Cards_Info_edit({
 
                     {/* 오른쪽: 삭제 아이콘 */}
                     <div
-                      className="text-gray-400 hover:text-gray-600 transition-colors cursor-pointer pr-8"
+                      className="absolute right-2 top-1/2 -translate-y-1/2  text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
                       onClick={() => handleDeleteReference(index)}
                     >
                       <svg

@@ -153,7 +153,6 @@ export default function HiMind_Home() {
                 axiosInstance={createAxiosInstance(auth)}
                 questionContent={questionContent}
                 setQuestionContent={setQuestionContent}
-                navigate={navigate}
               ></Querybar>
             </div>
           </div>

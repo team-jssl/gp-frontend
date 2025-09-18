@@ -1,6 +1,7 @@
 import React from "react";
 import Graph_graph_section from "./Graph_graph_section";
 import Graph_info_section from "./Graph_info_section";
+import Graph_agent_querybar from "./Graph_agent_querybar";
 import { useState, useRef, useEffect } from "react";
 import { useLocation, useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
@@ -30,6 +31,8 @@ function Graph() {
   const [selectedCardInfo, setSelectedCardInfo] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [removedCardIds, setRemovedCardIds] = useState([]);
+
+  const [newGraph, setNewGraph] = useState([])
 
   const nodes = useRef(new DataSet([]));
   const edges = useRef(new DataSet([]));
@@ -61,6 +64,26 @@ function Graph() {
         console.log(e);
       });
   }, [space_id]);
+
+  useEffect(() => {
+
+    console.log("newGraph:", newGraph);
+
+    const graphItems = Array.isArray(newGraph) ? newGraph : newGraph.items;
+    const parsed = parseGraphItems(
+      graphItems,
+      null,
+      [],
+      [],
+      { current: 1 },
+      space_title,
+      space_id
+    );
+    setGraph(parsed);
+
+
+  }, [newGraph])
+
 
   const handleMouseMove = (e) => {
     if (!isResizing.current) return;
@@ -100,7 +123,7 @@ function Graph() {
   return (
     <div className="grid grid-rows-[1fr] h-full bg-gray-50">
       <div
-        className="flex flex-grow"
+        className="flex flex-grow relative"
         id="body"
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
@@ -132,6 +155,13 @@ function Graph() {
             setIsModalOpen={setIsModalOpen}
           />
         )}
+
+        <Graph_agent_querybar
+          axiosInstance={axiosInstance}
+          spaceId={space_id}
+          setGraph={setNewGraph}
+        />
+
       </div>
     </div>
   );

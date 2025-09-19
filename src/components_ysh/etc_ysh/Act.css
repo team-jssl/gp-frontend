@@ -923,16 +923,12 @@ textarea:focus {
 }
 
 @keyframes bounce {
-  0%, 100% {
+  0%,
+  60%,
+  100% {
     transform: translateY(0);
   }
   30% {
-    transform: translateY(-16px);
-  }
-  50% {
-    transform: translateY(-8px);
-  }
-  70% {
-    transform: translateY(-12px);
+    transform: translateY(-4px);
   }
 }

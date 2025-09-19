@@ -4,7 +4,7 @@ import React, { useState, useRef, useEffect } from "react";
 import createAxiosInstance from "../../../API/createAxiosInstance";
 import { Result } from "postcss";
 
-import { Bot } from "lucide-react";
+import { Bot, X, Send } from "lucide-react";
 
 function Graph_agent_querybar(props) {
 
@@ -135,11 +135,11 @@ function Graph_agent_querybar(props) {
             {isAgentChatExist &&
                 <div className="absolute bottom-2 right-2 w-[500px] h-[450px] bg-white rounded-[8px] border border-gray-700 flex flex-col">
                     {/* 헤더 영역 (최소화 버튼 등) */}
-                    <div className="h-[8%] bg-blue-300 flex items-center justify-end px-2 rounded-t-[8px]">
-                        <button className="w-[24px] h-[24px] bg-gray-500 rounded-full text-white"
+                    <div className="h-[8%] bg-gray-100 flex items-center justify-end px-2 rounded-t-[8px]">
+                        <button className="w-[24px] h-[24px] transparent rounded-full text-gray-500"
                             onClick={() => { setIsAgentChatExist(false) }}
                         >
-                            X
+                            <X size={15}/>
                         </button>
                     </div>
 
@@ -178,7 +178,7 @@ function Graph_agent_querybar(props) {
                     </div>
 
                     {/* 입력 영역 */}
-                    <div className="basis-[20%] flex items-end bg-gray-300 p-2 rounded-b-[8px]">
+                    <div className="basis-[20%] flex items-end bg-gray-100 p-2 rounded-b-[8px]">
                         <textarea
                             className="flex-1 h-full !resize-none bg-white p-2 rounded-[4px]"
                             placeholder="메시지를 입력하세요..."
@@ -186,10 +186,10 @@ function Graph_agent_querybar(props) {
                             onChange={(e) => setMessage(e.target.value)} // 입력 시 상태 업데이트
                         ></textarea>
                         <button
-                            className="!ml-[10px] w-[70px] h-full bg-gray-100 rounded-[4px]"
+                            className="!ml-[10px] w-[30px] h-full bg-gray-100 rounded-[4px] flex items-center justify-center"
                             onClick={handleSend} // 클릭 시 API 호출
                         >
-                            전송
+                            <Send size={20}/>
                         </button>
                     </div>
                 </div>

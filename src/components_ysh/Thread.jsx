@@ -514,7 +514,7 @@ function Thread() {
     }
 
 
-    intervalRef.current = setInterval(fetchData, 300000); // 3초마다 호출
+    intervalRef.current = setInterval(fetchData, 3000); // 3초마다 호출
 
     return () => clearInterval(intervalRef.current); // 컴포넌트 언마운트 시 정리
   }, [intervalSpace]);

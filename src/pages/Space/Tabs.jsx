@@ -42,7 +42,7 @@ function Tabs({space_title, cards, setCards}) {
 
       <div className="flex-1 p-2 overflow-hidden">
         {activeTab === 0 && <div className="h-full w-full"><Cards_Content cards={cards} setCards={setCards}/></div>}
-        {activeTab === 1 && <div className="h-full w-full"><Graph space_title={space_title}/></div>}
+        {activeTab === 1 && <div className="h-full w-full"><Graph space_title={space_title} setCards={setCards}/></div>}
         {activeTab === 2 && <div className="h-full w-full"><Threads_Content/></div>}
       </div>
     </div>

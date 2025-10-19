@@ -3,7 +3,7 @@ import Sidebar from "../Home/Sidebar";
 import Tabs from "./Tabs";
 import Space_Header from "./Space_Header";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "react-oidc-context";
 import { useDispatch } from "react-redux";

@@ -2,12 +2,12 @@ import Graph_graph_section from "./Graph_graph_section";
 import Graph_info_section from "./Graph_info_section";
 import Graph_agent_querybar from "./Graph_agent_querybar";
 import { useState, useRef, useEffect } from "react";
-import { useLocation, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { parseGraphItems } from "./parseGraphItems";
 import { DataSet } from "vis-data";
 
-function Graph({space_title}) {
+function Graph({space_title, setCards}) {
   const { space_id } = useParams();
   const axiosInstance = useSelector((state) => state.axiosInstance);
 
@@ -59,9 +59,7 @@ function Graph({space_title}) {
       });
   }, [space_id]);
 
-
   useEffect(() => {
-
     console.log("newGraph:", newGraph);
 
     const graphItems = Array.isArray(newGraph) ? newGraph : newGraph.items;
@@ -75,11 +73,7 @@ function Graph({space_title}) {
       space_id
     );
     setGraph(parsed);
-
-
   }, [newGraph])
-
-
 
   const handleMouseMove = (e) => {
     if (!isResizing.current) return;
@@ -135,6 +129,7 @@ function Graph({space_title}) {
           graph={graph}
           graphId={graphId}
           setGraph={setGraph}
+          setCards={setCards}
           spaceId={space_id}
           space_title={space_title}
           setIsCardSelected={setIsCardSelected}

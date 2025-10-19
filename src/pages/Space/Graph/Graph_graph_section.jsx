@@ -24,6 +24,7 @@ function Graph_graph_section({
   graph,
   graphId,
   setGraph,
+  setCards,
   spaceId,
   space_title,
   setIsCardSelected,
@@ -307,6 +308,7 @@ function Graph_graph_section({
             graphId={graphId}
             spaceId={spaceId}
             setGraph={setGraph}
+            setCards={setCards}
             space_title={space_title}
           />
         )}

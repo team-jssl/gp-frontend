@@ -2,7 +2,7 @@ import { useState } from "react";
 import GraphForSharing from "./Graph_For_Sharing";
 import Cards_Content_ForSharing from "./Cards_Content_For_Sharing";
 
-function TabsForSharing() {
+function TabsForSharing({space_title}) {
   const [activeTab, setActiveTab] = useState(0);
 
   const tabs = [
@@ -40,7 +40,7 @@ function TabsForSharing() {
 
       <div className="flex-1 p-2 overflow-hidden">
         {activeTab === 0 && <div className="h-full w-full"><Cards_Content_ForSharing/></div>}
-        {activeTab === 1 && <div className="h-full w-full"><GraphForSharing/></div>}
+        {activeTab === 1 && <div className="h-full w-full"><GraphForSharing space_title={space_title}/></div>}
       </div>
     </div>
   );

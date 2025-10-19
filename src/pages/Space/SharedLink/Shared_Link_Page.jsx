@@ -1,9 +1,6 @@
-import Querybar from "../../Home/Querybar.jsx";
 import TabsForSharing from "./Tabs_For_Sharing.jsx";
-import Space_Header from "../Space_Header.jsx";
-
 import { useEffect, useState } from "react";
-import { useNavigate, useLocation, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { useAuth } from "react-oidc-context";
 import { useDispatch } from "react-redux";
 import createAxiosInstance from "../../../API/createAxiosInstance.jsx";
@@ -67,7 +64,7 @@ function Shared_Link() {
             </div>
           </div>
           <div className="flex-1">
-            <TabsForSharing></TabsForSharing>
+            <TabsForSharing space_title={space_title}></TabsForSharing>
           </div>
         </div>
       </div>

@@ -1,21 +1,14 @@
-import React from "react";
-import Graph_graph_section from "../Graph/Graph_graph_section";
-import Graph_info_section from "../Graph/Graph_info_section";
+import Graph_graph_section from "./Graph_graph_section";
+import Graph_info_section from "./Graph_info_section"
 import { useState, useRef, useEffect } from "react";
-import { useLocation, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { parseGraphItems } from "../Graph/parseGraphItems";
 import { DataSet } from "vis-data";
 
-function GraphForSharing() {
-  // 작업용 space_id !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-  //const space_id = "43479d53-292f-4ca9-9a00-8560ad077317";
-
+function GraphForSharing({space_title}) {
   const { sharing_id } = useParams();
   const space_id = null;
-
-  const location = useLocation();
-  const space_title = location.state?.title;
 
   const axiosInstance = useSelector((state) => state.axiosInstance);
 
@@ -73,31 +66,6 @@ function GraphForSharing() {
     isResizing.current = false;
   };
 
-  const handleDeleteCard = async (cardId) => {
-    try {
-      await axiosInstance.delete(`/cards/${cardId}`);
-      console.log("카드 삭제 완료");
-
-      setRemovedCardIds((prev) => [...prev, cardId]);
-    } catch (e) {
-      console.error("카드 삭제 실패:", e);
-    }
-  };
-
-  const handleEditCard = (cardId, newTitle) => {
-    const patchData = { title: newTitle };
-    axiosInstance
-      .patch(`/cards/${cardId}`, patchData)
-      .then(() => {
-        setCards((prevCards) =>
-          prevCards.map((card) =>
-            card.cardId === cardId ? { ...card, title: newTitle } : card
-          )
-        );
-      })
-      .catch((e) => console.log(e));
-  };
-
   return (
     <div className="grid grid-rows-[1fr] h-full bg-gray-50">
       <div
@@ -127,8 +95,6 @@ function GraphForSharing() {
           <Graph_info_section
             leftWidth={leftWidth}
             card={selectedCardInfo}
-            handleDelete={handleDeleteCard}
-            handleEdit={handleEditCard}
             isModalOpen={isModalOpen}
             setIsModalOpen={setIsModalOpen}
           />

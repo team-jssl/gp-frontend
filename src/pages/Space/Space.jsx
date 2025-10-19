@@ -3,7 +3,7 @@ import Sidebar from "../Home/Sidebar";
 import Tabs from "./Tabs";
 import Space_Header from "./Space_Header";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "react-oidc-context";
 import { useDispatch } from "react-redux";
@@ -16,44 +16,15 @@ function Space() {
   const axiosInstance = createAxiosInstance(auth);
   let dispatch = useDispatch();
   dispatch(setAxiosInstance(axiosInstance));
+  // 파라미터에서 space_id 받아옴
+  const { space_id } = useParams();
 
   //Query용
   const [questionContent, setQuestionContent] = useState("");
 
-  // 파라미터에서 space_id 받아옴
-  const { space_id } = useParams();
-
+  // 스페이스 목록
   const [spaceArr, setSpaceArr] = useState([]);
-  // 사이드바 이름 변경시 업데이트 오류 해결을 위한 코드추가 (승호/25.08.24)
-  const [space_title,setSpace_title] = useState(spaceArr.find((item) => item.spaceId === space_id)?.title);
-
-  useEffect(() => {
-    const getInitialDataInSpaceView = async () => {
-      try {
-        console.log(auth);
-        console.log(space_id);
-        if (!auth || !space_id) return;
-        console.log("space_id 정보 새롭게 가져오기");
-
-        const axiosInstance = createAxiosInstance(auth);
-
-        console.log(axiosInstance);
-        axiosInstance
-          .get("/spaces")
-          .then((result) => {
-            setSpaceArr(result.data);
-            console.log(result.data);
-          })
-          .catch((e) => {
-            console.log(e);
-          });
-      } catch (e) {
-        console.error(e);
-      }
-    };
-
-    getInitialDataInSpaceView();
-  }, [auth, space_id]);
+  const [space_title, setSpace_title] = useState("");
 
   // 카드 관리
   const [cards, setCards] = useState([]);
@@ -61,10 +32,31 @@ function Space() {
   const count = 1000;
 
   useEffect(() => {
+    const getInitialDataInSpaceView = async () => {
+      if (!auth || !space_id) return;
+
+      try {
+        const res = await axiosInstance.get("/spaces");
+        const spaces = res.data;
+        setSpaceArr(spaces);
+
+        // space_title 설정
+        const currentSpace = spaces.find((item) => item.spaceId === space_id);
+        if (currentSpace) setSpace_title(currentSpace.title);
+
+        console.log("spaces:", spaces);
+        console.log("currentSpace:", currentSpace);
+      } catch (e) {
+        console.error(e);
+      }
+    };
+
+    getInitialDataInSpaceView();
+  }, [auth, space_id ]);
+
+  useEffect(() => {
     axiosInstance
-      .get(
-        `/cards/by-space?spaceId=${space_id}&count=${count}`
-      )
+      .get(`/cards/by-space?spaceId=${space_id}&count=${count}`)
       .then((result) => {
         console.log(result.data);
         setCards(result.data);

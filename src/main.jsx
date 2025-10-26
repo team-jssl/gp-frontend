@@ -7,9 +7,6 @@ import ReactDOM from "react-dom/client";
 import { Provider } from "react-redux";
 import store from "./store.js";
 
-// ID: team.jssl.gp@gmail.com
-// PW: LqoTc&4zqgcJwcye9^wi
-
 const cognitoAuthConfig = {
   authority:
     "https://cognito-idp.ap-northeast-2.amazonaws.com/ap-northeast-2_hNEaaR4x3",
